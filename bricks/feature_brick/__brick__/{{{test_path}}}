@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:__package__/core/error/failure.dart';
-import 'package:__package__/app/di/service_locator.dart';
 import 'package:__package__/app/router/app_router.dart';
 import 'package:__package__/core/generic/domain/entities/page.dart';
 import 'package:__package__/features/{{feature_name.snakeCase()}}/domain/entities/{{feature_name.snakeCase()}}.dart';
@@ -34,6 +34,8 @@ class MockDelete{{feature_name.pascalCase()}} extends Mock implements Delete{{fe
     {{feature_name.pascalCase()}}(id: id, title: title, updatedAt: DateTime(2026));
 
 void main() {
+  final locator = GetIt.asNewInstance();
+
   late MockGet{{feature_plural.pascalCase()}} get{{feature_plural.pascalCase()}};
 {{#include_create}}  late MockCreate{{feature_name.pascalCase()}} create{{feature_name.pascalCase()}};
 {{/include_create}}{{#include_update}}  late MockUpdate{{feature_name.pascalCase()}} update{{feature_name.pascalCase()}};
@@ -47,6 +49,7 @@ void main() {
         router.config(
           deepLinkBuilder: (_) => const DeepLink.path({{feature_name.pascalCase()}}Routes.path),
         ),
+        locator: locator,
       ),
     );
     await tester.pumpAndSettle();
@@ -86,7 +89,7 @@ void main() {
 {{/include_update}}{{#include_delete}}    when(
       () => delete{{feature_name.pascalCase()}}(id: any(named: 'id')),
     ).thenAnswer((_) async => const Right(null));
-{{/include_delete}}    sl.registerFactory<{{feature_name.pascalCase()}}ListBloc>(
+{{/include_delete}}    locator.registerFactory<{{feature_name.pascalCase()}}ListBloc>(
       () => {{feature_name.pascalCase()}}ListBloc(
         get{{feature_plural.pascalCase()}}: get{{feature_plural.pascalCase()}},
 {{#include_create}}        create{{feature_name.pascalCase()}}: create{{feature_name.pascalCase()}},
@@ -96,7 +99,7 @@ void main() {
     );
   });
 
-  tearDown(() => sl.reset());
+  tearDown(() => locator.reset());
 
   group('route', () {
     test('{{feature_name.pascalCase()}}Routes.path is registered in AppRouter', () {
@@ -107,7 +110,7 @@ void main() {
 
     testWidgets('can be pushed with {{feature_name.pascalCase()}}ListRoute()', (tester) async {
       final router = AppRouter();
-      await tester.pumpWidget(routerApp(router.config()));
+      await tester.pumpWidget(routerApp(router.config(), locator: locator));
       await tester.pumpAndSettle();
 
       // `push` completes only when the route is popped: do not await it.

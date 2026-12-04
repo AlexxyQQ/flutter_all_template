@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -5,7 +6,6 @@ import 'package:flutter_all_template/app/error/app_error_reporter.dart';
 import 'package:flutter_all_template/core/error/guard.dart';
 import 'package:flutter_all_template/core/error/guard_error_hook.dart';
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_service.dart';
-import 'package:flutter_all_template/core/services/logger/data/app_logger.dart';
 import 'package:flutter_all_template/core/services/logger/data/log_sinks.dart';
 import 'package:flutter_all_template/core/services/logger/data/logger_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +26,6 @@ void main() {
   late AppErrorReporter reporter;
   late FlutterExceptionHandler? savedFlutter;
   late ErrorCallback? savedPlatform;
-  late ILoggerService savedLogger;
 
   void stubTrackError({Object? throwing}) {
     final call = when(
@@ -46,16 +45,15 @@ void main() {
     sink = _Sink();
     savedFlutter = FlutterError.onError;
     savedPlatform = PlatformDispatcher.instance.onError;
-    savedLogger = AppLogger.service;
-    AppLogger.configure(LoggerService(sinks: [sink]));
-    reporter = AppErrorReporter(analytics: () => analytics);
+    reporter = AppErrorReporter(
+      analytics: () => analytics,
+      logger: LoggerService(sinks: [sink]),
+    );
   });
 
   tearDown(() {
     FlutterError.onError = savedFlutter;
     PlatformDispatcher.instance.onError = savedPlatform;
-    GuardErrorHook.onUnexpectedError = (_, _) {};
-    AppLogger.configure(savedLogger);
   });
 
   test('flutter errors are logged and recorded once', () {
@@ -100,7 +98,10 @@ void main() {
     reporter.install();
     final error = StateError('bug');
 
-    await guard<void>(() async => throw error);
+    await runZoned(
+      () => guard<void>(() async => throw error),
+      zoneValues: {GuardErrorHook: reporter.onGuardError},
+    );
 
     verify(() => analytics.trackError(source: 'guard', error: error)).called(1);
     expect(sink.entries.single.error, same(error));
@@ -122,6 +123,7 @@ void main() {
   test('errors before analytics exists are only logged', () {
     AppErrorReporter(
       analytics: () => null,
+      logger: LoggerService(sinks: [sink]),
     ).onZoneError(StateError('early'), StackTrace.empty);
 
     expect(sink.entries, hasLength(1));

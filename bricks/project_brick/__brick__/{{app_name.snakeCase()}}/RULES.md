@@ -19,7 +19,7 @@ Every feature is `data` → `domain` ← `presentation`. Dependencies point **in
 ```
 features/<name>/
 ├── data/          models, data_sources/{remote,local}, repositories (impl)
-├── domain/        entities, params, repository interfaces, usecases   (pure Dart)
+├── domain/        entities, enums, params, repository interfaces, usecases   (pure Dart)
 └── presentation/  bloc/, routes/, views/{wrappers,screens,widgets}/   (a wrapper route provides the bloc)
 ```
 
@@ -27,7 +27,7 @@ Shared code lives in `core/`, which never imports `features/` or `app/`:
 
 ```
 core/<area>/                 error, network, storage, session, generic, presentation (modals)
-core/services/<name>/        domain/        interfaces + entities (pure Dart)
+core/services/<name>/        domain/        interfaces + entities and enums (pure Dart)
                              data/          implementations, DI modules, helpers (Dio, Hive, Firebase, plugins)
                              presentation/  only when the service touches Flutter UI (observers, NavigationService)
 app/                         composition root: bootstrap, DI, router, observers, global providers
@@ -63,8 +63,14 @@ final todos = await TodoRemoteDataSource(dio).getTodos(...);          // ✗
 ```
 
 - Presentation → **use cases** → repository interface (implemented in `data`).
-- Entities are plain domain objects (no `fromJson`). JSON lives in `data/models`
-  and converts with `toEntity()`.
+- Use `@freezed` for immutable feature entities and models. Entities stay pure
+  Dart and expose domain fields and behavior. API/cache models in `data/models/`
+  use `@freezed` with `json_serializable`, a `fromJson` factory, and `toEntity()`.
+  Preserve wire field names and defaults when migrating existing records. See
+  [Todo](lib/features/example/domain/entities/todo.dart) and
+  [TodoModel](lib/features/example/data/models/todo_model.dart).
+- Give each enum a file in its owning layer's `enums/` folder, such as
+  `domain/enums/pairing_status.dart` or `presentation/enums/paged_status.dart`.
 - Add a feature with the Mason `feature_brick` (see the README) instead of copy-pasting folders.
 - Shared code goes in `core/`; code used by one feature stays in that feature.
 
@@ -235,8 +241,8 @@ try {
 ```
 
 - `Failure.messageKey` is **always** a localization key, never raw exception text, a stack trace, a URL or a token.
-  `Failure.serverMessage` is the optional backend text that is safe to show verbatim. Widgets display
-  `failure.displayText` (`core/presentation/failure_text.dart`), never `.tr()` on a failure field.
+  `Failure.serverMessage` is the optional backend text that is safe to show verbatim. Presentation state exposes display text via
+  `failure.displayText` (`core/presentation/failure_text.dart`), preserving the server message or translating the key.
 - Local data that belongs to the signed-in user goes in `IPreferencesStore` under `SessionScope.keyPrefix`
   (`'session.'`); sign-out and forced session expiry remove every such key, so no per-feature cleanup hook is needed.
 - Throw `AppException` subclasses from data sources; never throw `String`s or bare `Exception`s.
@@ -247,7 +253,23 @@ try {
 
 ## 4. State (BLoC)
 
-- Events and states are `Equatable`, immutable, and `final class`.
+- Events and states are immutable and use value equality. Put each BLoC's event
+  base and all variants (including stream and internal events) in one
+  `<bloc_name>_event.dart` file. Use a sealed base when the family is closed.
+  Use one `<bloc_name>_state.dart` for the state and its variants. This is an
+  exception to the one-class-per-file rule. Reuse shared event families where
+  appropriate, such as the pagination events in `core/generic`.
+- Keep derived presentation values on state. Expose getters such as `isBusy`,
+  `canRetry`, and `pairingDetailsMessage` for compound conditions, message
+  priority, and formatting. Handle absent data in the getter and compute
+  localized strings at read time so a locale change can refresh them.
+- Give an enum behavior derived solely from its value. Put `title`, status
+  flags, and exhaustive mappings on the enum itself. If a domain enum needs
+  Flutter icons or localization, put that behavior in a presentation extension
+  in `presentation/enums/`. Widgets can still call `state.status.title`.
+- Never store or pass `BuildContext` in state, BLoCs, use cases, or domain
+  objects. Widgets resolve themes, listen for locale changes, and perform
+  navigation and dialogs. Blocs emit data and state only.
 - A bloc handles **one** feature. Use `sequential()` for mutations that must not interleave,
   `restartable()` for search-as-you-type.
 - Never call `emit` after an `await` without the handler still being active (use the `Emitter` passed in).
@@ -301,22 +323,26 @@ class TodoRepositoryImpl implements ITodoRepository {
 
 ```dart
 class TodoRepositoryImpl {
-  final _remote = sl<TodoRemoteDataSource>();   // ✗ service locator inside a class
+  final _remote = GetIt.instance<TodoRemoteDataSource>(); // ✗ service locator inside a class
   final dio = Dio();                            // ✗ creating infrastructure by hand
 }
 ```
 
 - Blocs: `@injectable` (new instance per screen). Use cases, repositories and data sources: `@LazySingleton`.
-- Don't call `sl<...>()` from `build` methods of widgets other than a `BlocProvider.create`.
+- Bootstrap creates and configures a fresh `GetIt` instance. Route and provider
+  roots may resolve it from the widget tree while constructing dependencies.
+  Pass collaborators to other classes through their constructors.
 - After adding/removing an annotation run `rps gen`.
 
 ---
 
 ## 6. UI
 
-The template uses **Material 3 with the default `ThemeData`**. Build screens from Flutter's
-widgets and use `ModalService` with `AppPopupDialog` or `AppBottomSheet` for shared modal layouts.
-Keep product-specific design systems in the app.
+Define the app-wide Material 3 light and dark themes in
+[`lib/app/theme/`](lib/app/theme/app_theme.dart) and apply them at `MaterialApp`.
+Register shared design tokens or `ThemeExtension`s there so routes use the same
+visual system. Use `ModalService` with `AppPopupDialog` or `AppBottomSheet` for
+shared modal layouts.
 
 ✅ **Do**
 
@@ -339,7 +365,27 @@ Theme(data: ThemeData(...), child: ...)                    // ✗ per-screen the
 - Colours/typography come from `Theme.of(context)`; never hard-code hex values in widgets.
 - Use `const` constructors wherever possible. Extract parts of a large `build` method into
   public widgets in their own files.
-- Every screen has a loading, empty and error state. Errors show a retry action.
+- Data-driven screens render loading, empty and error states. Give recoverable
+  errors a retry action. Bind widgets to state and enum getters.
+
+```dart
+// Read the current locale so this widget rebuilds when it changes.
+Localizations.localeOf(context);
+return Text(state.pairingDetailsMessage);
+```
+
+- Use `SafeArea`, available constraints, wrapping and scrolling. Use
+  `AppContent` for centered, width-limited single-pane screens. It avoids folds
+  and hinges with `DisplayFeatureSubScreen`. Use `LayoutBuilder` when the UI
+  needs to switch layout based on available width. Keep the system text scale
+  and verify small phones, landscape, tablets, and both postures of foldables.
+- Provide localized names for icon-only controls, form labels, and meaningful
+  images. Exclude decorative images from semantics. Prefer native Material
+  controls for focus, role, and state. Mark custom headings and announce
+  meaningful async changes with a live region or a labeled progress indicator.
+  Preserve reading and focus order, contrast, and usable touch targets.
+  Verify semantics in widget tests and use TalkBack or VoiceOver when a device
+  is available.
 - **Test ids:** every interactive widget the E2E flows touch gets **both** a `Key('<screen>_<thing>')`
   and `Semantics(identifier: '<screen>_<thing>')` (Maestro matches the semantics id). See
   [`docs/MAESTRO.md`](docs/MAESTRO.md).
@@ -406,17 +452,23 @@ Text(failure.messageKey)                  // ✗ shows the key; use failure.disp
 - Files are `snake_case.dart`; classes `UpperCamelCase`; **every** abstract interface is prefixed `I`
   (`ITodoRepository`, `ISessionManager`, `IApiClient`, `ISecureStore`). Widget files drop a `_widget`
   suffix (`todo_tile.dart` → `TodoTile`). Use `ResultFuture<void>` for "no value" results.
-- Declare at most one class or interface per hand-written Dart file. Split
-  implementations, models, events, states, and widgets into their own files. Use Dart library
-  parts when related sealed types must share a library.
-- Declare classes public. A `StatefulWidget` may keep its own private `State` subclass in the
-  widget file. Private methods and fields are allowed.
-- Declare no top-level variables or constants. Own state in an instance and inject that
-  instance where it is used. Put shared constants on the class that owns the value.
-- Declare functions as instance or static methods on the class that owns the behavior.
-  Keep runtime-required entry points such as Dart's `main` thin and delegate their
-  work to a class.
-- Comments explain **why**, not what. Public interfaces get a one-line `///` doc.
+- Keep one class or interface per handwritten Dart file. Keep related BLoC
+  events and state variants together in their designated files. A
+  `StatefulWidget` can keep its private `State` subclass beside it.
+- Import widget groups via a scoped `widgets_exports.dart` barrel. Shared UI
+  uses its own scoped barrel, such as `core/presentation/presentation_exports.dart`.
+  Inside a widget group use direct sibling imports to avoid cycles.
+- Avoid private methods for derived values and context-free presentation
+  logic. Put these on the enum, state, or class that owns the behavior, or
+  extract a widget for layout. Keep a private UI callback when it needs
+  `BuildContext`, widget lifecycle, or the widget's own controllers.
+- No global variables, including top-level `const`, `final`, or mutable
+  static fields. Own values in a local scope or an injected instance. Use
+  class-scoped `static const` for immutable constants. Keep required framework
+  and code-generation entry points thin.
+- Add doc comments only for a contract, invariant, or behavior callers need
+  explained. Omit comments that repeat a type name, field name, or a use case's
+  straightforward delegation.
 
 ---
 
@@ -512,7 +564,11 @@ class, route, asset or translation.
 - [ ] Dependencies are injected through **named, `required`** constructor parameters (private fields set in the initializer list)
 - [ ] Errors go through `guard()` → `Failure`; nothing swallowed
 - [ ] No hard-coded strings, colours or secrets
-- [ ] One class per file, no private helper classes, and no top-level variables or helper functions
-- [ ] New interactive widgets have `Key` + `Semantics(identifier: ...)` when E2E-relevant
+- [ ] BLoC events stay together, enums live in `enums/`, and UI binds to derived state or enum getters
+- [ ] Freezed entities and JSON-enabled Freezed data models follow the layer boundaries
+- [ ] Widget imports use scoped barrels and styling comes from the app theme
+- [ ] No global variables, redundant doc comments, or context-free private UI helpers
+- [ ] Layout handles compact screens, wide screens, hinges, and large text
+- [ ] Controls have accessible names and state, plus `Key` and semantics identifiers where used by E2E tests
 - [ ] Tests added/updated; `rps check` passes
 - [ ] `rps gen` run if annotations, routes or translations changed

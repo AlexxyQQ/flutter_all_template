@@ -22,7 +22,7 @@ ResultFuture<T> guard<T>(Future<T> Function() body) async {
   } on AppException catch (e) {
     return Left(mapExceptionToFailure(e));
   } catch (e, s) {
-    GuardErrorHook.onUnexpectedError(e, s);
+    GuardErrorHook.report(e, s);
     return const Left(Failure.unknown());
   }
 }

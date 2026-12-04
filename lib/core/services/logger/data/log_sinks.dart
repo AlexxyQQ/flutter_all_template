@@ -3,9 +3,10 @@ import 'dart:developer' as developer;
 
 import 'package:logger/logger.dart';
 
+import 'enums/log_level.dart';
 import 'log_redactor.dart';
 
-enum LogLevel { debug, info, warning, error }
+export 'enums/log_level.dart';
 
 /// One log event, already redacted by `LoggerService`.
 final class LogEntry {

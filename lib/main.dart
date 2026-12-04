@@ -5,7 +5,6 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'app/app.dart';
 import 'app/bootstrap.dart';
-import 'app/di/service_locator.dart';
 import 'app/observers/route_observer.dart';
 // brick:if use_firebase
 import 'config/firebase/firebase_options.dart';
@@ -25,9 +24,9 @@ Future<void> main() => Bootstrap.run(
     await FirebaseAnalyticsSetup.configure();
   },
   // brick:end
-  builder: () => App(
-    router: sl<RootStackRouter>(),
+  builder: (locator) => App(
+    router: locator<RootStackRouter>(),
     // A fresh observer per router: root and nested navigators each get one.
-    navigatorObservers: () => [sl<AppRouteObserver>()],
+    navigatorObservers: () => [locator<AppRouteObserver>()],
   ),
 );

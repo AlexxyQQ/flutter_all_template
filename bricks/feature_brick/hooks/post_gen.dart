@@ -3,12 +3,14 @@ import 'dart:io';
 
 import 'package:mason/mason.dart';
 
-const _apiPathsFile = 'lib/config/constants/api/api_paths.dart';
-const _routerFile = 'lib/app/router/app_router.dart';
-const _translationFiles = [
+abstract final class FeatureBrickPaths {
+  static const apiPathsFile = 'lib/config/constants/api/api_paths.dart';
+  static const routerFile = 'lib/app/router/app_router.dart';
+  static const translationFiles = [
   'assets/translations/en-GB.json',
 ];
-const _testHelper = 'test/widget/helpers/test_app.dart';
+  static const testHelper = 'test/widget/helpers/test_app.dart';
+}
 
 Future<void> run(HookContext context) async {
   final vars = context.vars;
@@ -33,7 +35,7 @@ Future<void> run(HookContext context) async {
   final addedRoute = vars['register_route'] == true && _addRoute(snake, pascal);
   final translated = [
     if (vars['add_translations'] == true)
-      for (final file in _translationFiles)
+      for (final file in FeatureBrickPaths.translationFiles)
         _addTranslations(file, snake, name, plural, includeCreate),
   ];
   final testPatched = !generateTests || _fixTestPackage(testFile, snake);
@@ -61,33 +63,33 @@ Future<void> run(HookContext context) async {
   if (vars['register_api_path'] == true) {
     log.info(
       addedPath
-          ? 'Added ApiPaths.$pathConstant = $pathValue to $_apiPathsFile.'
-          : 'Add to $_apiPathsFile (inside ApiPaths):\n'
+          ? 'Added ApiPaths.$pathConstant = $pathValue to ${FeatureBrickPaths.apiPathsFile}.'
+          : 'Add to ${FeatureBrickPaths.apiPathsFile} (inside ApiPaths):\n'
               "  static const String $pathConstant = '$pathValue';",
     );
   } else {
     log.info(
-      'Add to $_apiPathsFile (inside ApiPaths):\n'
+      'Add to ${FeatureBrickPaths.apiPathsFile} (inside ApiPaths):\n'
       "  static const String $pathConstant = '$pathValue';",
     );
   }
   if (vars['register_route'] == true && addedRoute) {
-    log.info('Registered ${pascal}Routes.route in $_routerFile.');
+    log.info('Registered ${pascal}Routes.route in ${FeatureBrickPaths.routerFile}.');
   } else {
     log.info(
-      'Register the route by hand in $_routerFile:\n'
+      'Register the route by hand in ${FeatureBrickPaths.routerFile}:\n'
       "  import '../../features/$snake/presentation/routes/"
       "${snake}_routes.dart';\n"
       '  and add ${pascal}Routes.route, to the routes list.',
     );
   }
   if (vars['add_translations'] == true) {
-    for (var i = 0; i < _translationFiles.length; i++) {
+    for (var i = 0; i < FeatureBrickPaths.translationFiles.length; i++) {
       log.info(
         translated[i]
-            ? 'Added features.$snake.* keys to ${_translationFiles[i]}.'
+            ? 'Added features.$snake.* keys to ${FeatureBrickPaths.translationFiles[i]}.'
             : 'Add features.$snake $keys to '
-                '${_translationFiles[i]} by hand.',
+                '${FeatureBrickPaths.translationFiles[i]} by hand.',
       );
     }
   } else {
@@ -102,8 +104,8 @@ Future<void> run(HookContext context) async {
       '"package:__package__/" with your package name.',
     );
   }
-  if (generateTests && !File(_testHelper).existsSync()) {
-    log.warn('$_testHelper not found: the generated widget test needs it.');
+  if (generateTests && !File(FeatureBrickPaths.testHelper).existsSync()) {
+    log.warn('${FeatureBrickPaths.testHelper} not found: the generated widget test needs it.');
   }
   final usecases = [
     'list',
@@ -135,7 +137,7 @@ Future<void> run(HookContext context) async {
 /// Inserts the path constant into `ApiPaths`. Returns `false` when the file
 /// doesn't have the expected shape (the user adds it by hand).
 bool _addApiPath(String constant, String value) {
-  final file = File(_apiPathsFile);
+  final file = File(FeatureBrickPaths.apiPathsFile);
   if (!file.existsSync()) {
     return false;
   }
@@ -177,7 +179,7 @@ bool _addApiPath(String constant, String value) {
 /// and the entry in the `<AutoRoute>[...]` list. Idempotent. Returns `false`
 /// when an anchor is missing (the user does it by hand).
 bool _addRoute(String snake, String pascal) {
-  final file = File(_routerFile);
+  final file = File(FeatureBrickPaths.routerFile);
   if (!file.existsSync()) {
     return false;
   }

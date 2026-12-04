@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_all_template/core/error/failure.dart';
-import 'package:flutter_all_template/features/permission/domain/entities/app_permission.dart';
-import 'package:flutter_all_template/features/permission/domain/entities/app_permission_status.dart';
+import 'package:flutter_all_template/features/permission/domain/enums/app_permission.dart';
+import 'package:flutter_all_template/features/permission/domain/enums/app_permission_status.dart';
 import 'package:flutter_all_template/features/permission/domain/repositories/permission_repository.dart';
 import 'package:flutter_all_template/features/permission/domain/repositories/permission_skip_repository.dart';
 import 'package:flutter_all_template/features/permission/domain/usecases/check_permission_use_case.dart';

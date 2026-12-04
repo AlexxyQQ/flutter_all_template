@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_all_template/features/permission/domain/entities/app_permission.dart';
-import 'package:flutter_all_template/features/permission/presentation/helpers/permission_content.dart';
+import 'package:flutter_all_template/features/permission/domain/enums/app_permission.dart';
+import 'package:flutter_all_template/features/permission/presentation/enums/permission_content.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

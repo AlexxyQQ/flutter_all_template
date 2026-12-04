@@ -8,6 +8,8 @@ import 'package:easy_localization/src/localization.dart';
 import 'package:easy_localization/src/translations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_all_template/app/theme/app_theme.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 
 /// Loads the real `en-GB` translations so `.tr()` works without the
 /// `EasyLocalization` widget (no SharedPreferences / asset bundle needed).
@@ -20,5 +22,9 @@ void loadTestTranslations() {
 }
 
 /// Hosts a router config in a [MaterialApp.router] with the app theme.
-Widget routerApp(RouterConfig<Object> config) =>
-    MaterialApp.router(theme: AppTheme.light, routerConfig: config);
+Widget routerApp(RouterConfig<Object> config, {GetIt? locator}) {
+  final app = MaterialApp.router(theme: AppTheme.light, routerConfig: config);
+  return locator == null
+      ? app
+      : RepositoryProvider<GetIt>.value(value: locator, child: app);
+}

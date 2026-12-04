@@ -5,8 +5,9 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/error/failure.dart';
-import '../../domain/entities/app_permission.dart';
-import '../../domain/entities/app_permission_status.dart';
+import '../../../../core/presentation/failure_text.dart';
+import '../../domain/enums/app_permission.dart';
+import '../../domain/enums/app_permission_status.dart';
 import '../../domain/usecases/check_permission_use_case.dart';
 import '../../domain/usecases/is_permission_skipped_use_case.dart';
 import '../../domain/usecases/mark_permission_skipped_use_case.dart';

@@ -2,7 +2,7 @@
 ///
 /// Adding a permission: add a value here, its platform mapping in
 /// `data/helpers/platform_permissions.dart`, its icon in
-/// `presentation/helpers/permission_content.dart` and the locale keys
+/// `presentation/enums/permission_content.dart` and the locale keys
 /// `features.permission.<name>.*`. The exhaustive switches make the compiler
 /// point at the first two.
 enum AppPermission {

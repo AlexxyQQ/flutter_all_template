@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app/router/app_router.gr.dart';
 import '../../../../../config/constants/gen/locale_keys.g.dart';
+import '../../../../../core/presentation/presentation_exports.dart';
 
 /// Minimal landing page. Replace with the app's real home.
 @RoutePage()
@@ -25,15 +26,18 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: SafeArea(
-        child: Padding(
+      body: AppContent(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                LocaleKeys.features_home_welcome.tr(),
-                style: theme.textTheme.headlineMedium,
+              Semantics(
+                header: true,
+                child: Text(
+                  LocaleKeys.features_home_welcome.tr(),
+                  style: theme.textTheme.headlineMedium,
+                ),
               ),
               const SizedBox(height: 12),
               Text(

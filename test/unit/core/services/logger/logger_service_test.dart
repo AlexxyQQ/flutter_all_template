@@ -94,29 +94,34 @@ void main() {
     expect(reporter.stackTraces.single, same(stack));
   });
 
-  test('the DI logger is the same logger as AppLogger after configure', () {
+  test(
+    'the DI logger is the same logger as AppLogger within the app scope',
+    () {
+      final sink = _RecordingSink();
+      const injected = AppLoggerDelegate();
+      AppLogger.runWith(
+        logger: LoggerService(sinks: [sink]),
+        body: () {
+          injected.info('via DI');
+          AppLogger.info('via static');
+        },
+      );
+
+      expect(sink.entries.map((e) => e.message), ['via DI', 'via static']);
+    },
+  );
+
+  test('AppLogger facade delegates to the scoped service', () {
     final sink = _RecordingSink();
-    final previous = AppLogger.service;
-    const injected = AppLoggerDelegate();
-    AppLogger.configure(LoggerService(sinks: [sink]));
-    addTearDown(() => AppLogger.configure(previous));
-
-    injected.info('via DI');
-    AppLogger.info('via static');
-
-    expect(sink.entries.map((e) => e.message), ['via DI', 'via static']);
-  });
-
-  test('AppLogger facade delegates to the configured service', () {
-    final sink = _RecordingSink();
-    final previous = AppLogger.service;
-    AppLogger.configure(LoggerService(sinks: [sink]));
-    addTearDown(() => AppLogger.configure(previous));
-
-    AppLogger.debug('a');
-    AppLogger.info('b');
-    AppLogger.warning('c');
-    AppLogger.error('d');
+    AppLogger.runWith(
+      logger: LoggerService(sinks: [sink]),
+      body: () {
+        AppLogger.debug('a');
+        AppLogger.info('b');
+        AppLogger.warning('c');
+        AppLogger.error('d');
+      },
+    );
 
     expect(sink.entries.map((e) => e.message), ['a', 'b', 'c', 'd']);
   });

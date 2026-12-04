@@ -1,5 +1,5 @@
 import 'package:flutter_all_template/features/permission/data/helpers/permission_status_resolver.dart';
-import 'package:flutter_all_template/features/permission/domain/entities/app_permission_status.dart';
+import 'package:flutter_all_template/features/permission/domain/enums/app_permission_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler/permission_handler.dart';
 

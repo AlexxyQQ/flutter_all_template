@@ -28,6 +28,30 @@ void main() {
     expect(router.topRoute.name, HomeRoute.name);
   });
 
+  testWidgets('home actions stay reachable with large text on a short screen', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 240));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    final semantics = tester.ensureSemantics();
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    try {
+      await tester.pumpWidget(routerApp(AppRouter().config()));
+      await tester.pumpAndSettle();
+
+      final button = find.byKey(const Key('home_open_todos_button'));
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      expect(button.hitTestable(), findsOneWidget);
+      expect(tester.getSemantics(button).getSemanticsData().label, isNotEmpty);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets('a cold notification destination opens on the first frame', (
     tester,
   ) async {

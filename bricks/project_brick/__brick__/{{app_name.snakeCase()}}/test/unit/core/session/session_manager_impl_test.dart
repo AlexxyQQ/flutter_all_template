@@ -47,7 +47,6 @@ void main() {
 
   setUp(() {
     logger = _SilentLogger();
-    AppLogger.configure(logger);
     tokenStore = _MockTokenStore();
     preferences = InMemoryPreferencesStore();
     when(tokenStore.clear).thenAnswer((_) async {});
@@ -77,7 +76,7 @@ void main() {
 
     test('unauthenticated (not crashing) when storage fails', () async {
       when(tokenStore.read).thenThrow(Exception('keystore'));
-      await manager.restore();
+      await AppLogger.runWith(logger: logger, body: manager.restore);
       expect(manager.status, SessionStatus.unauthenticated);
       expect(logger.errors, 1);
     });
@@ -122,7 +121,10 @@ void main() {
         ..registerLogoutHook(hook: () async => throw StateError('hook failed'))
         ..registerLogoutHook(hook: () async => secondRan = true);
 
-      await expectLater(manager.signOut(), completes);
+      await expectLater(
+        AppLogger.runWith(logger: logger, body: manager.signOut),
+        completes,
+      );
 
       expect(secondRan, isTrue);
       verify(tokenStore.clear).called(1);

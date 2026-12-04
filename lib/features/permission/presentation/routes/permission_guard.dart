@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 
 import '../../../../app/router/app_router.gr.dart';
-import '../../domain/entities/app_permission.dart';
+import '../../domain/enums/app_permission.dart';
 import 'permission_gate.dart';
 
 /// Guards a route behind one [AppPermission].

@@ -1,5 +1,5 @@
 import '../domain/analytics_event.dart';
-import '../domain/analytics_event_type.dart';
+import '../domain/enums/analytics_event_type.dart';
 import '../domain/queued_analytics_event.dart';
 
 /// JSON shape of analytics events, used both for the durable queue and as

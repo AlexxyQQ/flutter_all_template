@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../../core/error/guard_error_hook.dart';
 import '../../core/services/analytics/domain/analytics_service.dart';
 import '../../core/services/logger/data/app_logger.dart';
 
@@ -9,17 +8,20 @@ import '../../core/services/logger/data/app_logger.dart';
 ///
 /// Every source is logged (the logger redacts it and feeds the crash reporter
 /// sink) and, once DI is ready, recorded in analytics. [install] is the only
-/// place that assigns `FlutterError.onError`, `PlatformDispatcher.onError` and
-/// `GuardErrorHook`; [analytics] is read on every report, so the order in
-/// which DI and [install] happen does not matter.
+/// place that installs the Flutter and platform handlers. Analytics is resolved
+/// when reporting so app startup errors can still be logged.
 final class AppErrorReporter {
   /// [analytics] returns the analytics service, or `null` while DI is not up.
-  AppErrorReporter({required IAnalyticsService? Function() analytics})
-    : _analytics = analytics;
+  AppErrorReporter({
+    required IAnalyticsService? Function() analytics,
+    required ILoggerService logger,
+  }) : _analytics = analytics,
+       _logger = logger;
 
   final IAnalyticsService? Function() _analytics;
+  final ILoggerService _logger;
 
-  /// Routes the framework, platform and `guard()` errors here.
+  /// Routes framework and platform errors here.
   void install() {
     FlutterError.onError = (details) {
       if (kDebugMode) {
@@ -42,13 +44,14 @@ final class AppErrorReporter {
       );
       return true;
     };
-    GuardErrorHook.onUnexpectedError = (error, stackTrace) => _report(
-      source: 'guard',
-      message: 'Unexpected error caught by guard()',
-      error: error,
-      stackTrace: stackTrace,
-    );
   }
+
+  void onGuardError(Object error, StackTrace stackTrace) => _report(
+    source: 'guard',
+    message: 'Unexpected error caught by guard()',
+    error: error,
+    stackTrace: stackTrace,
+  );
 
   /// Handler for `runZonedGuarded`.
   void onZoneError(Object error, StackTrace stackTrace) => _report(
@@ -66,7 +69,7 @@ final class AppErrorReporter {
     required StackTrace? stackTrace,
     bool fatal = false,
   }) {
-    AppLogger.error(
+    _logger.error(
       message,
       error: error,
       stackTrace: stackTrace,
@@ -76,7 +79,7 @@ final class AppErrorReporter {
       _analytics()?.trackError(source: source, error: error, fatal: fatal);
     } catch (e, s) {
       // Analytics must never break error handling; say so and carry on.
-      AppLogger.warning(
+      _logger.warning(
         'Could not record the error in analytics',
         error: e,
         stackTrace: s,

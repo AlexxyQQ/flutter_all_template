@@ -94,14 +94,14 @@ lib/features/note/
     └── views/
         ├── wrappers/  note_wrapper.dart        NoteRoute (generated): provides NoteListBloc (loads page 1)
         ├── screens/   note_list_screen.dart    NoteListRoute (generated): app bar, search, add button, list
-        └── widgets/note_list/  note_body.dart, note_tile.dart, add_note_dialog.dart (create), note_search_field.dart (search)
+        └── widgets/note_list/  widgets_exports.dart, note_body.dart, note_tile.dart, add_note_dialog.dart (create), note_search_field.dart (search)
 test/widget/features/note/note_flow_test.dart   route, wrapper bloc, empty, error + retry, search, add, update, delete
 ```
 
 ## After generation
 
 1. Add your fields to the entity, model and params (and show them in `note_tile.dart`).
-2. `dart run build_runner build --delete-conflicting-outputs` (JSON serialization, injectable
+2. `dart run build_runner build --delete-conflicting-outputs` (Freezed, JSON serialization, injectable
    registration and the auto_route routes).
 3. `dart run easy_localization:generate -S assets/translations -f keys -O lib/config/constants/gen -o locale_keys.g.dart`
    (the screen uses the new `LocaleKeys.features_note_*` constants).
@@ -115,7 +115,8 @@ forwarders to the repository interface; `CreateNoteUseCase` trims the title), ne
 repository or data sources.
 
 Data sources throw `AppException`s, repositories convert them once with `guard()`, and
-blocs never translate (they expose the `Failure`; widgets show `failure.displayText`).
+presentation state exposes the localized failure message. The list uses the app theme,
+constrains content to a safe pane, and includes accessible labels and status feedback.
 
 ## Maintaining the brick
 

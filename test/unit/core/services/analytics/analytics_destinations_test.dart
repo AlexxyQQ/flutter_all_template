@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_all_template/core/services/analytics/data/destinations/api_analytics_destination.dart';
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_event.dart';
-import 'package:flutter_all_template/core/services/analytics/domain/analytics_event_type.dart';
+import 'package:flutter_all_template/core/services/analytics/domain/enums/analytics_event_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../network/helpers/fake_http_adapter.dart';

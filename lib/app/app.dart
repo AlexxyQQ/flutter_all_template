@@ -49,6 +49,7 @@ class _AppState extends State<App> {
           supportedLocales: context.supportedLocales,
           locale: context.locale,
           theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
           routerConfig: _routerConfig,
         ),
       ),

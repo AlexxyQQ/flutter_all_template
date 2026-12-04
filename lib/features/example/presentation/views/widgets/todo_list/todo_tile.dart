@@ -16,9 +16,12 @@ class TodoTile extends StatelessWidget {
     final bloc = context.read<TodoListBloc>();
     return ListTile(
       key: Key('todo_item_${todo.id}'),
-      leading: Checkbox(
-        value: todo.isDone,
-        onChanged: (_) => bloc.add(TodoToggled(todo)),
+      leading: Semantics(
+        label: todo.title,
+        child: Checkbox(
+          value: todo.isDone,
+          onChanged: (_) => bloc.add(TodoToggled(todo)),
+        ),
       ),
       title: Text(
         todo.title,
@@ -26,11 +29,14 @@ class TodoTile extends StatelessWidget {
             ? const TextStyle(decoration: TextDecoration.lineThrough)
             : null,
       ),
-      trailing: IconButton(
-        key: Key('todo_delete_${todo.id}'),
-        icon: const Icon(Icons.delete_outline),
-        tooltip: LocaleKeys.common_words_delete.tr(),
-        onPressed: () => bloc.add(TodoDeleted(todo.id)),
+      trailing: Semantics(
+        identifier: 'todo_delete_${todo.id}',
+        child: IconButton(
+          key: Key('todo_delete_${todo.id}'),
+          icon: const Icon(Icons.delete_outline),
+          tooltip: LocaleKeys.common_words_delete.tr(),
+          onPressed: () => bloc.add(TodoDeleted(todo.id)),
+        ),
       ),
     );
   }

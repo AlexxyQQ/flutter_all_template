@@ -40,6 +40,7 @@ dependencies:
   # 💾 Data, Storage & Serialization
   # ============================================================
   flutter_secure_storage: ^10.3.4 # Secure storage for keys/tokens
+  freezed_annotation: 3.1.0 # Immutable models and entities
   json_annotation: ^4.9.0 # Annotations for JSON serialization
   hive_ce: ^2.24.0 # Bulk local storage
   cryptography: ^2.9.0 # Authenticated encryption for Hive records
@@ -92,6 +93,7 @@ dev_dependencies:
   # 🏗️ Code Generation (Build Runner)
   # ============================================================
   build_runner: ^2.7.1 # Orchestrates code generation
+  freezed: 3.2.3 # Compatible with the analyzer version required by app_custom_lints
   injectable_generator: ^2.8.1 # Generates DI code for Injectable
   json_serializable: ^6.11.1 # Generates JSON serialization logic
   auto_route_generator: ^10.2.4 # Generates routing code

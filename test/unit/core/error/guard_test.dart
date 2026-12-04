@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_all_template/config/constants/gen/locale_keys.g.dart';
 import 'package:flutter_all_template/core/error/app_exception.dart';
 import 'package:flutter_all_template/core/error/failure.dart';
@@ -6,8 +8,6 @@ import 'package:flutter_all_template/core/error/guard_error_hook.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  tearDown(() => GuardErrorHook.onUnexpectedError = (_, _) {});
-
   test('returns Right on success', () async {
     final result = await guard(() async => 42);
     expect(result.getRight().toNullable(), 42);
@@ -77,10 +77,14 @@ void main() {
 
   test('unexpected errors are reported and become Failure.unknown', () async {
     Object? reported;
-    GuardErrorHook.onUnexpectedError = (e, _) => reported = e;
     final error = StateError('bug');
 
-    final result = await guard<void>(() async => throw error);
+    final result = await runZoned(
+      () => guard<void>(() async => throw error),
+      zoneValues: {
+        GuardErrorHook: (Object error, StackTrace _) => reported = error,
+      },
+    );
 
     expect(result.getLeft().toNullable(), const Failure.unknown());
     expect(reported, same(error));

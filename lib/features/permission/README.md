@@ -7,8 +7,8 @@ One enum, one bloc, one screen, one guard for every OS permission.
 ```
 permission/
 ├── domain/
-│   ├── entities/app_permission.dart            # enum AppPermission (+ tryParse)
-│   ├── entities/app_permission_status.dart     # domain status enum (no permission_handler types)
+│   ├── enums/app_permission.dart            # enum AppPermission (+ tryParse)
+│   ├── enums/app_permission_status.dart     # domain status enum (no permission_handler types)
 │   ├── repositories/                           # IPermissionRepository, IPermissionSkipRepository
 │   └── usecases/                               # Check, Request, OpenSettings, CheckLocationService,
 │                                               # OpenLocationSettings, IsSkipped, MarkSkipped
@@ -21,7 +21,7 @@ permission/
 │       └── permission_skip_repository_impl.dart  # "skipped" flags in IPreferencesStore
 └── presentation/
     ├── bloc/                                   # PermissionBloc (depends on the use cases)
-    ├── helpers/permission_content.dart         # icon + locale keys per permission
+    ├── enums/permission_content.dart         # icon + locale keys per permission
     ├── routes/permission_routes.dart           # /permission/:permission
     ├── routes/permission_gate.dart             # granted-or-skipped policy
     ├── routes/permission_guard.dart            # PermissionGuard(AppPermission)
@@ -35,7 +35,7 @@ The domain only knows `AppPermission`; which `permission_handler` permissions ba
 
 1. Add a value to `AppPermission`.
 2. Map it in `data/helpers/platform_permissions.dart` and give it an icon in
-   `presentation/helpers/permission_content.dart` (both are exhaustive switches, so the
+   `presentation/enums/permission_content.dart` (both are exhaustive switches, so the
    compiler points at them).
 3. Add `features.permission.<name>.{title,message,reAskTitle,reAskMessage}` to
    `assets/translations/*.json` and run `rps gen:keys`. `permission_content_test.dart` fails
@@ -93,7 +93,7 @@ Deep link: `/permission/camera` (unknown names show an error state).
 ## Guarding a route
 
 Build the guard where the router is composed and give it the injected `PermissionGate`
-(see the example in `permission_guard.dart`), not `sl()` inside a route config:
+(see the example in `permission_guard.dart`), not a global service locator inside a route config:
 
 ```dart
 AutoRoute(

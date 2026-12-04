@@ -1,6 +1,6 @@
 import 'package:permission_handler/permission_handler.dart';
 
-import '../../domain/entities/app_permission.dart';
+import '../../domain/enums/app_permission.dart';
 
 /// Maps an [AppPermission] to the `permission_handler` permissions that back
 /// it on the running OS.

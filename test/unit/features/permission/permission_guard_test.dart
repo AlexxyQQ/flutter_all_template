@@ -1,6 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter_all_template/app/router/app_router.gr.dart';
-import 'package:flutter_all_template/features/permission/domain/entities/app_permission.dart';
+import 'package:flutter_all_template/features/permission/domain/enums/app_permission.dart';
 import 'package:flutter_all_template/features/permission/presentation/routes/permission_gate.dart';
 import 'package:flutter_all_template/features/permission/presentation/routes/permission_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,7 +19,10 @@ void main() {
   late _MockResolver resolver;
   late _MockRouter router;
 
-  setUpAll(() => registerFallbackValue(_FakeRoute()));
+  setUpAll(() {
+    registerFallbackValue(_FakeRoute());
+    registerFallbackValue(AppPermission.camera);
+  });
 
   setUp(() {
     gate = _MockGate();

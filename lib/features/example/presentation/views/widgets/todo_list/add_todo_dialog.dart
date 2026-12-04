@@ -33,7 +33,7 @@ class _AddTodoDialogState extends State<AddTodoDialog> {
           controller: _controller,
           autofocus: true,
           decoration: InputDecoration(
-            hintText: LocaleKeys.features_example_hint.tr(),
+            labelText: LocaleKeys.features_example_hint.tr(),
           ),
           onSubmitted: (_) => _submit(),
         ),

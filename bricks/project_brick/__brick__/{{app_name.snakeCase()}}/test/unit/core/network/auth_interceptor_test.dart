@@ -146,10 +146,12 @@ void main() {
 
   test('a token storage failure is logged and the request goes out', () async {
     final logger = _RecordingLogger();
-    AppLogger.configure(logger);
     when(tokenStore.read).thenThrow(Exception('keystore'));
 
-    await dio.get<Object?>('users/me');
+    await AppLogger.runWith(
+      logger: logger,
+      body: () => dio.get<Object?>('users/me'),
+    );
 
     expect(authHeaderOfLastRequest(), isNull);
     expect(logger.warnings, 1);

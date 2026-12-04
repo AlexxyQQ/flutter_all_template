@@ -46,7 +46,8 @@ The only upward reference is generated: feature route files import the route cla
 | Path | Purpose |
 |---|---|
 | `bootstrap.dart`, `app.dart` | error handling, DI setup, session restore, `MaterialApp.router` with the global providers |
-| `di/service_locator.dart` | get_it + injectable setup (`sl`) |
+| `theme/app_theme.dart` | Root Material 3 light and dark themes |
+| `di/service_locator.dart` | get_it + injectable registration for the bootstrap-owned locator |
 | `router/app_router.dart` | `AppRouter` (auto_route): composes the routes of every feature; registered as `RootStackRouter` |
 | `providers/global_bloc_providers.dart` | app-wide bloc providers |
 | `observers/` | `AppBlocObserver`, `AppRouteObserver` |
@@ -70,6 +71,7 @@ The only upward reference is generated: feature route files import the route cla
 | `network/` | `IApiClient` interface, Dio implementation, auth / refresh-token / logging interceptors |
 | `storage/` | `ISecureStore` for secrets, `IPreferencesStore` for settings, and `EncryptedHiveStore` for private local records |
 | `session/` | `ITokenStore` on secure storage, `ISessionManager` (sign-in / sign-out / status), the interceptor-only `ISessionAuthority` (token refresh, session generation) and `SessionScope` (preference keys removed on sign-out) |
+| `presentation/app_content.dart` | Safe, width-limited, hinge-aware content container |
 | `generic/` | `PagedListBloc`, `PageRequest`/`PageResult`, `JsonCollectionStore`, `AsyncLock` (see its README) |
 | `presentation/modals/` | `ModalService`, shared bottom sheets and popup dialogs |
 | `services/` | cross-cutting services, one folder each (below) |
@@ -78,7 +80,7 @@ Every service uses the same layout:
 
 ```
 core/services/<name>/
-├── domain/          interfaces and entities, pure Dart (no Flutter, Dio, Hive, Firebase, plugins)
+├── domain/          interfaces, entities and enums, pure Dart (no Flutter, Dio, Hive, Firebase, plugins)
 ├── data/            implementations, DI modules, destinations, helpers (all infrastructure)
 ├── presentation/    only if the service touches Flutter UI (lifecycle observers, NavigationService)
 └── README.md
@@ -98,12 +100,12 @@ Each feature is self-contained:
 ```
 features/<name>/
 ├── data/            models, data_sources/{remote,local}, repositories (impl)
-├── domain/          entities, params, repository interfaces, usecases (pure Dart)
+├── domain/          entities, enums, params, repository interfaces, usecases (pure Dart)
 └── presentation/    bloc/, routes/ (route table), views/{wrappers (route shell, provides the bloc), screens, widgets}
 ```
 
 Current features: `splash` and `home` (presentation only), `app_settings` (locale preference,
-non-secret), `permission` (one enum, one spec table, one bloc, one screen, one guard; optional
+non-secret), `permission` (permission and status enums, one spec table, one bloc, one screen, one guard; optional
 module) and `example` (a complete Todo slice with paging, search and an offline cache). Generate new slices (with page, wrapper, route and widget test) with `mason make flutter_feature`.
 
 ## Layering rules
@@ -114,10 +116,10 @@ module) and `example` (a complete Todo slice with paging, search and an offline 
   blocs depend on use cases, never on repositories or data sources.
 - Data sources throw `AppException`; repositories wrap calls in `guard()` and return
   `ResultFuture<T>` (`Either<Failure, T>`).
-- Blocs never call `.tr()`: they expose `Failure.message` (a key) and widgets translate it.
+- Blocs emit state and never call `.tr()` in event handlers. Presentation state and enum getters expose display values and can translate on read.
 - `core/` never imports `features/` or `app/`; `config/` never imports `core/`; `domain` folders hold pure Dart only.
-- Resolve dependencies through constructor injection; `sl` is only used at composition
-  points (route wrappers, `bootstrap`).
+- Resolve dependencies through constructor injection. Bootstrap owns the locator and
+  provides it to route and provider roots.
 - No `Map<String, dynamic>` crosses the domain boundary; ids are `String`.
 - Secrets never go into `env/`, preferences or logs.
 - Conventions: use-case, repository and data-source methods take named parameters only; classes receive their dependencies through named, `required` constructor parameters (private fields set in the initializer list).

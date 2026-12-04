@@ -4,11 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../config/constants/gen/locale_keys.g.dart';
-import '../../../../../core/presentation/failure_text.dart';
-import '../../../../../core/presentation/modals/modal_service.dart';
+import '../../../../../core/presentation/presentation_exports.dart';
 import '../../bloc/todo_list_bloc.dart';
-import '../widgets/todo_list/add_todo_dialog.dart';
-import '../widgets/todo_list/todo_body.dart';
+import '../widgets/todo_list/widgets_exports.dart';
 
 /// Example list screen: loads, adds, toggles and deletes to-dos.
 ///
@@ -54,15 +52,15 @@ class TodoListScreen extends StatelessWidget {
           child: const Icon(Icons.add),
         ),
       ),
-      body: BlocConsumer<TodoListBloc, TodoListState>(
-        listenWhen: (previous, current) =>
-            current.failure != null &&
-            current.items.isNotEmpty &&
-            previous.failure != current.failure,
-        listener: (context, state) => ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(state.failure!.displayText))),
-        builder: (context, state) => TodoBody(state: state),
+      body: AppContent(
+        child: BlocConsumer<TodoListBloc, TodoListState>(
+          listenWhen: (previous, current) =>
+              current.showFailureBanner && previous.failure != current.failure,
+          listener: (context, state) => ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(state.failureMessage!))),
+          builder: (context, state) => TodoBody(state: state),
+        ),
       ),
     );
   }

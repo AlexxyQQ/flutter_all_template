@@ -9,7 +9,7 @@ A small logging facade with pluggable sinks and built-in redaction.
 | `data/app_logger.dart` | static `AppLogger` facade (also re-exports `ILoggerService`) |
 | `data/log_sinks.dart` | `LogEntry`, `ILogSink`, `ConsoleLogSink`, `ICrashReporter` + `CrashReporterSink` |
 | `data/log_redactor.dart` | `LogRedactor.redact()` (Bearer/Basic, JWTs, `password=`, `token=`, JSON secret fields) and `redactHeaders()` |
-| `data/app_logger_delegate.dart` | The DI `ILoggerService`: forwards to `AppLogger`, so the injected and static logger are always the same, even after `AppLogger.configure` |
+| `data/app_logger_delegate.dart` | The DI `ILoggerService`: forwards to `AppLogger`, so the injected and static logger are always the same, inside the app scope |
 
 ## Behaviour
 
@@ -31,18 +31,14 @@ Classes that need a logger as a real dependency take `ILoggerService` in their c
 
 ## Wiring Crashlytics / Sentry
 
-Implement `ICrashReporter` and install it through `Bootstrap.run`'s `initializers` callback:
-
-```dart
-AppLogger.configure(
-  LoggerService.platformDefault(crashReporter: CrashlyticsReporter()),
-);
-```
+Implement `ICrashReporter` and pass
+`LoggerService.platformDefault(crashReporter: CrashlyticsReporter())` as the
+`logger` argument to `Bootstrap.run`. Initialize the SDK in `initializers`.
 
 See the doc comment on `ICrashReporter` in `data/log_sinks.dart` for a Crashlytics and Sentry example.
 `AppErrorReporter` (`lib/app/error/`), installed once by `Bootstrap.run`, is the only place
-that assigns `FlutterError.onError`, `PlatformDispatcher.onError` and the `guard()` hook (and
-handles zone errors). Each error goes through `AppLogger.error` (redacted; the crash reporter
+that installs the framework and platform handlers. The app zone also routes
+`guard()` errors to it. Each error goes through the app logger (redacted; the crash reporter
 sink receives the redacted description plus the original stack trace) and, once DI is up,
 `IAnalyticsService.trackError`.
 

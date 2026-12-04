@@ -35,6 +35,12 @@ void main() {
 
       expect(() => TodoModel.fromJson(json), throwsA(isA<TypeError>()));
     });
+
+    test('defaults a missing is_done field in older records to false', () {
+      final json = todoJson('1')..remove('is_done');
+
+      expect(TodoModel.fromJson(json).toEntity().isDone, isFalse);
+    });
   });
 
   group('TodoRemoteDataSource', () {

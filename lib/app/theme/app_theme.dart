@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// The app's Material 3 theme, built once and shared with widget tests so they
-/// render what users see.
 abstract final class AppTheme {
-  static final ThemeData light = ThemeData(
+  static ThemeData get light => buildTheme(brightness: Brightness.light);
+  static ThemeData get dark => buildTheme(brightness: Brightness.dark);
+
+  static ThemeData buildTheme({required Brightness brightness}) => ThemeData(
     useMaterial3: true,
-    colorSchemeSeed: Colors.blue,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: Colors.blue,
+      brightness: brightness,
+    ),
+    materialTapTargetSize: MaterialTapTargetSize.padded,
   );
 }

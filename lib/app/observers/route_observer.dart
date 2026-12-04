@@ -13,7 +13,7 @@ import '../../core/services/logger/data/app_logger.dart';
 ///
 /// A [NavigatorObserver] can only be attached to one navigator, so this is
 /// `@injectable` (a new instance per resolve): give every router its own,
-/// e.g. `navigatorObservers: () => [sl<AppRouteObserver>()]`.
+/// e.g. `navigatorObservers: () => [locator<AppRouteObserver>()]`.
 @injectable
 class AppRouteObserver extends AutoRouteObserver {
   AppRouteObserver({required IAnalyticsService analytics})

@@ -1,6 +1,6 @@
 import 'package:injectable/injectable.dart';
 
-import '../entities/app_permission.dart';
+import '../enums/app_permission.dart';
 import '../repositories/permission_skip_repository.dart';
 
 /// Whether the user previously skipped [permission] (synchronous).

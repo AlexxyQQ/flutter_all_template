@@ -9,8 +9,8 @@ import 'package:flutter_all_template/core/services/analytics/data/analytics_queu
 import 'package:flutter_all_template/core/services/analytics/data/analytics_service_impl.dart';
 import 'package:flutter_all_template/core/services/analytics/data/helpers/analytics_config.dart';
 import 'package:flutter_all_template/core/services/analytics/data/helpers/analytics_sanitizer.dart';
-import 'package:flutter_all_template/core/services/analytics/domain/analytics_event_type.dart';
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_identity.dart';
+import 'package:flutter_all_template/core/services/analytics/domain/enums/analytics_event_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/in_memory_analytics_storage.dart';
@@ -297,17 +297,22 @@ void main() {
   test('queued events are flushed on the configured interval', () {
     fakeAsync((async) {
       final service = build();
-      unawaited(service.initialize());
-      async.flushMicrotasks();
-      service.trackAction(name: 'tick');
-      async.flushMicrotasks();
-      expect(destination.events, isEmpty);
+      try {
+        unawaited(service.initialize());
+        async.flushMicrotasks();
+        service.trackAction(name: 'tick');
+        async.flushMicrotasks();
+        expect(destination.events, isEmpty);
 
-      async.elapse(const Duration(seconds: 30));
+        async.elapse(const Duration(seconds: 30));
 
-      expect(destination.events.map((e) => e.name), ['tick']);
-      unawaited(service.dispose());
-      async.flushMicrotasks();
+        expect(destination.events.map((e) => e.name), ['tick']);
+      } finally {
+        // The lock's futures must be drained in the zone that created them.
+        unawaited(service.dispose());
+        async.flushMicrotasks();
+        services.remove(service);
+      }
     });
   });
 

@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
+import 'dart:ui';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/foundation.dart';
@@ -38,15 +40,17 @@ class NotificationTapRouter implements INotificationLaunch {
   final NotificationRouteAllowlist _routes;
   final ILoggerService _logger;
 
-  /// awesome_notifications only accepts a static callback, so it forwards taps
-  /// to whichever instance is currently started. Cleared by [dispose].
-  static void Function(ReceivedAction action)? _activeSink;
+  static const String _portName = 'flutter_all_template.notification_actions';
 
+  ReceivePort? _actions;
   String? _pendingLaunchPath;
 
   /// Remembers the notification that launched the app (if any) and starts
   /// listening for later taps.
   Future<void> start() async {
+    if (_actions != null) {
+      return;
+    }
     final initial = await _awesome.getInitialNotificationAction(
       removeFromActionEvents: true,
     );
@@ -54,18 +58,45 @@ class NotificationTapRouter implements INotificationLaunch {
         ? null
         : _resolvePath(payload: parsePayload(initial.payload));
 
-    _activeSink = _onTap;
-    final listening = await _awesome.setListeners(
-      onActionReceivedMethod: _onActionReceived,
-    );
-    if (!listening) {
-      _activeSink = null;
-      throw StateError('Notification listener setup failed');
+    // The native plugin requires a static entry point, even across isolates.
+    // Bridge it to the router instance that owns the subscription.
+    final actions = ReceivePort();
+    if (!IsolateNameServer.registerPortWithName(actions.sendPort, _portName)) {
+      actions.close();
+      throw StateError('Notification listener already registered');
+    }
+    _actions = actions;
+    actions.listen((message) {
+      final (action, reply) = message as (ReceivedAction, SendPort);
+      try {
+        _onTap(action);
+      } finally {
+        reply.send(null);
+      }
+    });
+    try {
+      final listening = await _awesome.setListeners(
+        onActionReceivedMethod: _onActionReceived,
+      );
+      if (!listening) {
+        throw StateError('Notification listener setup failed');
+      }
+    } catch (_) {
+      if (identical(_actions, actions)) {
+        dispose();
+      }
+      rethrow;
     }
   }
 
   void dispose() {
-    _activeSink = null;
+    final actions = _actions;
+    if (actions == null) {
+      return;
+    }
+    _actions = null;
+    IsolateNameServer.removePortNameMapping(_portName);
+    actions.close();
   }
 
   @override
@@ -103,7 +134,19 @@ class NotificationTapRouter implements INotificationLaunch {
 
   @pragma('vm:entry-point')
   static Future<void> _onActionReceived(ReceivedAction action) async {
-    _activeSink?.call(action);
+    final listener = IsolateNameServer.lookupPortByName(_portName);
+    if (listener == null) {
+      return;
+    }
+    final reply = ReceivePort();
+    try {
+      listener.send((action, reply.sendPort));
+      // Wait until the live tap clears the pending launch. The listener
+      // could be disposed after lookup, so bound the wait in that case.
+      await reply.first.timeout(const Duration(seconds: 1), onTimeout: () {});
+    } finally {
+      reply.close();
+    }
   }
 
   void _onTap(ReceivedAction action) {

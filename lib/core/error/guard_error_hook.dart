@@ -1,9 +1,11 @@
-/// Where [guard] reports errors that are not an `AppException` (a bug, not a
-/// failure the user can act on).
-///
-/// Assigned exactly once, by the app's `AppErrorReporter.install()`. It
-/// defaults to a no-op so pure unit tests need no setup.
+import 'dart:async';
+
+typedef UnexpectedErrorReporter =
+    void Function(Object error, StackTrace stackTrace);
+
 abstract final class GuardErrorHook {
-  static void Function(Object error, StackTrace stackTrace) onUnexpectedError =
-      (_, _) {};
+  static void report(Object error, StackTrace stackTrace) {
+    final reporter = Zone.current[GuardErrorHook] as UnexpectedErrorReporter?;
+    reporter?.call(error, stackTrace);
+  }
 }

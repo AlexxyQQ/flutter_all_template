@@ -5,11 +5,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 // brick:if use_notifications
-import '../../../../../app/di/service_locator.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 // brick:end
 import '../../../../../app/router/app_router.gr.dart';
 import '../../../../../config/constants/gen/assets.gen.dart';
 import '../../../../../config/constants/gen/locale_keys.g.dart';
+import '../../../../../core/presentation/presentation_exports.dart';
 // brick:if use_notifications
 import '../../../../../core/services/notification/domain/notification_launch.dart';
 // brick:end
@@ -19,7 +21,7 @@ import '../../../../../core/services/notification/domain/notification_launch.dar
 /// `Bootstrap`, so there is nothing to wait for and no artificial delay.
 ///
 /// Put start-up decisions (onboarding, signed-in vs signed-out) in
-/// `_resolveNext` when those features exist.
+/// the route selection when those features exist.
 @RoutePage()
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -35,8 +37,6 @@ class _SplashScreenState extends State<SplashScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _navigate());
   }
 
-  PageRouteInfo<Object?> _resolveNext() => const HomeRoute();
-
   void _navigate() {
     if (!mounted) {
       return;
@@ -48,12 +48,13 @@ class _SplashScreenState extends State<SplashScreen> {
       router.removeRoute(splash);
       return;
     }
-    unawaited(router.replace(_resolveNext()));
+    unawaited(router.replace(const HomeRoute()));
     // brick:if use_notifications
     // The router is mounted and start-up is over: open the destination of a
     // notification that launched the app (no-op when there is none).
-    if (sl.isRegistered<INotificationLaunch>()) {
-      unawaited(sl<INotificationLaunch>().openPendingLaunchDestination());
+    final locator = context.read<GetIt?>();
+    if (locator != null && locator.isRegistered<INotificationLaunch>()) {
+      unawaited(locator<INotificationLaunch>().openPendingLaunchDestination());
     }
     // brick:end
   }
@@ -61,27 +62,39 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Semantics(
-              identifier: 'splash_logo',
-              image: true,
-              label: LocaleKeys.features_splash_logoLabel.tr(),
-              excludeSemantics: true,
-              child: Image.asset(
-                Assets.images.logo.path,
-                key: const Key('splash_logo'),
-                width: 120,
-                height: 120,
+      body: AppContent(
+        alignment: Alignment.center,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Semantics(
+                identifier: 'splash_logo',
+                image: true,
+                label: LocaleKeys.features_splash_logoLabel.tr(),
+                excludeSemantics: true,
+                child: Image.asset(
+                  Assets.images.logo.path,
+                  key: const Key('splash_logo'),
+                  width: 120,
+                  height: 120,
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            const CircularProgressIndicator(key: Key('splash_loader')),
-            const SizedBox(height: 12),
-            Text(LocaleKeys.features_splash_loading.tr()),
-          ],
+              const SizedBox(height: 24),
+              const ExcludeSemantics(
+                child: CircularProgressIndicator(key: Key('splash_loader')),
+              ),
+              const SizedBox(height: 12),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  LocaleKeys.features_splash_loading.tr(),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

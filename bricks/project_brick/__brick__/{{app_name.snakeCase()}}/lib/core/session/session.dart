@@ -1,3 +1,7 @@
+import 'enums/session_status.dart';
+
+export 'enums/session_status.dart';
+
 /// Authentication tokens. Persisted only through [ITokenStore] (secure storage).
 final class AuthTokens {
   const AuthTokens({required this.accessToken, this.refreshToken});
@@ -16,8 +20,6 @@ abstract interface class ITokenStore {
   Future<void> save({required AuthTokens tokens});
   Future<void> clear();
 }
-
-enum SessionStatus { unknown, authenticated, unauthenticated }
 
 /// Called during logout. Each module (push notifications, analytics…)
 /// registers its own cleanup so [ISessionManager] doesn't depend on them (DIP).

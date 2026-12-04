@@ -2,8 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../config/constants/gen/locale_keys.g.dart';
-import '../../../domain/entities/app_permission.dart';
-import '../../helpers/permission_content.dart';
+import '../../../../../core/presentation/presentation_exports.dart';
+import '../../../domain/enums/app_permission.dart';
+import '../../enums/permission_content.dart';
 
 /// Icon, title, explanation and the continue / maybe-later buttons for one
 /// [AppPermission].
@@ -24,8 +25,11 @@ class PermissionPromptView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SafeArea(
-      child: Padding(
+    Localizations.localeOf(context);
+    return AppContent(
+      maxWidth: 560,
+      alignment: Alignment.center,
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -33,11 +37,14 @@ class PermissionPromptView extends StatelessWidget {
           children: [
             Icon(permission.icon, size: 96, color: theme.colorScheme.primary),
             const SizedBox(height: 24),
-            Text(
-              permission.titleKey.tr(),
-              key: const Key('permission_title'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall,
+            Semantics(
+              header: true,
+              child: Text(
+                permission.title,
+                key: const Key('permission_title'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall,
+              ),
             ),
             const SizedBox(height: 12),
             Text(
@@ -52,9 +59,17 @@ class PermissionPromptView extends StatelessWidget {
                 key: const Key('permission_continue_button'),
                 onPressed: isLoading ? null : onContinue,
                 child: isLoading
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                    ? Semantics(
+                        liveRegion: true,
+                        child: SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            semanticsLabel: LocaleKeys.common_words_loading.tr(
+                              context: context,
+                            ),
+                          ),
+                        ),
                       )
                     : Text(LocaleKeys.common_words_continue.tr()),
               ),

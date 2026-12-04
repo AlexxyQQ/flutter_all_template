@@ -1,6 +1,6 @@
 import 'package:injectable/injectable.dart';
 
-import '../../domain/entities/app_permission.dart';
+import '../../domain/enums/app_permission.dart';
 import '../../domain/usecases/check_permission_use_case.dart';
 import '../../domain/usecases/is_permission_skipped_use_case.dart';
 

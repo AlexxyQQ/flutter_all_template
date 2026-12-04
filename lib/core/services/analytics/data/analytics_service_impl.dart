@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 import '../../../generic/data/async_lock.dart';
 import '../../logger/data/app_logger.dart';
 import '../domain/analytics_event.dart';
-import '../domain/analytics_event_type.dart';
+import '../domain/enums/analytics_event_type.dart';
 import '../domain/analytics_identity.dart';
 import '../domain/analytics_identity_store.dart';
 import '../domain/analytics_queue_store.dart';

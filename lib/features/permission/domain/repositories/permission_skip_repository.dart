@@ -1,5 +1,5 @@
 import '../../../../core/error/typedef.dart';
-import '../entities/app_permission.dart';
+import '../enums/app_permission.dart';
 
 /// Persists which permissions the user chose to skip ("maybe later").
 ///

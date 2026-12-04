@@ -36,6 +36,13 @@ final class PermissionState extends Equatable {
   bool canProceed(AppPermission permission) =>
       isGranted(permission) || isSkipped(permission);
 
+  bool shouldPromptForSettings({required AppPermission permission}) =>
+      !canProceed(permission) &&
+      (statusOf(permission)?.requiresSettings ?? false);
+
+  bool get hasError => error != null;
+  String? get errorMessage => error?.displayText;
+
   PermissionState copyWith({
     Map<AppPermission, AppPermissionStatus>? statuses,
     Set<AppPermission>? skipped,

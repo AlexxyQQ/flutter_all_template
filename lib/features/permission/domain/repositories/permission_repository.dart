@@ -1,6 +1,6 @@
 import '../../../../core/error/typedef.dart';
-import '../entities/app_permission.dart';
-import '../entities/app_permission_status.dart';
+import '../enums/app_permission.dart';
+import '../enums/app_permission_status.dart';
 
 /// Pure OS-permission access: check, request, open settings.
 abstract interface class IPermissionRepository {

@@ -33,6 +33,7 @@
       "deletedSuccessfully": "{name} deleted successfully."
     },
     "words": {
+      "loading": "Loading…",
       "continue": "Continue",
       "cancel": "Cancel",
       "ok": "Ok",

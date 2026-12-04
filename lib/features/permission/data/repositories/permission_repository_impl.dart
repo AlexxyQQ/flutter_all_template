@@ -5,8 +5,8 @@ import '../../../../core/error/typedef.dart';
 // brick:if use_notifications
 import '../../../../core/services/notification/domain/notification_permission_api.dart';
 // brick:end
-import '../../domain/entities/app_permission.dart';
-import '../../domain/entities/app_permission_status.dart';
+import '../../domain/enums/app_permission.dart';
+import '../../domain/enums/app_permission_status.dart';
 import '../../domain/repositories/permission_repository.dart';
 import '../data_sources/permission_platform_data_source.dart';
 

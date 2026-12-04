@@ -13,7 +13,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
-- The feature brick now matches the current `lib/`: Equatable entity and `json_serializable` model (no Freezed), `failure.displayText`, named `JsonCollectionStore` arguments, slash-less `ApiPaths` entries, and translation keys at `features.<name>.*`.
+- The template and feature brick use Freezed entities and JSON-enabled Freezed models,
+  scoped widget barrels, and state getters for presentation values. Starter screens use
+  the app-wide light and dark themes, accessible labels, and fold-aware layouts.
+  Bootstrap owns dependency injection per app.
 
 - Layer boundaries: `core/common/domain/services/**` is now `core/services/<name>/{domain,data,presentation}` (domain folders are pure Dart); the app composition root (bootstrap, DI, router, observers, global providers) moved to `lib/app/`; `core/` no longer imports features; `Failure` and `ResultFuture` live in `core/error/`; `permission` and `app_settings` are regular features under `lib/features/`. See `FOLDER_STRUCTURE.md`.
 - All abstract interfaces use the `I` prefix (`ISessionManager`, `IApiClient`, `ISecureStore`, `IPreferencesStore`, `ITokenStore`, `ITokenRefresher`, `IPushTokenRepository`, ...); `ILoggerService` methods are `debug`/`info`/`warning`/`error`; `ResultVoid` was removed in favour of `ResultFuture<void>`.

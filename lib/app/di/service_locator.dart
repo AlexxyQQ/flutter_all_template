@@ -3,14 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import 'service_locator.config.dart';
 
-/// The service locator. Only the composition root (`bootstrap.dart`,
-/// `main.dart`) and widget-tree roots (`BlocProvider(create: …)`, route/page
-/// roots) may resolve from it; everything else uses constructor injection.
-final GetIt sl = GetIt.instance;
-
-/// Registers every `@injectable` class and `@module` (network, storage,
-/// logging) generated into `service_locator.config.dart`.
 @InjectableInit(initializerName: 'initGetIt')
-Future<void> configureInjection() async {
-  await sl.initGetIt();
+Future<void> configureInjection({required GetIt locator}) async {
+  await locator.initGetIt();
 }

@@ -4,17 +4,15 @@ import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 
-import '../../../../../app/di/service_locator.dart';
 import '../../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../../config/constants/paths/app_path.dart';
-import '../../../../../core/presentation/failure_text.dart';
-import '../../../../../core/presentation/modals/app_popup_dialog.dart';
-import '../../../../../core/presentation/modals/modal_service.dart';
-import '../../../domain/entities/app_permission.dart';
+import '../../../../../core/presentation/presentation_exports.dart';
+import '../../../domain/enums/app_permission.dart';
 import '../../bloc/permission_bloc.dart';
-import '../../helpers/permission_content.dart';
-import '../widgets/permission_prompt_view.dart';
+import '../../enums/permission_content.dart';
+import '../widgets/widgets_exports.dart';
 
 /// One screen for every [AppPermission] (`/permission/:permission`).
 ///
@@ -40,7 +38,7 @@ class PermissionScreen extends StatefulWidget implements AutoRouteWrapper {
   @override
   Widget wrappedRoute(BuildContext context) {
     return BlocProvider<PermissionBloc>(
-      create: (_) => sl<PermissionBloc>(),
+      create: (_) => context.read<GetIt>()<PermissionBloc>(),
       child: this,
     );
   }
@@ -138,20 +136,18 @@ class _PermissionScreenState extends State<PermissionScreen> {
               previous.isRequesting(permission) &&
               !current.isRequesting(permission),
           listener: (context, state) {
-            final status = state.statusOf(permission);
-            if (!state.canProceed(permission) &&
-                (status?.requiresSettings ?? false)) {
+            if (state.shouldPromptForSettings(permission: permission)) {
               _showReAskDialog(permission);
             }
           },
         ),
         BlocListener<PermissionBloc, PermissionState>(
           listenWhen: (previous, current) =>
-              current.error != null && previous.error != current.error,
+              current.hasError && previous.error != current.error,
           listener: (context, state) {
             ScaffoldMessenger.of(
               context,
-            ).showSnackBar(SnackBar(content: Text(state.error!.displayText)));
+            ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
           },
         ),
       ],

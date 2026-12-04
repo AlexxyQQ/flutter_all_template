@@ -1,26 +1,11 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../error/failure.dart';
+import '../../../presentation/failure_text.dart';
 import '../../domain/entities/page.dart';
+import '../enums/paged_status.dart';
 
-/// What a paged list is currently doing. At most one load runs at a time
-/// from the UI's point of view.
-enum PagedStatus {
-  /// Nothing requested yet.
-  initial,
-
-  /// Loading the first page (first load, retry with no items, query change).
-  loadingFirst,
-
-  /// Reloading the first page while the current items stay visible.
-  refreshing,
-
-  /// Loading the next page.
-  loadingMore,
-
-  /// No load in progress.
-  idle,
-}
+export '../enums/paged_status.dart';
 
 /// State of a paginated list of [T] filtered by a query of type [Q].
 final class PagedState<T, Q> extends Equatable {
@@ -58,8 +43,11 @@ final class PagedState<T, Q> extends Equatable {
   bool get isLoadingFirst => status == PagedStatus.loadingFirst;
   bool get isRefreshing => status == PagedStatus.refreshing;
   bool get isLoadingMore => status == PagedStatus.loadingMore;
-  bool get isBusy =>
-      status != PagedStatus.idle && status != PagedStatus.initial;
+  bool get isBusy => status.isBusy;
+  bool get showInitialLoader => items.isEmpty && (isInitial || isBusy);
+  bool get showBlockingError => items.isEmpty && failure != null;
+  bool get showFailureBanner => items.isNotEmpty && failure != null;
+  String? get failureMessage => failure?.displayText;
 
   /// Loaded successfully and there is nothing to show.
   bool get isEmpty => hasLoaded && items.isEmpty;

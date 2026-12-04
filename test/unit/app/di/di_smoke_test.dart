@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_all_template/app/di/service_locator.dart';
 import 'package:flutter_all_template/core/network/api_client.dart';
-import 'package:flutter_all_template/core/presentation/modals/modal_service.dart';
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_service.dart';
 import 'package:flutter_all_template/core/session/session.dart';
 import 'package:flutter_all_template/core/storage/encrypted_hive_store.dart';
@@ -19,53 +19,56 @@ import 'package:flutter_all_template/features/permission/presentation/bloc/permi
 import 'package:flutter_all_template/features/permission/presentation/routes/permission_gate.dart';
 // brick:end
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 /// Guards against the class of bug where a repository/service is annotated
 /// incorrectly (or not at all) and only fails at runtime when first resolved.
 void main() {
+  final locator = GetIt.asNewInstance();
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
-    await sl.reset();
-    await configureInjection();
+    await configureInjection(locator: locator);
   });
 
-  tearDownAll(() => sl.reset());
+  tearDownAll(() => locator.reset());
 
   test('core infrastructure resolves', () {
-    expect(sl<IApiClient>(), isNotNull);
-    expect(sl<ISecureStore>(), isNotNull);
-    expect(sl<IPreferencesStore>(), isNotNull);
-    expect(sl<EncryptedHiveStore>(), isNotNull);
-    expect(sl<IAnalyticsService>(), isNotNull);
-    expect(sl<ITokenStore>(), isNotNull);
-    expect(sl<ISessionManager>(), isNotNull);
+    expect(locator<IApiClient>(), isNotNull);
+    expect(locator<ISecureStore>(), isNotNull);
+    expect(locator<IPreferencesStore>(), isNotNull);
+    expect(locator<EncryptedHiveStore>(), isNotNull);
+    expect(locator<IAnalyticsService>(), isNotNull);
+    expect(locator<ITokenStore>(), isNotNull);
+    expect(locator<ISessionManager>(), isNotNull);
   });
 
   test('features resolve through their interfaces', () {
-    expect(sl<ITodoRepository>(), isNotNull);
-    expect(sl<GetTodosUseCase>(), isNotNull);
-    expect(sl<CreateTodoUseCase>(), isNotNull);
-    expect(sl<UpdateTodoUseCase>(), isNotNull);
-    expect(sl<DeleteTodoUseCase>(), isNotNull);
-    expect(sl<TodoListBloc>(), isNotNull);
+    expect(locator<ITodoRepository>(), isNotNull);
+    expect(locator<GetTodosUseCase>(), isNotNull);
+    expect(locator<CreateTodoUseCase>(), isNotNull);
+    expect(locator<UpdateTodoUseCase>(), isNotNull);
+    expect(locator<DeleteTodoUseCase>(), isNotNull);
+    expect(locator<TodoListBloc>(), isNotNull);
   });
 
   // brick:if use_permissions
   test('permission module resolves', () {
-    expect(sl<IPermissionRepository>(), isNotNull);
-    expect(sl<PermissionGate>(), isNotNull);
-    expect(sl<PermissionBloc>(), isNotNull);
+    expect(locator<IPermissionRepository>(), isNotNull);
+    expect(locator<PermissionGate>(), isNotNull);
+    expect(locator<PermissionBloc>(), isNotNull);
   });
   // brick:end
 
   test('presentation roots resolve', () {
-    expect(sl<RootStackRouter>(), isNotNull);
-    expect(sl<LocaleCubit>(), isNotNull);
-    expect(sl<ModalService>(), isNotNull);
+    expect(locator<RootStackRouter>(), isNotNull);
+    final locale = locator<LocaleCubit>(param1: const Locale('en', 'GB'));
+    addTearDown(locale.close);
+    expect(locale.state.currentLocale, const Locale('en', 'GB'));
   });
 }

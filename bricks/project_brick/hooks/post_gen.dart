@@ -3,6 +3,15 @@ import 'dart:io';
 
 import 'package:mason/mason.dart';
 
+abstract final class ProjectBrickPaths {
+  static const firebaseConfigFiles = <String>[
+  'android/app/google-services.json',
+  'ios/Runner/GoogleService-Info.plist',
+  'firebase.json',
+  'lib/config/firebase/firebase_options.dart',
+];
+}
+
 Future<void> run(HookContext context) async {
   final appName = (context.vars['app_name'] as String).snakeCase;
   final appOrg = context.vars['app_org'] as String;
@@ -59,7 +68,7 @@ Future<void> run(HookContext context) async {
       _deleteDir('lib/config/firebase');
       _deleteDir('lib/core/services/analytics/data/firebase');
       _deleteDir('test/unit/core/services/analytics/firebase');
-      for (final f in _firebaseConfigFiles) {
+      for (final f in ProjectBrickPaths.firebaseConfigFiles) {
         _deleteFile(f);
         _deleteFile('$f.example');
       }
@@ -146,17 +155,11 @@ Future<void> run(HookContext context) async {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 /// Firebase client config: git-ignored, shipped only as `<name>.example`.
-const _firebaseConfigFiles = <String>[
-  'android/app/google-services.json',
-  'ios/Runner/GoogleService-Info.plist',
-  'firebase.json',
-  'lib/config/firebase/firebase_options.dart',
-];
 
 /// Creates the real (git-ignored) placeholder files from the `.example`
 /// files so the project compiles before `flutterfire configure` is run.
 void _materialiseFirebaseConfig() {
-  for (final path in _firebaseConfigFiles) {
+  for (final path in ProjectBrickPaths.firebaseConfigFiles) {
     final example = File('$path.example');
     final real = File(path);
     if (example.existsSync() && !real.existsSync()) {

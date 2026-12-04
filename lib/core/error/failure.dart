@@ -1,23 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-/// Category of a [Failure]. Lets the UI react to *kinds* of errors
-/// (e.g. redirect to login on [unauthorized]) without string matching.
-enum FailureType {
-  network,
-  certificate,
-  timeout,
-  unauthorized,
-  forbidden,
-  notFound,
-  validation,
-  server,
-  parse,
-  storage,
-  cancelled,
-  permission,
-  cache,
-  unknown,
-}
+import 'enums/failure_type.dart';
+
+export 'enums/failure_type.dart';
 
 /// Domain-level error returned in the `Left` side of a `ResultFuture`.
 ///

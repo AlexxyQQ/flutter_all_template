@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import 'analytics_event_type.dart';
+import 'enums/analytics_event_type.dart';
 
 /// One sanitized analytics event, stamped with the identity that was active
 /// when it was tracked.

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_all_template/app/di/service_locator.dart';
 import 'package:flutter_all_template/app/router/app_router.dart';
 import 'package:flutter_all_template/core/error/failure.dart';
 import 'package:flutter_all_template/core/generic/domain/entities/page.dart';
@@ -18,6 +17,7 @@ import 'package:flutter_all_template/features/example/presentation/views/screens
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/noop_analytics_service.dart';
@@ -35,6 +35,8 @@ Todo _todo(String id, String title) =>
     Todo(id: id, title: title, isDone: false, updatedAt: DateTime(2026));
 
 void main() {
+  final locator = GetIt.asNewInstance();
+
   late MockGetTodos getTodos;
   late MockCreateTodo createTodo;
 
@@ -46,6 +48,7 @@ void main() {
         router.config(
           deepLinkBuilder: (_) => const DeepLink.path(TodoRoutes.path),
         ),
+        locator: locator,
       ),
     );
     await tester.pumpAndSettle();
@@ -74,7 +77,7 @@ void main() {
     when(
       () => createTodo(params: any(named: 'params')),
     ).thenAnswer((_) async => Right(_todo('2', 'Walk the dog')));
-    sl.registerFactory<TodoListBloc>(
+    locator.registerFactory<TodoListBloc>(
       () => TodoListBloc(
         getTodos: getTodos,
         createTodo: createTodo,
@@ -85,11 +88,11 @@ void main() {
     );
   });
 
-  tearDown(() => sl.reset());
+  tearDown(() => locator.reset());
 
   testWidgets('home -> todos: lists items and adds a new one', (tester) async {
     final router = AppRouter();
-    await tester.pumpWidget(routerApp(router.config()));
+    await tester.pumpWidget(routerApp(router.config(), locator: locator));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('home_open_todos_button')));
@@ -186,7 +189,7 @@ void main() {
 
     testWidgets('can be pushed with TodoListRoute()', (tester) async {
       final router = AppRouter();
-      await tester.pumpWidget(routerApp(router.config()));
+      await tester.pumpWidget(routerApp(router.config(), locator: locator));
       await tester.pumpAndSettle();
 
       // `push` completes only when the route is popped: do not await it.

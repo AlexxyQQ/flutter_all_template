@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 import '../../../logger/data/app_logger.dart';
 import '../../domain/analytics_destination.dart';
 import '../../domain/analytics_event.dart';
-import '../../domain/analytics_event_type.dart';
+import '../../domain/enums/analytics_event_type.dart';
 import 'firebase_analytics_event_mapper.dart';
 
 /// Forwards events to Firebase Analytics (`ANALYTICS_FIREBASE_ENABLED`).

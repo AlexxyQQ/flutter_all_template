@@ -1,7 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/error/typedef.dart';
-import '../entities/app_permission.dart';
+import '../enums/app_permission.dart';
 import '../repositories/permission_skip_repository.dart';
 
 /// Remembers that the user chose "maybe later". Skipping is not granting.

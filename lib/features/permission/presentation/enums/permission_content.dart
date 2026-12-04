@@ -1,6 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../../domain/entities/app_permission.dart';
+import '../../domain/enums/app_permission.dart';
 
 /// What the permission screen shows for an [AppPermission]: an icon plus four
 /// texts, all stored under `features.permission.<name>.*` in the translation
@@ -25,13 +26,12 @@ extension PermissionContent on AppPermission {
   };
 
   /// Explains why the app asks.
-  String get titleKey => _key('title');
-  String get messageKey => _key('message');
+  String get titleKey => 'features.permission.$name.title';
+  String get title => titleKey.tr();
+  String get messageKey => 'features.permission.$name.message';
 
   /// Shown when the permission is permanently denied and only the system
   /// settings can grant it.
-  String get reAskTitleKey => _key('reAskTitle');
-  String get reAskMessageKey => _key('reAskMessage');
-
-  String _key(String field) => 'features.permission.$name.$field';
+  String get reAskTitleKey => 'features.permission.$name.reAskTitle';
+  String get reAskMessageKey => 'features.permission.$name.reAskMessage';
 }

@@ -1,6 +1,6 @@
 import 'package:flutter_all_template/core/services/analytics/data/firebase/firebase_analytics_event_mapper.dart';
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_event.dart';
-import 'package:flutter_all_template/core/services/analytics/domain/analytics_event_type.dart';
+import 'package:flutter_all_template/core/services/analytics/domain/enums/analytics_event_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

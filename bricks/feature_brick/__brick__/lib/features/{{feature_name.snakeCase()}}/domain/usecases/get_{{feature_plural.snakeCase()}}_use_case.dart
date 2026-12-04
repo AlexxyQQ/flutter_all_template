@@ -6,7 +6,6 @@ import '../entities/{{feature_name.snakeCase()}}.dart';
 {{#use_params}}import '../params/{{feature_name.snakeCase()}}_params.dart';
 {{/use_params}}import '../repositories/{{feature_name.snakeCase()}}_repository.dart';
 
-/// Loads one page of {{feature_plural.pascalCase()}} matching [query].
 @lazySingleton
 class Get{{feature_plural.pascalCase()}}UseCase {
   const Get{{feature_plural.pascalCase()}}UseCase({required I{{feature_name.pascalCase()}}Repository repository}) : _repository = repository;

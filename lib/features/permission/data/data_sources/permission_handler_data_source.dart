@@ -7,8 +7,8 @@ import 'package:permission_handler/permission_handler.dart'
     as ph
     show openAppSettings;
 
-import '../../domain/entities/app_permission.dart';
-import '../../domain/entities/app_permission_status.dart';
+import '../../domain/enums/app_permission.dart';
+import '../../domain/enums/app_permission_status.dart';
 import '../helpers/permission_status_resolver.dart';
 import '../helpers/platform_permissions.dart';
 import 'permission_platform_data_source.dart';

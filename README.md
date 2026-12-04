@@ -1,7 +1,7 @@
 # Flutter All Template
 
 A barebones Flutter starter: Clean Architecture, plain Material 3, BLoC, get_it +
-injectable, auto_route, Freezed. No custom UI kit or theme to unlearn: you get the
+injectable, auto_route, Freezed. You get the
 plumbing (networking, storage, sessions, logging, localization, permissions, CI/CD) and
 a small Todo example to copy from. Mason bricks generate a new project or a new feature.
 
@@ -126,8 +126,9 @@ Do these in the first hour:
      `03_todos.yaml`, `.maestro/stub_server.mjs`
 
    Then `rps gen && rps check`. Both should pass before you commit.
-4. **Design.** The app uses Flutter's default Material 3 theme. Add your own `ThemeData`
-   in `lib/app/app.dart` when you are ready; there is intentionally no theme system to unwind.
+4. **Design.** Customize the app-wide Material 3 light and dark themes in
+   `lib/app/theme/app_theme.dart`. Use `AppContent` for single-pane layouts,
+   and check large text, small viewports, wide screens, and foldable hinges.
 5. **Read the rules.** [RULES.md](RULES.md) is short and has Do/Don't examples. CI and
    reviewers expect it: layers, use cases, named parameters and constructors, errors via
    `guard()`, localized strings.

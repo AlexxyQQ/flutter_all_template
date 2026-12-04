@@ -1,6 +1,6 @@
 import 'package:permission_handler/permission_handler.dart';
 
-import '../../domain/entities/app_permission_status.dart';
+import '../../domain/enums/app_permission_status.dart';
 
 /// Turns `permission_handler` statuses into one domain status.
 abstract final class PermissionStatusResolver {
@@ -32,22 +32,14 @@ abstract final class PermissionStatusResolver {
     ];
     final usable = perAlternative.where((status) => status.isGranted);
     if (usable.isNotEmpty) {
-      return usable.reduce((a, b) => _rank(a) <= _rank(b) ? a : b);
+      return usable.reduce(
+        (a, b) => a.restrictionRank <= b.restrictionRank ? a : b,
+      );
     }
     return _weakest(perAlternative);
   }
 
   /// A group needs all its permissions, so the most restrictive one decides.
   static AppPermissionStatus _weakest(List<AppPermissionStatus> statuses) =>
-      statuses.reduce((a, b) => _rank(a) >= _rank(b) ? a : b);
-
-  /// Higher = more restrictive; granted-like statuses rank below denials.
-  static int _rank(AppPermissionStatus status) => switch (status) {
-    AppPermissionStatus.granted => 0,
-    AppPermissionStatus.provisional => 1,
-    AppPermissionStatus.limited => 2,
-    AppPermissionStatus.denied => 3,
-    AppPermissionStatus.restricted => 4,
-    AppPermissionStatus.permanentlyDenied => 5,
-  };
+      statuses.reduce((a, b) => a.restrictionRank >= b.restrictionRank ? a : b);
 }

@@ -1,8 +1,8 @@
 import 'package:flutter_all_template/core/services/analytics/data/analytics_identity_store_impl.dart';
 import 'package:flutter_all_template/core/services/analytics/data/analytics_queue_store_impl.dart';
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_event.dart';
-import 'package:flutter_all_template/core/services/analytics/domain/analytics_event_type.dart';
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_identity.dart';
+import 'package:flutter_all_template/core/services/analytics/domain/enums/analytics_event_type.dart';
 import 'package:flutter_all_template/core/services/analytics/domain/queued_analytics_event.dart';
 import 'package:flutter_test/flutter_test.dart';
 

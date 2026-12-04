@@ -6,7 +6,6 @@ import '../entities/todo.dart';
 import '../params/todo_params.dart';
 import '../repositories/todo_repository.dart';
 
-/// Loads one page of to-dos matching [query].
 @lazySingleton
 class GetTodosUseCase {
   const GetTodosUseCase({required ITodoRepository repository})

@@ -22,7 +22,8 @@ class AppPopupDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: title == null ? null : Text(title!),
-      content: SingleChildScrollView(child: content),
+      scrollable: true,
+      content: content,
       actions: actions.isEmpty ? null : actions,
     );
   }
