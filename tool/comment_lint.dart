@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/token.dart';
 
+import 'lint_config.dart';
+
 void main(List<String> args) => CommentLint.run(args: args);
 
 abstract final class CommentLint {
@@ -45,6 +47,11 @@ abstract final class CommentLint {
       return;
     }
 
+    if ((mode.isEmpty || mode == '--base') &&
+        !LintConfig.isEnabled(rule: 'comments')) {
+      stdout.writeln('Comment lint is disabled.');
+      return;
+    }
     final comments = scan();
     if (mode == '--inventory') {
       stdout.writeln(const JsonEncoder.withIndent('  ').convert(comments));
@@ -114,13 +121,9 @@ abstract final class CommentLint {
   static bool checkBase({
     required String ref,
     required Map<String, int> saved,
+    String path = baselinePath,
   }) {
-    final listing = Process.runSync('git', [
-      'ls-tree',
-      ref,
-      '--',
-      baselinePath,
-    ]);
+    final listing = Process.runSync('git', ['ls-tree', ref, '--', path]);
     if (listing.exitCode != 0) {
       stderr.writeln(
         'Cannot inspect comment baseline at $ref: ${listing.stderr}',
@@ -131,7 +134,7 @@ abstract final class CommentLint {
       return true;
     }
 
-    final result = Process.runSync('git', ['show', '$ref:$baselinePath']);
+    final result = Process.runSync('git', ['show', '$ref:$path']);
     if (result.exitCode != 0) {
       stderr.writeln('Cannot read comment baseline at $ref: ${result.stderr}');
       return false;
@@ -197,6 +200,8 @@ abstract final class CommentLint {
     }
     return comments;
   }
+
+  static bool isSourcePath(String path) => isSource(path: path);
 
   static bool isSource({required String path}) {
     if (path == 'lib/config/firebase/firebase_options.dart' ||

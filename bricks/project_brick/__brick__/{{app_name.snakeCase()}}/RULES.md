@@ -432,6 +432,9 @@ Text(failure.messageKey)                  // ✗ shows the key; use failure.disp
 
 ## 8. Imports & style
 
+Run `rps lint` for the individually configurable Dart rule checks. See
+[Linting](docs/LINTING.md) for rule IDs, toggles, and baseline maintenance.
+
 `dart format`, `flutter analyze` and `custom_lint` must be clean — CI enforces it. Highlights from
 [`analysis_options.yaml`](analysis_options.yaml):
 

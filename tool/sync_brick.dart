@@ -10,7 +10,9 @@ abstract final class ProjectBrickSync {
 
   static final List<RegExp> _excluded = <RegExp>[
     RegExp(r'^bricks/'),
-    RegExp(r'^tool/(?!comment_(lint\.dart|baseline\.json)$)'),
+    RegExp(
+      r'^tool/(?!(?:comment_(?:lint\.dart|baseline\.json)|rule_(?:lint\.dart|baseline\.json)|lint_config\.dart|lint_rules\.json|build_changed\.dart)$)',
+    ),
     RegExp(r'^\.git/'),
     RegExp(r'^\.claude/'),
     RegExp(r'^\.mason/'),
@@ -170,13 +172,6 @@ abstract final class ProjectBrickSync {
           .replaceFirst(
             'description: "A new Flutter project."',
             'description: "{{app_name.titleCase()}}"',
-          )
-          .replaceFirst(
-            RegExp(
-              r'^  brick: dart run tool/sync_brick\.dart\r?\n',
-              multiLine: true,
-            ),
-            '',
           );
     }
 
@@ -220,6 +215,7 @@ injectable classes or translations.
 
 - `FOLDER_STRUCTURE.md` - where things live and the layering rules
 - `RULES.md` - coding rules with do/don't examples (read before your first PR)
+- `docs/LINTING.md` - rule switches and changed-file code generation
 {{#use_ci_docs}}- `docs/CI_CD.md` - PR CI, local Android releases, Codemagic for iOS
 {{/use_ci_docs}}{{#use_maestro}}- `docs/MAESTRO.md` - end-to-end tests
 {{/use_maestro}}- `docs/FLAVORS.md`, `docs/CODE_SIGNING.md`, `docs/PLATFORM_SETUP.md`

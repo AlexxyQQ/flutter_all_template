@@ -1,0 +1,10 @@
+import 'package:equatable/equatable.dart';
+
+final class {{feature_name.pascalCase()}}Query extends Equatable {
+  const {{feature_name.pascalCase()}}Query({this.search = ''});
+
+  final String search;
+
+  @override
+  List<Object?> get props => [search];
+}

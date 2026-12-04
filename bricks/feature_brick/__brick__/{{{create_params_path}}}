@@ -1,0 +1,10 @@
+import 'package:equatable/equatable.dart';
+
+final class Create{{feature_name.pascalCase()}}Params extends Equatable {
+  const Create{{feature_name.pascalCase()}}Params({required this.title});
+
+  final String title;
+
+  @override
+  List<Object?> get props => [title];
+}

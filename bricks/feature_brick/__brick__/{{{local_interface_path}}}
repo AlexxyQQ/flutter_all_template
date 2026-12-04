@@ -1,0 +1,15 @@
+import '../../models/{{feature_name.snakeCase()}}_model.dart';
+
+abstract interface class I{{feature_name.pascalCase()}}LocalDataSource {
+  Future<List<{{feature_name.pascalCase()}}Model>> get{{feature_plural.pascalCase()}}();
+
+  Future<{{feature_name.pascalCase()}}Model> get{{feature_name.pascalCase()}}({required String id});
+
+  Future<void> save{{feature_plural.pascalCase()}}({required Iterable<{{feature_name.pascalCase()}}Model> items});
+
+  Future<void> save{{feature_name.pascalCase()}}({required {{feature_name.pascalCase()}}Model item});
+
+  Future<void> delete{{feature_name.pascalCase()}}({required String id});
+
+  Future<void> clear();
+}

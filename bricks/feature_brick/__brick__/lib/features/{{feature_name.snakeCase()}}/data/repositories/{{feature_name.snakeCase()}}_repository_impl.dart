@@ -7,8 +7,8 @@ import '../../../../core/generic/domain/entities/page.dart';
 import '../../domain/entities/{{feature_name.snakeCase()}}.dart';
 {{#use_params}}import '../../domain/params/{{feature_name.snakeCase()}}_params.dart';
 {{/use_params}}import '../../domain/repositories/{{feature_name.snakeCase()}}_repository.dart';
-{{#use_local_datasource}}import '../data_sources/local/{{feature_name.snakeCase()}}_local_data_source.dart';
-{{/use_local_datasource}}import '../data_sources/remote/{{feature_name.snakeCase()}}_remote_data_source.dart';
+{{#use_local_datasource}}import '../data_sources/local/i_{{feature_name.snakeCase()}}_local_data_source.dart';
+{{/use_local_datasource}}import '../data_sources/remote/i_{{feature_name.snakeCase()}}_remote_data_source.dart';
 {{#use_local_datasource}}import '../models/{{feature_name.snakeCase()}}_model.dart';
 {{/use_local_datasource}}
 {{#use_local_datasource}}
@@ -27,7 +27,7 @@ class {{feature_name.pascalCase()}}RepositoryImpl implements I{{feature_name.pas
   @override
   ResultFuture<PageResult<{{feature_name.pascalCase()}}>> get{{feature_plural.pascalCase()}}({
     required PageRequest page,
-    {{#use_params}}{{feature_name.pascalCase()}}Query{{/use_params}}{{^use_params}}String{{/use_params}} query = {{#use_params}}const {{feature_name.pascalCase()}}Query(){{/use_params}}{{^use_params}}''{{/use_params}},
+    required {{#use_params}}{{feature_name.pascalCase()}}Query{{/use_params}}{{^use_params}}String{{/use_params}} query,
   }) => guard(() async {
 {{^use_local_datasource}}    final result = await _remote.get{{feature_plural.pascalCase()}}(page: page, query: query);
     return result.map((model) => model.toEntity());

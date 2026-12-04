@@ -23,7 +23,7 @@ modules you do not pick.
 |---|---|
 | Flutter | 3.44.1 (see [`.fvmrc`](.fvmrc); [FVM](https://fvm.app) recommended) |
 | [Mason CLI](https://pub.dev/packages/mason_cli) | `dart pub global activate mason_cli` |
-| [rps](https://pub.dev/packages/rps) | `dart pub global activate rps` (runs the scripts in `pubspec.yaml`) |
+| [rps](https://pub.dev/packages/rps) | `dart pub global activate rps` (runs the scripts in `rps.yaml`) |
 | JDK 17, Android SDK | for Android builds |
 | Xcode | only if you build iOS yourself; otherwise use Codemagic ([docs/CI_CD.md](docs/CI_CD.md)) |
 
@@ -183,8 +183,9 @@ One-time setup (App Store Connect key, env groups, signing) is in
 | Command | Does |
 |---|---|
 | `rps gen` / `rps watch` | code generation once / in watch mode (run after pulling or changing models, routes, injectable classes, assets or translations) |
-| `rps check` | comment ratchet, generation, formatting, analysis, and tests |
-| `rps lint:comments` | reject new Dart prose comments and require removed allowances to be pruned |
+| `rps check` | template lint ratchets, generation, formatting, analysis, and tests |
+| `rps lint` / `rps lint:comments` / `rps lint:rules` | run configurable template checks. See [linting and toggles](docs/LINTING.md) |
+| `rps gen:changed` | skip unchanged generation inputs and rebuild affected Build Runner outputs |
 | `rps analyze` | `flutter analyze` + `custom_lint` |
 | `rps test` | `flutter test --coverage` |
 | `rps run dev\|staging\|prod` | run a flavor |

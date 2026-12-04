@@ -1,29 +1,3 @@
-import 'package:equatable/equatable.dart';{{#include_create}}
-
-final class Create{{feature_name.pascalCase()}}Params extends Equatable {
-  const Create{{feature_name.pascalCase()}}Params({required this.title});
-
-  final String title;
-
-  @override
-  List<Object?> get props => [title];
-}{{/include_create}}{{#include_update}}
-
-final class Update{{feature_name.pascalCase()}}Params extends Equatable {
-  const Update{{feature_name.pascalCase()}}Params({required this.id, this.title});
-
-  final String id;
-  final String? title;
-
-  @override
-  List<Object?> get props => [id, title];
-}{{/include_update}}
-
-final class {{feature_name.pascalCase()}}Query extends Equatable {
-  const {{feature_name.pascalCase()}}Query({this.search = ''});
-
-  final String search;
-
-  @override
-  List<Object?> get props => [search];
-}
+{{#include_create}}export 'create_{{feature_name.snakeCase()}}_params.dart';
+{{/include_create}}{{#include_update}}export 'update_{{feature_name.snakeCase()}}_params.dart';
+{{/include_update}}export '{{feature_name.snakeCase()}}_query.dart';

@@ -19,7 +19,8 @@ Coding conventions with do/don't examples live in [RULES.md](RULES.md).
 ├── codemagic.yaml  manual iOS builds
 ├── bricks/         Mason bricks: project_brick (generated), feature_brick
 ├── tool/           sync_brick.dart (regenerates the project brick)
-└── pubspec.yaml    dependencies, `rps` scripts, icon/splash config
+├── rps.yaml        local development and release scripts
+└── pubspec.yaml    dependencies, assets, icon/splash config
 ```
 
 `build/`, `.dart_tool/` and `.fvm/` are tooling-managed. Generated Dart files

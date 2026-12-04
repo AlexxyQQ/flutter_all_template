@@ -6,7 +6,7 @@ import '../entities/{{feature_name.snakeCase()}}.dart';
 abstract interface class I{{feature_name.pascalCase()}}Repository {
   ResultFuture<PageResult<{{feature_name.pascalCase()}}>> get{{feature_plural.pascalCase()}}({
     required PageRequest page,
-    {{#use_params}}{{feature_name.pascalCase()}}Query{{/use_params}}{{^use_params}}String{{/use_params}} query = {{#use_params}}const {{feature_name.pascalCase()}}Query(){{/use_params}}{{^use_params}}''{{/use_params}},
+    required {{#use_params}}{{feature_name.pascalCase()}}Query{{/use_params}}{{^use_params}}String{{/use_params}} query,
   });
 
   ResultFuture<{{feature_name.pascalCase()}}> get{{feature_name.pascalCase()}}({required String id});{{#include_create}}

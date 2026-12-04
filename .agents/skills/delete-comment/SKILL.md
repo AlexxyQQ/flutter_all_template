@@ -14,7 +14,8 @@ sources. Leave generated code and nested apps outside the audit.
 2. Review each comment in source context. Delete tautologies and stale claims.
    Delete excuses for implementation shortcuts and file a concrete issue in the
    authorized tracker. Move important design decisions into an ADR in
-   `docs/adr/`. Preserve recognized compiler and generator directives.
+   `docs/adr/`. Preserve compiler directives and Mason section tags, even
+   when a tag shares a line with deleted prose.
 3. Run `dart run tool/comment_lint.dart --prune` and then the lint without
    arguments. Keep the baseline shrinking. Verify formatting, relevant tests,
    and Mason generation when touching a brick.

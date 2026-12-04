@@ -56,6 +56,22 @@ void run(HookContext context) {
       vars['use_params'] == true,
       '$root/domain/params/${snake}_params.dart',
     ),
+    'create_params_path': ifOn(
+      vars['use_params'] == true && create,
+      '$root/domain/params/create_${snake}_params.dart',
+    ),
+    'update_params_path': ifOn(
+      vars['use_params'] == true && update,
+      '$root/domain/params/update_${snake}_params.dart',
+    ),
+    'query_path': ifOn(
+      vars['use_params'] == true,
+      '$root/domain/params/${snake}_query.dart',
+    ),
+    'local_interface_path': ifOn(
+      vars['use_local_datasource'] == true,
+      '$root/data/data_sources/local/i_${snake}_local_data_source.dart',
+    ),
     'local_path': ifOn(
       vars['use_local_datasource'] == true,
       '$root/data/data_sources/local/${snake}_local_data_source.dart',

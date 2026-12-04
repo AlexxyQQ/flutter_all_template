@@ -14,6 +14,6 @@ class Get{{feature_plural.pascalCase()}}UseCase {
 
   ResultFuture<PageResult<{{feature_name.pascalCase()}}>> call({
     required PageRequest page,
-    {{#use_params}}{{feature_name.pascalCase()}}Query{{/use_params}}{{^use_params}}String{{/use_params}} query = {{#use_params}}const {{feature_name.pascalCase()}}Query(){{/use_params}}{{^use_params}}''{{/use_params}},
+    required {{#use_params}}{{feature_name.pascalCase()}}Query{{/use_params}}{{^use_params}}String{{/use_params}} query,
   }) => _repository.get{{feature_plural.pascalCase()}}(page: page, query: query);
 }

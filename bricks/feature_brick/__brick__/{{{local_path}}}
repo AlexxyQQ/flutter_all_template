@@ -3,20 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../../core/generic/data/json_collection_store.dart';
 import '../../../../../core/storage/key_value_stores.dart';
 import '../../models/{{feature_name.snakeCase()}}_model.dart';
-
-abstract interface class I{{feature_name.pascalCase()}}LocalDataSource {
-  Future<List<{{feature_name.pascalCase()}}Model>> get{{feature_plural.pascalCase()}}();
-
-  Future<{{feature_name.pascalCase()}}Model> get{{feature_name.pascalCase()}}({required String id});
-
-  Future<void> save{{feature_plural.pascalCase()}}({required Iterable<{{feature_name.pascalCase()}}Model> items});
-
-  Future<void> save{{feature_name.pascalCase()}}({required {{feature_name.pascalCase()}}Model item});
-
-  Future<void> delete{{feature_name.pascalCase()}}({required String id});
-
-  Future<void> clear();
-}
+import 'i_{{feature_name.snakeCase()}}_local_data_source.dart';
 
 @LazySingleton(as: I{{feature_name.pascalCase()}}LocalDataSource)
 class {{feature_name.pascalCase()}}LocalDataSource implements I{{feature_name.pascalCase()}}LocalDataSource {
