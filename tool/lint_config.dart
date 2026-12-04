@@ -2,10 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 abstract final class LintConfig {
-  static const path = 'tool/lint_rules.json';
+  static String filePath(String name) =>
+      "${Platform.environment['FLUTTER_TEMPLATE_TOOL_DIR'] ?? 'tool'}/$name";
 
   static bool isEnabled({required String rule}) {
-    final file = File(path);
+    final file = File(filePath('lint_rules.json'));
     if (!file.existsSync()) {
       return true;
     }

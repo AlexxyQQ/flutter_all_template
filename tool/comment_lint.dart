@@ -9,7 +9,8 @@ import 'lint_config.dart';
 void main(List<String> args) => CommentLint.run(args: args);
 
 abstract final class CommentLint {
-  static const baselinePath = 'tool/comment_baseline.json';
+  static String get baselinePath =>
+      LintConfig.filePath('comment_baseline.json');
   static const roots = [
     'lib',
     'test',
@@ -54,7 +55,11 @@ abstract final class CommentLint {
     }
     final comments = scan();
     if (mode == '--inventory') {
-      stdout.writeln(const JsonEncoder.withIndent('  ').convert(comments));
+      stdout.add(
+        utf8.encode(
+          '${const JsonEncoder.withIndent('  ').convert(comments)}\n',
+        ),
+      );
       return;
     }
 
@@ -121,8 +126,9 @@ abstract final class CommentLint {
   static bool checkBase({
     required String ref,
     required Map<String, int> saved,
-    String path = baselinePath,
+    String? path,
   }) {
+    path ??= baselinePath;
     final listing = Process.runSync('git', ['ls-tree', ref, '--', path]);
     if (listing.exitCode != 0) {
       stderr.writeln(

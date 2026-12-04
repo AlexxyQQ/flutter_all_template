@@ -13,7 +13,7 @@ void main(List<String> args) => RuleLint.run(args: args);
 final class RuleLint extends RecursiveAstVisitor<void> {
   RuleLint({required this.path, required this.report});
 
-  static const baselinePath = 'tool/rule_baseline.json';
+  static String get baselinePath => LintConfig.filePath('rule_baseline.json');
   static const rules = {
     'no_globals',
     'enum_directory',
@@ -117,7 +117,9 @@ final class RuleLint extends RecursiveAstVisitor<void> {
     }
 
     if (showInventory) {
-      stdout.writeln(const JsonEncoder.withIndent('  ').convert(found));
+      stdout.add(
+        utf8.encode('${const JsonEncoder.withIndent('  ').convert(found)}\n'),
+      );
       return;
     }
     if (failures != 0) {

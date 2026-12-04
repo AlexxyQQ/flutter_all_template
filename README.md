@@ -5,11 +5,26 @@ injectable, auto_route, Freezed. You get the
 plumbing (networking, storage, sessions, logging, localization, permissions, CI/CD) and
 a small Todo example to copy from. Mason bricks generate a new project or a new feature.
 
-**Contents:** [Start a new app](#start-a-new-app) · [First run](#first-run) ·
+**Contents:** [Adopt in an existing app](#adopt-in-an-existing-app) ·
+[Start a new app](#start-a-new-app) · [First run](#first-run) ·
 [Make it yours](#make-it-yours) · [Add features](#add-features) · [Ship it](#ship-it) ·
 [Working on the template itself](#working-on-the-template-itself) · [Docs](#docs)
 
 ---
+
+## Adopt in an existing app
+
+From a clone of this template, point the installer at your Flutter project.
+
+```shell
+dart tool/adopt.dart "../my_flutter_app"
+```
+
+The installer adds `.flutter_template/` with the template lints and
+changed-file generation helper. It records findings from your existing code
+as the initial baseline and leaves your app files, dependencies, and CI
+configuration in place. See [Adopting the template](docs/EXISTING_APP.md) for
+the commands to run and how to adopt the architecture feature by feature.
 
 ## Start a new app
 
