@@ -1,6 +1,5 @@
 part of 'todo_list_bloc.dart';
 
-/// Events that change a to-do. Handled one at a time, in order.
 sealed class TodoMutation extends PagedListEvent {
   const TodoMutation();
 }

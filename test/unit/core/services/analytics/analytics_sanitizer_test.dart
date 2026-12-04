@@ -56,7 +56,7 @@ void main() {
             'title_length': 8,
             'has_email': true,
             'query_length': 4,
-            'title_present': 'yes', // a string could be the data itself
+            'title_present': 'yes',
           },
         ),
         {'title_length': 8, 'has_email': true, 'query_length': 4},

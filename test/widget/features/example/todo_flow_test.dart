@@ -40,7 +40,6 @@ void main() {
   late MockGetTodos getTodos;
   late MockCreateTodo createTodo;
 
-  /// Pumps the registered route straight away (skips splash and home).
   Future<AppRouter> pumpTodoRoute(WidgetTester tester) async {
     final router = AppRouter();
     await tester.pumpWidget(
@@ -192,7 +191,6 @@ void main() {
       await tester.pumpWidget(routerApp(router.config(), locator: locator));
       await tester.pumpAndSettle();
 
-      // `push` completes only when the route is popped: do not await it.
       unawaited(router.push(const TodoListRoute()));
       await tester.pumpAndSettle();
 

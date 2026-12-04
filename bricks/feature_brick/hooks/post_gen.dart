@@ -7,8 +7,8 @@ abstract final class FeatureBrickPaths {
   static const apiPathsFile = 'lib/config/constants/api/api_paths.dart';
   static const routerFile = 'lib/app/router/app_router.dart';
   static const translationFiles = [
-  'assets/translations/en-GB.json',
-];
+    'assets/translations/en-GB.json',
+  ];
   static const testHelper = 'test/widget/helpers/test_app.dart';
 }
 
@@ -19,10 +19,9 @@ Future<void> run(HookContext context) async {
   final includeCreate = vars['include_create'] == true;
   final generateTests = vars['generate_tests'] == true;
 
-  // Must match the mustache lambdas used in the templates.
   final snake = name.snakeCase;
   final pascal = name.pascalCase;
-  final plural = vars['feature_plural'] as String; // set by pre_gen (snake)
+  final plural = vars['feature_plural'] as String;
   final pathConstant = plural.camelCase;
   final pathValue = vars['api_path'] as String;
   final featureDir = 'lib/features/$snake';
@@ -74,7 +73,8 @@ Future<void> run(HookContext context) async {
     );
   }
   if (vars['register_route'] == true && addedRoute) {
-    log.info('Registered ${pascal}Routes.route in ${FeatureBrickPaths.routerFile}.');
+    log.info(
+        'Registered ${pascal}Routes.route in ${FeatureBrickPaths.routerFile}.');
   } else {
     log.info(
       'Register the route by hand in ${FeatureBrickPaths.routerFile}:\n'
@@ -105,7 +105,8 @@ Future<void> run(HookContext context) async {
     );
   }
   if (generateTests && !File(FeatureBrickPaths.testHelper).existsSync()) {
-    log.warn('${FeatureBrickPaths.testHelper} not found: the generated widget test needs it.');
+    log.warn(
+        '${FeatureBrickPaths.testHelper} not found: the generated widget test needs it.');
   }
   final usecases = [
     'list',
@@ -134,16 +135,12 @@ Future<void> run(HookContext context) async {
     ..info('');
 }
 
-/// Inserts the path constant into `ApiPaths`. Returns `false` when the file
-/// doesn't have the expected shape (the user adds it by hand).
 bool _addApiPath(String constant, String value) {
   final file = File(FeatureBrickPaths.apiPathsFile);
   if (!file.existsSync()) {
     return false;
   }
   final source = file.readAsStringSync();
-  // The class may carry doc comments and several constants; its members are
-  // indented, so its closing brace is the first `}` at the start of a line.
   final start = RegExp(
     r'^abstract final class ApiPaths \{[ \t]*\r?$',
     multiLine: true,
@@ -165,7 +162,6 @@ bool _addApiPath(String constant, String value) {
     return existing.group(1) == "'$value'";
   }
   final eol = source.contains('\r\n') ? '\r\n' : '\n';
-  // Keep one blank line between the previous member and the new constant.
   final blank = RegExp(r'\n[ \t]*\r?\n$').hasMatch(body) ? '' : eol;
   file.writeAsStringSync(source.replaceRange(
     end,
@@ -175,9 +171,6 @@ bool _addApiPath(String constant, String value) {
   return true;
 }
 
-/// Registers `<Pascal>Routes.route` in `AppRouter`: adds the (sorted) import
-/// and the entry in the `<AutoRoute>[...]` list. Idempotent. Returns `false`
-/// when an anchor is missing (the user does it by hand).
 bool _addRoute(String snake, String pascal) {
   final file = File(FeatureBrickPaths.routerFile);
   if (!file.existsSync()) {
@@ -198,7 +191,6 @@ bool _addRoute(String snake, String pascal) {
     return true;
   }
 
-  // Locate the routes list first so a missing anchor changes nothing.
   final listStart = lines.indexWhere(
     (l) => RegExp(r'routes\s*=>\s*(<AutoRoute>)?\[').hasMatch(l),
   );
@@ -211,7 +203,6 @@ bool _addRoute(String snake, String pascal) {
   }
 
   if (!hasEntry) {
-    // After the last plain entry that precedes any `// brick:` comment.
     var insertAt = listStart + 1;
     for (var i = listStart + 1; i < listEnd; i++) {
       final t = lines[i].trim();
@@ -253,10 +244,6 @@ bool _addRoute(String snake, String pascal) {
   return true;
 }
 
-/// Adds `features.<snake>` with
-/// `title`, `add` and `hint` to a translation file, keeping its indentation
-/// and key order and never overwriting existing keys. Returns `false` when
-/// the file is missing or not a JSON object.
 bool _addTranslations(
   String path,
   String snake,
@@ -279,7 +266,6 @@ bool _addTranslations(
     return false;
   }
 
-  // English text derived from the names; ne-NP has no translation to offer.
   final label = snake.split('_').join(' ');
   final pluralLabel = plural.split('_').map(_capitalize).join(' ');
   final texts = {
@@ -288,7 +274,6 @@ bool _addTranslations(
     if (includeCreate) 'hint': '${_capitalize(label)} title',
   };
 
-  // The keys live directly under `features.<snake>` (LocaleKeys.features_<snake>_title).
   var node = decoded;
   for (final key in ['features', snake]) {
     final next = node[key];
@@ -325,9 +310,6 @@ bool _addTranslations(
 String _capitalize(String word) =>
     word.isEmpty ? word : word[0].toUpperCase() + word.substring(1);
 
-/// Points the generated widget test at this project's package (read from
-/// `pubspec.yaml`) and re-sorts its `package:` imports. Returns `false` (the
-/// placeholder stays) when the name can't be read.
 bool _fixTestPackage(String path, String snake) {
   final file = File(path);
   if (!file.existsSync()) {
@@ -354,7 +336,6 @@ bool _fixTestPackage(String path, String snake) {
   }
   final first = ours.first;
   final last = ours.last;
-  // Contiguous `package:` import block that holds the placeholder lines.
   var start = first;
   while (start > 0 && lines[start - 1].startsWith("import 'package:")) {
     start--;

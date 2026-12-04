@@ -1,7 +1,3 @@
-/// Strips secrets from text before it reaches any log sink.
-///
-/// This is a safety net, not a licence to log secrets: call sites must still
-/// avoid logging tokens, passwords, storage values or route arguments.
 abstract final class LogRedactor {
   static const String mask = '<redacted>';
 
@@ -25,7 +21,6 @@ abstract final class LogRedactor {
     'pin',
   ];
 
-  /// Header names whose values must never be logged.
   static const Set<String> sensitiveHeaders = {
     'authorization',
     'proxy-authorization',
@@ -45,13 +40,11 @@ abstract final class LogRedactor {
 
   static final String _keyAlternation = _secretKeys.join('|');
 
-  /// `password=...`, `token: ...` (query strings, form bodies, plain text).
   static final RegExp _keyValue = RegExp(
     '\\b($_keyAlternation)\\s*[=:]\\s*(?!")([^&\\s,;"]+)',
     caseSensitive: false,
   );
 
-  /// `"password": "..."` (JSON).
   static final RegExp _jsonKeyValue = RegExp(
     '"($_keyAlternation)"\\s*:\\s*"[^"]*"',
     caseSensitive: false,
@@ -68,7 +61,6 @@ abstract final class LogRedactor {
         .replaceAllMapped(_keyValue, (m) => '${m.group(1)}=$mask');
   }
 
-  /// Returns a copy of [headers] with sensitive values masked.
   static Map<String, Object?> redactHeaders(Map<String, Object?> headers) {
     return {
       for (final entry in headers.entries)

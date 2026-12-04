@@ -16,9 +16,6 @@ class AppPreferencesRepositoryImpl implements IAppPreferencesRepository {
 
   final IPreferencesStore _store;
 
-  /// No try/catch on purpose: `IPreferencesStore` reads are synchronous,
-  /// pre-loaded and report a value of the wrong type as absent (it logs it),
-  /// so the defaults below already cover "missing or unreadable".
   @override
   AppPreferences read() {
     final localeTag = _store.getString(key: localeKey);

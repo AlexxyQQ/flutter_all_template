@@ -6,7 +6,6 @@ import '../domain/analytics_identity.dart';
 import '../domain/analytics_identity_store.dart';
 import '../domain/analytics_storage.dart';
 
-/// [IAnalyticsIdentityStore] persisted in encrypted storage.
 @LazySingleton(as: IAnalyticsIdentityStore)
 class AnalyticsIdentityStoreImpl implements IAnalyticsIdentityStore {
   AnalyticsIdentityStoreImpl({required IAnalyticsStorage storage})

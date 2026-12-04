@@ -9,7 +9,6 @@ part '{{feature_name.snakeCase()}}_model.g.dart';
 abstract class {{feature_name.pascalCase()}}Model with _${{feature_name.pascalCase()}}Model {
   const {{feature_name.pascalCase()}}Model._();
 
-  // Keep field names compatible with the API and stored records.
   // ignore: invalid_annotation_target
   @JsonSerializable(fieldRename: FieldRename.snake)
   const factory {{feature_name.pascalCase()}}Model({

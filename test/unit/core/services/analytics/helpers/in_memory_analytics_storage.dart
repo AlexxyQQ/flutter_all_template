@@ -1,8 +1,6 @@
 import 'package:flutter_all_template/core/error/app_exception.dart';
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_storage.dart';
 
-/// [IAnalyticsStorage] in memory; shared between service instances to
-/// simulate an app restart.
 class InMemoryAnalyticsStorage implements IAnalyticsStorage {
   final Map<String, String> values = {};
   bool failWrites = false;

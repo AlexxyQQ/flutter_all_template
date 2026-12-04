@@ -2,9 +2,6 @@ import 'package:injectable/injectable.dart';
 
 import 'app_logger.dart';
 
-/// The [ILoggerService] registered in DI. It forwards every call to the
-/// current `AppLogger.service`, so the injected logger and the static
-/// `AppLogger` use the same logger within the app scope.
 @LazySingleton(as: ILoggerService)
 class AppLoggerDelegate implements ILoggerService {
   const AppLoggerDelegate();

@@ -6,13 +6,6 @@ import '../../domain/analytics_event.dart';
 import '../analytics_event_json.dart';
 import '../helpers/analytics_names.dart';
 
-/// Posts event batches to a custom analytics endpoint
-/// (`ANALYTICS_API_URL`) as
-/// `{"sent_at": "<ISO-8601>", "events": [<AnalyticsEventJson>]}`.
-///
-/// Any 2xx response acknowledges the whole batch; anything else throws and
-/// the batch is retried later. The backend should de-duplicate on `id`,
-/// because a batch may be re-sent if the app dies before the response.
 @lazySingleton
 class ApiAnalyticsDestination implements IAnalyticsDestination {
   ApiAnalyticsDestination({
@@ -29,7 +22,6 @@ class ApiAnalyticsDestination implements IAnalyticsDestination {
   @override
   String get id => destinationId;
 
-  /// Events carry their own user id; nothing to track here.
   @override
   Future<void> setUserId({required String? userId}) async {}
 

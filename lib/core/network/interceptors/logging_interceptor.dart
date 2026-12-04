@@ -3,13 +3,6 @@ import 'package:dio/dio.dart';
 import '../../services/logger/data/app_logger.dart';
 import '../../services/logger/data/log_redactor.dart';
 
-/// Debug-only HTTP logging. Added to Dio only when `kDebugMode` is true.
-///
-/// * Logs method, redacted URL, status and duration.
-/// * Headers are logged only when [logHeaders] is true, and always with
-///   `Authorization`, `Cookie`, `Set-Cookie` (etc.) masked.
-/// * Bodies are never logged unless [logBodies] is explicitly enabled, and are
-///   then passed through [LogRedactor].
 class LoggingInterceptor extends Interceptor {
   LoggingInterceptor({this.logHeaders = false, this.logBodies = false});
 

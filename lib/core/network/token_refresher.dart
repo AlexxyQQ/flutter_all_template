@@ -7,12 +7,7 @@ import '../session/session.dart';
 import 'dio_exception_mapper.dart';
 import 'network_constants.dart';
 
-/// Exchanges a refresh token for a new [AuthTokens] pair.
-///
-/// Replace the default implementation if your backend's refresh contract
-/// differs (e.g. cookie-based refresh, different field names).
 abstract interface class ITokenRefresher {
-  /// Throws an `AppException` when the refresh is rejected or fails.
   Future<AuthTokens> refresh({required String refreshToken});
 }
 
@@ -52,7 +47,6 @@ class DioTokenRefresher implements ITokenRefresher {
     final newRefresh = data[ApiConstants.refreshTokenField];
     return AuthTokens(
       accessToken: access,
-      // Keep the old refresh token if the backend doesn't rotate it.
       refreshToken: newRefresh is String && newRefresh.isNotEmpty
           ? newRefresh
           : refreshToken,

@@ -5,7 +5,6 @@ import '../entities/{{feature_name.snakeCase()}}.dart';
 {{#use_params}}import '../params/{{feature_name.snakeCase()}}_params.dart';
 {{/use_params}}import '../repositories/{{feature_name.snakeCase()}}_repository.dart';
 
-/// Updates a {{feature_name.pascalCase()}}.
 @lazySingleton
 class Update{{feature_name.pascalCase()}}UseCase {
   const Update{{feature_name.pascalCase()}}UseCase({required I{{feature_name.pascalCase()}}Repository repository}) : _repository = repository;

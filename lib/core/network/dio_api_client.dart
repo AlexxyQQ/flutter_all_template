@@ -5,7 +5,6 @@ import '../error/app_exception.dart';
 import 'api_client.dart';
 import 'dio_exception_mapper.dart';
 
-/// [IApiClient] backed by the app-wide [Dio] (configured in `NetworkModule`).
 @LazySingleton(as: IApiClient)
 class DioApiClient implements IApiClient {
   DioApiClient({required Dio dio}) : _dio = dio;
@@ -98,8 +97,6 @@ class DioApiClient implements IApiClient {
       throw mapDioException(exception: e);
     }
 
-    // No per-request `validateStatus` is exposed, so Dio has already turned
-    // every non-2xx response into a DioException above.
     final data = _normalise(response.data);
     try {
       return decode(data);
@@ -113,7 +110,6 @@ class DioApiClient implements IApiClient {
     }
   }
 
-  /// Empty bodies (204, or 200/201 with no content) are decoded as `null`.
   static Object? _normalise(Object? data) {
     if (data is String && data.trim().isEmpty) {
       return null;

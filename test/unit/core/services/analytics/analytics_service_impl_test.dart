@@ -84,7 +84,7 @@ void main() {
 
   test('each queued event keeps the identity it was tracked under', () async {
     final service = build();
-    destination.failing = true; // keep everything queued until the end
+    destination.failing = true;
 
     service.trackAction(name: 'before_sign_in');
     await service.identify(userId: 'user-42');
@@ -161,9 +161,9 @@ void main() {
     final service = build();
     await service.initialize();
     await service.identify(userId: 'user-1');
-    await service.identify(userId: 'user-1'); // unchanged: no announcement
+    await service.identify(userId: 'user-1');
     await service.clearIdentity();
-    await service.clearIdentity(); // already anonymous
+    await service.clearIdentity();
 
     expect(destination.userIds, [null, 'user-1', null]);
   });
@@ -187,7 +187,7 @@ void main() {
 
     storage.failKeys = true;
     final second = build()..trackAction(name: 'new_action');
-    await second.identify(userId: 'user-42'); // Wait for the enqueue.
+    await second.identify(userId: 'user-42');
     expect(queuedKeys(), hasLength(2));
     storage.failKeys = false;
     destination.failing = false;
@@ -284,7 +284,7 @@ void main() {
     try {
       await sending.future;
       service.trackAction(name: 'second');
-      await service.identify(userId: 'user-42'); // not blocked by the send
+      await service.identify(userId: 'user-42');
       expect(queuedKeys(), hasLength(2));
     } finally {
       release.complete();
@@ -308,7 +308,6 @@ void main() {
 
         expect(destination.events.map((e) => e.name), ['tick']);
       } finally {
-        // The lock's futures must be drained in the zone that created them.
         unawaited(service.dispose());
         async.flushMicrotasks();
         services.remove(service);

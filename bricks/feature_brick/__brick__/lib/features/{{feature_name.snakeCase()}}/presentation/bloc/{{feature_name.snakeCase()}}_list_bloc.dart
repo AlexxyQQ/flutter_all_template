@@ -14,15 +14,6 @@ part '{{feature_name.snakeCase()}}_list_event.dart';
 
 typedef {{feature_name.pascalCase()}}ListState = PagedState<{{feature_name.pascalCase()}}, {{#use_params}}{{feature_name.pascalCase()}}Query{{/use_params}}{{^use_params}}String{{/use_params}}>;
 
-/// Paged{{#include_search}}, searchable{{/include_search}} list{{#has_mutations}} with {{mutations_label}}{{/has_mutations}}.
-///
-/// Paging, refresh and search come from [PagedListBloc] (`PagedListStarted`,
-/// `PagedListRefreshed`, `PagedListNextPageRequested`,
-/// `PagedListQueryChanged`).{{#has_mutations}} Mutations run one at a time and report errors
-/// through [PagedState.failure] without touching the loaded items.{{/has_mutations}}
-///
-/// Provided by the `{{feature_name.pascalCase()}}Wrapper` route (see `views/wrappers/`), which loads the
-/// first page; `{{feature_name.pascalCase()}}ListScreen` and its widgets render `state.items`.
 @injectable
 class {{feature_name.pascalCase()}}ListBloc extends PagedListBloc<{{feature_name.pascalCase()}}, {{#use_params}}{{feature_name.pascalCase()}}Query{{/use_params}}{{^use_params}}String{{/use_params}}> {
   {{feature_name.pascalCase()}}ListBloc({

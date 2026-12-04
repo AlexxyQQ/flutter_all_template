@@ -1,6 +1,4 @@
-part of '{{feature_name.snakeCase()}}_list_bloc.dart';{{^has_mutations}}
-
-// Feature-specific events (extend `PagedListEvent`) go here.{{/has_mutations}}{{#include_create}}
+part of '{{feature_name.snakeCase()}}_list_bloc.dart';{{#include_create}}
 
 final class {{feature_name.pascalCase()}}Created extends PagedListEvent {
   const {{feature_name.pascalCase()}}Created(this.title);

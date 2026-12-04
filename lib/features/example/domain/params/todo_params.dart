@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import '../entities/todo.dart';
 
-/// Input for creating a [Todo]. The server assigns `id` and `updatedAt`.
 final class CreateTodoParams extends Equatable {
   const CreateTodoParams({required this.title});
 
@@ -12,7 +11,6 @@ final class CreateTodoParams extends Equatable {
   List<Object?> get props => [title];
 }
 
-/// Partial update of a [Todo]: only non-null fields are changed.
 final class UpdateTodoParams extends Equatable {
   const UpdateTodoParams({required this.id, this.title, this.isDone});
 
@@ -24,14 +22,11 @@ final class UpdateTodoParams extends Equatable {
   List<Object?> get props => [id, title, isDone];
 }
 
-/// Filter for the to-do list.
 final class TodoQuery extends Equatable {
   const TodoQuery({this.search = '', this.onlyOpen = false});
 
-  /// Case-insensitive title filter; empty = no filter.
   final String search;
 
-  /// Hide completed items.
   final bool onlyOpen;
 
   TodoQuery copyWith({String? search, bool? onlyOpen}) => TodoQuery(
@@ -39,8 +34,6 @@ final class TodoQuery extends Equatable {
     onlyOpen: onlyOpen ?? this.onlyOpen,
   );
 
-  /// Whether [todo] belongs in a list filtered by this query. The one place
-  /// the filter rule lives on the client; the server applies the same rule.
   bool matches(Todo todo) {
     if (onlyOpen && todo.isDone) {
       return false;

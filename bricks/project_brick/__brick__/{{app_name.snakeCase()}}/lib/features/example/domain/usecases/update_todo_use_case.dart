@@ -5,7 +5,6 @@ import '../entities/todo.dart';
 import '../params/todo_params.dart';
 import '../repositories/todo_repository.dart';
 
-/// Applies a partial update to a to-do.
 @lazySingleton
 class UpdateTodoUseCase {
   const UpdateTodoUseCase({required ITodoRepository repository})

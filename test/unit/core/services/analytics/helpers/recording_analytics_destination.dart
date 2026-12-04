@@ -1,7 +1,6 @@
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_destination.dart';
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_event.dart';
 
-/// Records every delivered batch; throws while [failing] is true.
 class RecordingAnalyticsDestination implements IAnalyticsDestination {
   RecordingAnalyticsDestination({this.id = 'recording'});
 
@@ -13,7 +12,6 @@ class RecordingAnalyticsDestination implements IAnalyticsDestination {
   int attempts = 0;
   Future<void> Function()? beforeSend;
 
-  /// Every user id announced through [setUserId], in order.
   final List<String?> userIds = [];
 
   List<AnalyticsEvent> get events => [for (final b in batches) ...b];

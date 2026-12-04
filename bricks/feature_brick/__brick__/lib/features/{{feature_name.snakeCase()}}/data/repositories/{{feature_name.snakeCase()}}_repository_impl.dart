@@ -11,11 +11,8 @@ import '../../domain/entities/{{feature_name.snakeCase()}}.dart';
 {{/use_local_datasource}}import '../data_sources/remote/{{feature_name.snakeCase()}}_remote_data_source.dart';
 {{#use_local_datasource}}import '../models/{{feature_name.snakeCase()}}_model.dart';
 {{/use_local_datasource}}
-{{#use_local_datasource}}/// Remote-first repository with an offline read cache: reads are cached and
-/// served from the cache when offline (`NetworkException` /
-/// `RequestTimeoutException`); writes go to the API, then update the cache.
-/// A failing cache write never fails a successful remote call.
-{{/use_local_datasource}}{{^use_local_datasource}}/// Remote repository: data-source exceptions become `Failure`s via `guard`.
+{{#use_local_datasource}}
+{{/use_local_datasource}}{{^use_local_datasource}}
 {{/use_local_datasource}}@LazySingleton(as: I{{feature_name.pascalCase()}}Repository)
 class {{feature_name.pascalCase()}}RepositoryImpl implements I{{feature_name.pascalCase()}}Repository {
   {{feature_name.pascalCase()}}RepositoryImpl({
@@ -65,7 +62,7 @@ class {{feature_name.pascalCase()}}RepositoryImpl implements I{{feature_name.pas
       try {
         return (await _local.get{{feature_name.pascalCase()}}(id: id)).toEntity();
       } on CacheMissException {
-        throw e; // Report the network problem, not the cache miss.
+        throw e;
       }
     }
 {{/use_local_datasource}}  });{{#include_create}}
@@ -93,16 +90,13 @@ class {{feature_name.pascalCase()}}RepositoryImpl implements I{{feature_name.pas
   static bool _isOffline(AppException e) =>
       e is NetworkException || e is RequestTimeoutException;
 
-  /// Cache writes are best-effort: the remote call already succeeded.
   static Future<void> _cache(Future<void> Function() write) async {
     try {
       await write();
     } on StorageException {
-      // Stale cache is acceptable; the next successful read rewrites it.
     }
   }
 
-  /// Applies the search filter and page-number pagination to cached items.
   static PageResult<{{feature_name.pascalCase()}}> _pageOf(
     List<{{feature_name.pascalCase()}}Model> cached, {
     required PageRequest page,

@@ -8,8 +8,6 @@ import 'package:flutter_all_template/core/generic/presentation/bloc/paged_list_b
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 
-/// Records every request; answers from [responses] (FIFO) or, when empty,
-/// with a pending completer the test completes manually.
 class FakeFetcher {
   final requests = <(PageRequest, String)>[];
   final responses = <Either<Failure, PageResult<int>>>[];
@@ -113,7 +111,7 @@ void main() {
         await pumpEventQueue();
         bloc.add(const PagedListNextPageRequested());
         await pumpEventQueue();
-        bloc.add(const PagedListNextPageRequested()); // no more pages
+        bloc.add(const PagedListNextPageRequested());
       },
       verify: (bloc) {
         expect(fetcher.requests.map((r) => r.$1), const [
@@ -229,9 +227,9 @@ void main() {
       final bloc = build()..add(const PagedListStarted());
       await pumpEventQueue();
 
-      bloc.add(const PagedListNextPageRequested()); // pending[0]
+      bloc.add(const PagedListNextPageRequested());
       await pumpEventQueue();
-      bloc.add(const PagedListRefreshed()); // pending[1]
+      bloc.add(const PagedListRefreshed());
       await pumpEventQueue();
 
       fetcher.pending[1].complete(page([7, 8]));
@@ -255,7 +253,7 @@ void main() {
           ..add(const PagedListQueryChanged('abc'));
 
         async.elapse(const Duration(milliseconds: 29));
-        expect(fetcher.requests, isEmpty); // Still waiting for the burst.
+        expect(fetcher.requests, isEmpty);
 
         async.elapse(const Duration(milliseconds: 1));
         async.flushMicrotasks();
@@ -325,9 +323,8 @@ void main() {
 
         bloc.add(const PagedListNextPageRequested());
         await pumpEventQueue();
-        expect(fetcher.requests, hasLength(2)); // No page-2 for 'new'.
+        expect(fetcher.requests, hasLength(2));
 
-        // Retrying the same query (refresh) recovers.
         fetcher.responses.add(page([7], hasMore: false));
         bloc.add(const PagedListRefreshed());
         await pumpEventQueue();
@@ -398,14 +395,14 @@ void main() {
       final bloc = build()..add(const PagedListStarted());
       await pumpEventQueue();
 
-      bloc.add(const PagedListRefreshed()); // pending[0]: query ''
+      bloc.add(const PagedListRefreshed());
       await pumpEventQueue();
-      bloc.add(const PagedListQueryChanged('new')); // pending[1]
+      bloc.add(const PagedListQueryChanged('new'));
       await pumpEventQueue();
 
       fetcher.pending[1].complete(page([5]));
       await pumpEventQueue();
-      fetcher.pending[0].complete(page([1, 2, 3])); // Answers the old query.
+      fetcher.pending[0].complete(page([1, 2, 3]));
       await pumpEventQueue();
 
       expect(bloc.state.query, 'new');
@@ -418,9 +415,9 @@ void main() {
       final bloc = build()..add(const PagedListStarted());
       await pumpEventQueue();
 
-      bloc.add(const PagedListNextPageRequested()); // pending[0]
+      bloc.add(const PagedListNextPageRequested());
       await pumpEventQueue();
-      bloc.add(const PagedListQueryChanged('new')); // pending[1]
+      bloc.add(const PagedListQueryChanged('new'));
       await pumpEventQueue();
 
       fetcher.pending[1].complete(page([5]));
@@ -457,7 +454,7 @@ void main() {
 
       bloc.add(const PagedListStarted());
       await pumpEventQueue();
-      bloc.add(const PagedListStarted()); // Already loaded: ignored.
+      bloc.add(const PagedListStarted());
       await pumpEventQueue();
 
       expect(bloc.started, [PagedListStarted]);
@@ -496,7 +493,6 @@ void main() {
   });
 }
 
-/// Exposes what the protected load hooks were told.
 class RecordingBloc extends PagedListBloc<int, String> {
   RecordingBloc(PageFetcher<int, String> fetchPage)
     : super(fetchPage: fetchPage, initialQuery: '', pageSize: 2);

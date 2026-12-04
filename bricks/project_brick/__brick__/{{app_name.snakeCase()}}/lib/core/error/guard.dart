@@ -6,16 +6,6 @@ import 'failure.dart';
 import 'guard_error_hook.dart';
 import 'typedef.dart';
 
-/// Runs [body] and converts any thrown error into a `Left(Failure)`.
-///
-/// This is the **only** place exceptions become failures. Repositories wrap
-/// every data-source call with it:
-///
-/// ```dart
-/// @override
-/// ResultFuture<Todo> getTodo({required String id}) =>
-///     guard(() async => (await _remote.getTodo(id: id)).toEntity());
-/// ```
 ResultFuture<T> guard<T>(Future<T> Function() body) async {
   try {
     return Right(await body());
@@ -27,7 +17,6 @@ ResultFuture<T> guard<T>(Future<T> Function() body) async {
   }
 }
 
-/// Maps a data-layer [AppException] to a user-safe domain [Failure].
 Failure mapExceptionToFailure(AppException e) {
   return switch (e) {
     NetworkException() => const Failure(

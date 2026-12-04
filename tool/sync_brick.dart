@@ -1,34 +1,3 @@
-// Generates `bricks/project_brick/__brick__` from this repository so the
-// Mason brick can never drift from the real template. The output is git-ignored:
-// it is produced on demand (before `mason make`, and as a smoke test in CI),
-// never committed.
-//
-// Usage (from the repository root):
-//
-//   dart run tool/sync_brick.dart           # (re)write the brick
-//
-// How optional modules work: source files stay valid Dart/YAML/Gradle and mark
-// optional regions with comment markers, which this script turns into Mustache
-// sections for Mason:
-//
-//   // brick:if use_permissions      -> {{#use_permissions}}
-//   // brick:unless use_firebase     -> {{^use_firebase}}
-//   // brick:end                     -> {{/<innermost open section>}}
-//   // brick:repo-only ... brick:end -> region is dropped from the brick (for
-//                                      steps that only make sense in the
-//                                      template repo itself; no nesting)
-//
-// `#` comments work the same way in YAML. Directories of disabled modules are
-// removed by `hooks/post_gen.dart`, which also rewrites the template's package
-// name and bundle ids in config files (codemagic.yaml, .maestro/, scripts/,
-// docs/, .github/).
-//
-// What generated projects get (everything else tracked in the repo ships as is):
-//   - lean PR CI (.github/workflows/ci.yml without the brick-sync step),
-//     weekly OSV scan, dependabot, codemagic.yaml, scripts/, .maestro/, docs/
-//   - a short project README instead of the template README
-//   - NOT shipped: bricks/, tool/, mason files, CHANGELOG.md, the `brick`
-//     rps script
 import 'dart:convert';
 import 'dart:io';
 
@@ -37,24 +6,19 @@ Future<void> main() => ProjectBrickSync.run();
 abstract final class ProjectBrickSync {
   static const String _brickDir = 'bricks/project_brick/__brick__';
 
-  /// Everything is rendered inside this folder so `mason make` creates
-  /// `<app_name>/` instead of dumping files into the current directory.
   static const String _projectDir = '{{app_name.snakeCase()}}';
 
-  /// Repo files that must not ship in generated projects.
   static final List<RegExp> _excluded = <RegExp>[
     RegExp(r'^bricks/'),
-    RegExp(r'^tool/'),
+    RegExp(r'^tool/(?!comment_(lint\.dart|baseline\.json)$)'),
     RegExp(r'^\.git/'),
     RegExp(r'^\.claude/'),
     RegExp(r'^\.mason/'),
     RegExp(r'^mason(-lock)?\.(yaml|json)$'),
     RegExp(r'^CHANGELOG\.md$'),
-    RegExp(r'^README\.md$'), // replaced by a generated project README
+    RegExp(r'^README\.md$'),
   ];
 
-  /// Files whose literal `{{ ... }}` (e.g. GitHub Actions expressions) must be
-  /// protected from Mustache by switching delimiters for the whole file.
   static final List<RegExp> _literalBraces = <RegExp>[
     RegExp(r'^\.github/'),
     RegExp(r'^\.maestro/'),
@@ -83,7 +47,7 @@ abstract final class ProjectBrickSync {
       final bytes = file.readAsBytesSync();
       final text = _tryDecode(bytes);
       if (text == null) {
-        output[path] = bytes; // binary asset
+        output[path] = bytes;
         continue;
       }
       try {
@@ -190,8 +154,6 @@ abstract final class ProjectBrickSync {
       throw FormatException('unclosed brick section(s): ${open.join(', ')}');
     }
 
-    // `split('\n')` of text ending in '\n' yields a trailing '' — drop the
-    // extra newline it produced.
     var result = out.toString();
     if (input.endsWith('\n') && result.endsWith('\n\n')) {
       result = result.substring(0, result.length - 1);
@@ -209,7 +171,6 @@ abstract final class ProjectBrickSync {
             'description: "A new Flutter project."',
             'description: "{{app_name.titleCase()}}"',
           )
-          // The brick tooling is not part of generated projects.
           .replaceFirst(
             RegExp(
               r'^  brick: dart run tool/sync_brick\.dart\r?\n',

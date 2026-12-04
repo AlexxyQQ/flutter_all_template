@@ -12,8 +12,6 @@ class GlobalBlocProvider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider<LocaleCubit>(
-    // EasyLocalization starts with the locale bootstrap resolved; the cubit
-    // starts with the same one instead of resolving it again.
     create: (_) => context.read<GetIt>()<LocaleCubit>(param1: context.locale),
     child: child,
   );

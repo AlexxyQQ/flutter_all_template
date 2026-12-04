@@ -34,7 +34,6 @@ void main() {
     await directory.delete();
   });
 
-  /// Edits the box behind the store's back; the store must be closed.
   Future<void> tamper(Future<void> Function(Box<String> box) edit) async {
     final box = await Hive.openBox<String>(boxName, path: directory.path);
     try {

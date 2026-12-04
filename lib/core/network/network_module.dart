@@ -10,13 +10,6 @@ import 'interceptors/logging_interceptor.dart';
 import 'interceptors/refresh_token_interceptor.dart';
 import 'network_constants.dart';
 
-/// Provides the configured [Dio] instances.
-///
-/// * The default (unnamed) [Dio] is used by `DioApiClient` for API calls and
-///   carries the auth + refresh interceptors.
-/// * [NetworkNames.refreshDio] is a bare Dio used only to refresh tokens and
-///   retry after a refresh. Third-party hosts should get their **own** Dio
-///   (never the API one) so credentials are not attached to them.
 @module
 abstract class NetworkModule {
   @Named(NetworkNames.apiBaseUrl)
@@ -37,8 +30,6 @@ abstract class NetworkModule {
     RefreshTokenInterceptor refreshTokenInterceptor,
   ) => buildBaseDio(
     baseUrl: baseUrl,
-    // Order matters: auth first, refresh next, logging (debug) last so it
-    // reports what actually went over the wire.
     interceptors: [
       authInterceptor,
       refreshTokenInterceptor,
@@ -47,8 +38,6 @@ abstract class NetworkModule {
   );
 }
 
-/// A Dio with base URL, timeouts, default headers, the given [interceptors]
-/// (in order) and the debug-only dev adapter. Carries no auth by itself.
 Dio buildBaseDio({
   required String baseUrl,
   List<Interceptor> interceptors = const [],

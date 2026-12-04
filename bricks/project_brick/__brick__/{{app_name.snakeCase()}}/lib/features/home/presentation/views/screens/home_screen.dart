@@ -8,7 +8,6 @@ import '../../../../../app/router/app_router.gr.dart';
 import '../../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../../core/presentation/presentation_exports.dart';
 
-/// Minimal landing page. Replace with the app's real home.
 @RoutePage()
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});

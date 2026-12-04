@@ -14,17 +14,6 @@ import '../../bloc/permission_bloc.dart';
 import '../../enums/permission_content.dart';
 import '../widgets/widgets_exports.dart';
 
-/// One screen for every [AppPermission] (`/permission/:permission`).
-///
-/// It returns its result through the router instead of calling back into the
-/// caller: `true` once the permission is granted or skipped, `null` when the
-/// user backs out.
-///
-/// ```dart
-/// final done = await context.router.push<bool>(
-///   PermissionRoute(permission: AppPermission.camera.name),
-/// );
-/// ```
 @RoutePage()
 class PermissionScreen extends StatefulWidget implements AutoRouteWrapper {
   const PermissionScreen({
@@ -32,7 +21,6 @@ class PermissionScreen extends StatefulWidget implements AutoRouteWrapper {
     super.key,
   });
 
-  /// `AppPermission.name`. Unknown values render an error state.
   final String permission;
 
   @override
@@ -62,7 +50,6 @@ class _PermissionScreenState extends State<PermissionScreen> {
     }
     final bloc = context.read<PermissionBloc>()
       ..add(PermissionChecked(permission));
-    // Re-check when returning from the system settings.
     _lifecycle = AppLifecycleListener(
       onResume: () => bloc.add(PermissionChecked(permission)),
     );
@@ -123,14 +110,12 @@ class _PermissionScreenState extends State<PermissionScreen> {
 
     return MultiBlocListener(
       listeners: [
-        // Granted (also from the settings page) or skipped: we are done.
         BlocListener<PermissionBloc, PermissionState>(
           listenWhen: (previous, current) =>
               !previous.canProceed(permission) &&
               current.canProceed(permission),
           listener: (context, state) => _finish(),
         ),
-        // The prompt just closed and only the system settings can still help.
         BlocListener<PermissionBloc, PermissionState>(
           listenWhen: (previous, current) =>
               previous.isRequesting(permission) &&

@@ -3,8 +3,6 @@ import 'package:injectable/injectable.dart';
 import '../../../storage/encrypted_hive_store.dart';
 import '../domain/analytics_storage.dart';
 
-/// [IAnalyticsStorage] backed by the app's [EncryptedHiveStore], so queued
-/// events and the analytics identity are encrypted at rest.
 @LazySingleton(as: IAnalyticsStorage)
 class EncryptedHiveAnalyticsStorage implements IAnalyticsStorage {
   EncryptedHiveAnalyticsStorage({required EncryptedHiveStore store})

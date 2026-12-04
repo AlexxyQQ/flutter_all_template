@@ -6,13 +6,6 @@ import '../../session/session.dart';
 import '../../session/session_authority.dart';
 import '../network_constants.dart';
 
-/// Attaches `Authorization: Bearer <access token>` **only** to requests whose
-/// URL matches the API base URL (scheme + host + port). Requests to any other
-/// host never receive the token.
-///
-/// Also records which session generation the token belongs to
-/// ([RequestExtras.sessionGeneration]) so `RefreshTokenInterceptor` can ignore
-/// a 401 that arrives after the session changed.
 @lazySingleton
 class AuthInterceptor extends Interceptor {
   AuthInterceptor({
@@ -32,7 +25,6 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    // Only this interceptor may say which session a request belongs to.
     options.extra.remove(RequestExtras.sessionGeneration);
     final wantsToken =
         options.extra[RequestExtras.skipAuth] != true &&
@@ -50,8 +42,6 @@ class AuthInterceptor extends Interceptor {
     try {
       tokens = await _tokenStore.read();
     } catch (e, s) {
-      // Send the request unauthenticated; the server's 401 is then returned to
-      // the caller unchanged.
       AppLogger.warning(
         'Could not read tokens; sending request without Authorization',
         error: e,
@@ -60,8 +50,6 @@ class AuthInterceptor extends Interceptor {
       );
       return;
     }
-    // A sign-out/sign-in while reading means these tokens may not belong to
-    // the current session.
     if (tokens == null ||
         tokens.accessToken.isEmpty ||
         generation != _authority.generation) {

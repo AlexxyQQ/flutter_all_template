@@ -13,8 +13,6 @@ import 'config/firebase/firebase_options.dart';
 import 'core/services/analytics/data/firebase/firebase_analytics_setup.dart';
 {{/use_firebase}}
 
-/// Run with a flavor config, e.g.
-/// `flutter run --dart-define-from-file=env/dev.json` (see `AppEnv`).
 Future<void> main() => Bootstrap.run(
 {{#use_firebase}}
   initializers: () async {
@@ -26,7 +24,6 @@ Future<void> main() => Bootstrap.run(
 {{/use_firebase}}
   builder: (locator) => App(
     router: locator<RootStackRouter>(),
-    // A fresh observer per router: root and nested navigators each get one.
     navigatorObservers: () => [locator<AppRouteObserver>()],
   ),
 );

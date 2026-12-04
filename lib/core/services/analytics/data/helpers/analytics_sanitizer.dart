@@ -6,14 +6,6 @@ import 'package:injectable/injectable.dart';
 import '../../../../error/app_exception.dart';
 import '../../../../error/failure.dart';
 
-/// Turns arbitrary names, parameters and errors into values that are safe to
-/// send to analytics backends.
-///
-/// Fail-closed: anything that looks like personal data or a credential
-/// (e-mails, phone/card numbers, tokens, URLs, free text) is dropped rather
-/// than masked, and so are parameter keys that usually carry such data.
-/// Limits follow Firebase Analytics (names/keys 40, values 100 characters,
-/// 25 parameters per event) so every destination accepts the same events.
 @lazySingleton
 class AnalyticsSanitizer {
   const AnalyticsSanitizer();
@@ -23,7 +15,6 @@ class AnalyticsSanitizer {
   static const int maxParameters = 25;
   static const int maxUserIdLength = 128;
 
-  /// Key segments (split on `_`) that disqualify a parameter.
   static const Set<String> blockedKeySegments = {
     'address',
     'auth',
@@ -60,8 +51,6 @@ class AnalyticsSanitizer {
     'token',
   };
 
-  /// A blocked key is still allowed when it only *describes* the data with a
-  /// number or a bool: `title_length`, `has_email`, `is_note_empty`.
   static const Set<String> derivedSuffixes = {
     'count',
     'empty',
@@ -82,16 +71,14 @@ class AnalyticsSanitizer {
   );
   static final RegExp _opaqueId = RegExp(r'^[A-Za-z0-9_\-:.]+$');
   static final List<RegExp> _sensitiveValues = [
-    RegExp(r'[^@\s]+@[^@\s]+\.[^@\s]+'), // e-mail
-    RegExp(r'\d[\d\s\-().]{6,}\d'), // phone / card / account numbers
-    RegExp(r'eyJ[A-Za-z0-9_\-]+\.'), // JWT
+    RegExp(r'[^@\s]+@[^@\s]+\.[^@\s]+'),
+    RegExp(r'\d[\d\s\-().]{6,}\d'),
+    RegExp(r'eyJ[A-Za-z0-9_\-]+\.'),
     RegExp(r'\bbearer\s', caseSensitive: false),
-    RegExp(r'[a-z][a-z0-9+.\-]*://', caseSensitive: false), // URLs
-    RegExp(r'[A-Za-z0-9+/_\-]{32,}'), // long opaque secrets / keys
+    RegExp(r'[a-z][a-z0-9+.\-]*://', caseSensitive: false),
+    RegExp(r'[A-Za-z0-9+/_\-]{32,}'),
   ];
 
-  /// `TodoCreated` / `todo-created` -> `todo_created`; `null` if nothing
-  /// usable is left.
   String? eventName({required String raw}) {
     var name = raw
         .trim()
@@ -110,14 +97,11 @@ class AnalyticsSanitizer {
     return _trimUnderscores(_truncate(name, maxNameLength));
   }
 
-  /// Route/screen names keep their casing (`TodoListRoute`); anything but
-  /// letters, digits and `_` is removed.
   String? screenName({required String raw}) {
     final name = _truncate(raw.replaceAll(_notScreenChar, ''), maxValueLength);
     return name.isEmpty ? null : name;
   }
 
-  /// Keeps only safe keys with `String`/`num`/`bool` values.
   Map<String, Object> parameters({required Map<String, Object?> raw}) {
     final result = <String, Object>{};
     for (final entry in raw.entries) {
@@ -137,8 +121,6 @@ class AnalyticsSanitizer {
     return result;
   }
 
-  /// Returns [raw] when it is an opaque id; `null` for e-mails, phone
-  /// numbers and other values that identify a person directly.
   String? userId({required String raw}) {
     final id = raw.trim();
     if (id.isEmpty ||
@@ -151,7 +133,6 @@ class AnalyticsSanitizer {
     return id;
   }
 
-  /// Describes the *kind* of [error], never its message.
   Map<String, Object> describeError({required Object error}) {
     if (error is Failure) {
       return {
@@ -165,8 +146,6 @@ class AnalyticsSanitizer {
     return {'error_type': _errorCategory(error)};
   }
 
-  /// A fixed vocabulary instead of `runtimeType.toString()`, which is mangled
-  /// by `--obfuscate` and would make release data meaningless.
   static String _errorCategory(Object error) => switch (error) {
     NetworkException() => 'app_network',
     RequestTimeoutException() => 'app_timeout',
@@ -186,7 +165,7 @@ class AnalyticsSanitizer {
     StateError() => 'state',
     ArgumentError() => 'argument',
     UnsupportedError() => 'unsupported',
-    FlutterError() => 'flutter', // before AssertionError, which it implements
+    FlutterError() => 'flutter',
     AssertionError() => 'assertion',
     TypeError() => 'type',
     _ => 'unknown',

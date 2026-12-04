@@ -5,7 +5,6 @@ import '../enums/app_permission.dart';
 import '../enums/app_permission_status.dart';
 import '../repositories/permission_repository.dart';
 
-/// Reads the current OS status of a permission without prompting.
 @lazySingleton
 class CheckPermissionUseCase {
   const CheckPermissionUseCase({required IPermissionRepository repository})

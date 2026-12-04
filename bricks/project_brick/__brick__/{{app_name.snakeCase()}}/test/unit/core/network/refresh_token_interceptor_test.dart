@@ -46,7 +46,6 @@ void main() {
 
   setUp(() {
     beforeResponse = null;
-    // Only the "new" token is accepted by the fake server.
     adapter = FakeHttpAdapter((options) async {
       await beforeResponse?.call();
       final auth = options.headers[AuthHeader.name];
@@ -96,7 +95,6 @@ void main() {
       for (var i = 0; i < 3; i++)
         client.get('items/$i', decode: Decoders.object),
     ]);
-    // Hold the refresh until every request had the chance to fail with 401.
     await refreshStarted.future;
     await pumpEventQueue();
     refreshGate.complete(

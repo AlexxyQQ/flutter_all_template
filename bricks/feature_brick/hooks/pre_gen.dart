@@ -1,12 +1,5 @@
 import 'package:mason/mason.dart';
 
-/// Normalises the answers and derives everything the templates need that
-/// Mustache can't compute itself: the plural form, the paths, and which
-/// optional files exist.
-///
-/// Mason skips a template whose rendered path is empty, so optional files are
-/// named `{{{<something>_path}}}` and this hook sets the variable to the full
-/// path (enabled) or to `''` (disabled).
 void run(HookContext context) {
   final vars = context.vars;
   final name = (vars['feature_name'] as String).trim();
@@ -34,8 +27,6 @@ void run(HookContext context) {
     );
   }
 
-  // `ApiPaths` entries are relative to the base URL (which ends with `/`), so
-  // they never start with a slash; route paths always do.
   final apiPath =
       _path(context, 'api_path', vars['api_path'], plural).substring(1);
   final routePath = _path(context, 'route_path', vars['route_path'], plural);
@@ -95,9 +86,6 @@ Never _fail(HookContext context, String message) {
   throw ArgumentError(message);
 }
 
-/// `note` -> `notes`, `category` -> `categories`, `address` -> `addresses`.
-/// Only the last word of a snake_case name is changed. Irregular plurals
-/// (person -> people) need an explicit `feature_plural`.
 String _pluralize(String snake) {
   final words = snake.split('_');
   final last = words.removeLast();
@@ -112,8 +100,6 @@ String _pluralize(String snake) {
   return [...words, plural].join('_');
 }
 
-/// A leading-slash, no-trailing-slash path (callers strip the slash if needed) made of `[A-Za-z0-9_/-]` only (the
-/// post-gen hook edits `ApiPaths` with a regex that relies on this).
 String _path(HookContext context, String key, Object? raw, String plural) {
   var value = (raw as String?)?.trim() ?? '';
   if (value.isEmpty) {

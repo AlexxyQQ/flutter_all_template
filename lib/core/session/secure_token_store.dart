@@ -6,10 +6,6 @@ import '../generic/data/async_lock.dart';
 import '../storage/key_value_stores.dart';
 import 'session.dart';
 
-/// [ITokenStore] persisting the token pair under one [ISecureStore] key.
-///
-/// Keeps an in-memory copy after the first read so the auth interceptor does
-/// not hit the Keychain/Keystore on every request.
 @LazySingleton(as: ITokenStore)
 class SecureTokenStore implements ITokenStore {
   SecureTokenStore({required ISecureStore secureStore})
@@ -43,7 +39,6 @@ class SecureTokenStore implements ITokenStore {
   @override
   Future<void> save({required AuthTokens tokens}) =>
       _lock.synchronized(() async {
-        // Drop the cache first so a failed write cannot leave stale tokens.
         _loaded = false;
         await _secureStore.write(
           key: pairKey,

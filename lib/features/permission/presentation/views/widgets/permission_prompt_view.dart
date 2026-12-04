@@ -6,8 +6,6 @@ import '../../../../../core/presentation/presentation_exports.dart';
 import '../../../domain/enums/app_permission.dart';
 import '../../enums/permission_content.dart';
 
-/// Icon, title, explanation and the continue / maybe-later buttons for one
-/// [AppPermission].
 class PermissionPromptView extends StatelessWidget {
   const PermissionPromptView({
     required this.permission,

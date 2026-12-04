@@ -8,8 +8,6 @@ import '../domain/analytics_storage.dart';
 import '../domain/queued_analytics_event.dart';
 import 'analytics_event_json.dart';
 
-/// [IAnalyticsQueueStore] with one encrypted storage entry per event, so a
-/// crash mid-write can corrupt at most one event.
 @LazySingleton(as: IAnalyticsQueueStore)
 class AnalyticsQueueStoreImpl implements IAnalyticsQueueStore {
   AnalyticsQueueStoreImpl({required IAnalyticsStorage storage})
@@ -36,8 +34,6 @@ class AnalyticsQueueStoreImpl implements IAnalyticsQueueStore {
           ),
         );
       } catch (e) {
-        // A corrupt entry can never be delivered; drop it so it does not
-        // block the queue. Only the error type is logged, never the payload.
         AppLogger.warning(
           'Dropping unreadable queued event (${e.runtimeType})',
           name: _name,

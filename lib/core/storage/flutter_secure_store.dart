@@ -4,18 +4,11 @@ import 'package:injectable/injectable.dart';
 import '../error/app_exception.dart';
 import 'key_value_stores.dart';
 
-/// [ISecureStore] backed by Keychain (iOS) / Keystore-wrapped AES-GCM (Android).
-///
-/// Never logs keys' values. Platform errors are wrapped in [StorageException]
-/// whose `debugMessage` contains only the operation and key name.
 @LazySingleton(as: ISecureStore)
 class FlutterSecureStore implements ISecureStore {
   FlutterSecureStore({required FlutterSecureStorage storage})
     : _storage = storage;
 
-  /// Keychain accessibility for every secure store: readable after the first
-  /// unlock (so background tasks such as push handling can use tokens) and
-  /// never migrated to another device through backups.
   static const KeychainAccessibility accessibility =
       KeychainAccessibility.first_unlock_this_device;
 
@@ -45,7 +38,6 @@ class FlutterSecureStore implements ISecureStore {
     try {
       return await body();
     } catch (e, s) {
-      // Keep the platform error as `cause` and its stack as the stack.
       Error.throwWithStackTrace(
         StorageException(
           debugMessage:

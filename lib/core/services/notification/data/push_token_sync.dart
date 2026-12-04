@@ -8,9 +8,6 @@ import '../domain/push_token_repository.dart';
 import 'notification_preferences.dart';
 import 'push/push_messaging_client.dart';
 
-/// Keeps the backend's copy of this device's FCM token in step with the
-/// session: registered while a session is authenticated (and notifications
-/// are enabled), unregistered + deleted on logout or when switched off.
 @lazySingleton
 class PushTokenSync {
   PushTokenSync({
@@ -33,17 +30,10 @@ class PushTokenSync {
 
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
-  /// Shared by every caller while a sync runs, so concurrent triggers (the
-  /// session stream replaying its current value, a permission grant, a token
-  /// refresh) produce a single backend request.
   Future<void>? _inFlight;
 
-  /// Last token successfully registered with the backend (never logged).
   String? _registeredToken;
 
-  /// Starts reacting to session changes and token refreshes, and registers the
-  /// logout hook. The session stream replays its current status on listen, so
-  /// an already-authenticated start registers the token without an extra call.
   void start() {
     _subscriptions
       ..add(_session.statusStream.listen(_onSessionStatus))
@@ -58,13 +48,10 @@ class PushTokenSync {
     _subscriptions.clear();
   }
 
-  /// Registers the current FCM token when signed in and enabled.
   Future<void> sync() => _inFlight ??= _sync().whenComplete(() {
     _inFlight = null;
   });
 
-  /// Unregisters the token from the backend and deletes it locally so FCM
-  /// stops delivering to this install.
   Future<void> unregisterAndDelete() async {
     try {
       final token = _registeredToken ?? await _push.getToken();

@@ -8,11 +8,6 @@ import '../../../../../core/presentation/presentation_exports.dart';
 import '../../bloc/todo_list_bloc.dart';
 import '../widgets/todo_list/widgets_exports.dart';
 
-/// Example list screen: loads, adds, toggles and deletes to-dos.
-///
-/// The [TodoListBloc] comes from the parent `TodoWrapper` route. The title is
-/// validated by the create use case, not here: an empty one comes back as a
-/// failure and is shown like any other.
 @RoutePage()
 class TodoListScreen extends StatelessWidget {
   const TodoListScreen({super.key});

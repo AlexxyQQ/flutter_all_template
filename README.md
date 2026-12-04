@@ -183,7 +183,8 @@ One-time setup (App Store Connect key, env groups, signing) is in
 | Command | Does |
 |---|---|
 | `rps gen` / `rps watch` | code generation once / in watch mode (run after pulling or changing models, routes, injectable classes, assets or translations) |
-| `rps check` | what CI checks: gen, format check, analyze, test |
+| `rps check` | comment ratchet, generation, formatting, analysis, and tests |
+| `rps lint:comments` | reject new Dart prose comments and require removed allowances to be pruned |
 | `rps analyze` | `flutter analyze` + `custom_lint` |
 | `rps test` | `flutter test --coverage` |
 | `rps run dev\|staging\|prod` | run a flavor |

@@ -98,7 +98,7 @@ void main() {
       await dataSource.updateTodo(
         params: const UpdateTodoParams(id: '1', isDone: true),
       );
-      client.respond = (_) => null; // 204 No Content
+      client.respond = (_) => null;
       await dataSource.deleteTodo(id: '1');
 
       expect(client.calls.map((c) => '${c.method} ${c.path} ${c.body}'), [
@@ -160,7 +160,6 @@ void main() {
       expect(hit!.items.map((t) => t.id), ['1', '2']);
       expect(hit.hasMore, isTrue);
       expect(hit.nextCursor, 'c');
-      // Another query / page size is never approximated from this one.
       expect(await read(open), isNull);
       expect(await read(const TodoQuery(search: 'milk')), isNull);
       expect(await read(all, limit: 5), isNull);

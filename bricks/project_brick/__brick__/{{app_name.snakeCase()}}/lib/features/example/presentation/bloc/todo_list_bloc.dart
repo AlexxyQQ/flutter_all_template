@@ -16,29 +16,6 @@ part 'todo_list_event.dart';
 
 typedef TodoListState = PagedState<Todo, TodoQuery>;
 
-/// Paged, searchable to-do list with create / toggle / delete.
-///
-/// Paging, refresh and search come from [PagedListBloc]
-/// (`PagedListStarted`, `PagedListRefreshed`, `PagedListNextPageRequested`,
-/// `PagedListQueryChanged<TodoQuery>`).
-///
-/// **Mutations** ([TodoMutation]) share one `sequential()` handler, so they
-/// run one at a time in the order they were added. A toggle is optimistic: the
-/// list changes at once and is rolled back if the server rejects it. A
-/// refresh that was already in flight when a mutation finished can briefly
-/// show the pre-mutation data until the next refresh.
-///
-/// **Filtered lists.** Mutation results respect the active [TodoQuery] (via
-/// `TodoQuery.matches`): a created to-do that doesn't match the search is not
-/// inserted, and a toggled one that no longer matches (completed while "only
-/// open" is on) leaves the list. Errors are reported through
-/// [PagedState.failure].
-///
-/// **Analytics:** every mutation is tracked as an action and its failure as an
-/// error correlated with it; search, refresh, load and load-more are tracked
-/// from [onLoadStarted] and their failures from [onLoadFailed]. Only derived
-/// values are sent (`title_length`, `query_length`), never the title or the
-/// search text.
 @injectable
 class TodoListBloc extends PagedListBloc<Todo, TodoQuery> {
   TodoListBloc({
@@ -64,7 +41,6 @@ class TodoListBloc extends PagedListBloc<Todo, TodoQuery> {
   final DeleteTodoUseCase _deleteTodo;
   final IAnalyticsService _analytics;
 
-  // Correlates a list-load failure with the load that caused it.
   String? _listActionId;
 
   @override
@@ -117,8 +93,6 @@ class TodoListBloc extends PagedListBloc<Todo, TodoQuery> {
           correlationId: correlationId,
         ),
         (todo) {
-          // Insert only into the list the user created it from, and only if
-          // it belongs there.
           final visible =
               query == state.query &&
               query.matches(todo) &&
@@ -182,8 +156,6 @@ class TodoListBloc extends PagedListBloc<Todo, TodoQuery> {
     );
   }
 
-  /// Tracks [failure] against its action and returns the state that shows it
-  /// (with [items] when a rollback changed them).
   TodoListState _failed({
     required String source,
     required Failure failure,
@@ -198,10 +170,6 @@ class TodoListBloc extends PagedListBloc<Todo, TodoQuery> {
     return state.copyWith(items: items, failure: () => failure);
   }
 
-  /// The current items with [todo] applied for the list of [query]:
-  /// replaced in place if it matches, removed if it doesn't, re-inserted at
-  /// [restoreAt] if it was removed meanwhile (rollback). Returns the items
-  /// unchanged when the list now shows a different query.
   List<Todo> _place(Todo todo, {required TodoQuery query, int? restoreAt}) {
     final items = state.items;
     if (query != state.query) {

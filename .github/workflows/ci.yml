@@ -36,6 +36,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - name: Set up Flutter (version from .fvmrc)
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -72,6 +73,14 @@ jobs:
 
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Check comment ratchet
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            dart run tool/comment_lint.dart --base HEAD^1
+          else
+            dart run tool/comment_lint.dart
+          fi
 
       - name: Analyze
         run: flutter analyze

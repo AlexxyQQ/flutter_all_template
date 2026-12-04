@@ -3,7 +3,6 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/error/typedef.dart';
 import '../repositories/app_preferences_repository.dart';
 
-/// Persists the chosen locale as a BCP-47 tag with country code (`en-GB`).
 @lazySingleton
 class SetLocaleTagUseCase {
   const SetLocaleTagUseCase({required IAppPreferencesRepository repository})

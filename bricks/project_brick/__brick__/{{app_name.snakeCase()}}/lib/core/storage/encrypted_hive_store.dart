@@ -82,7 +82,6 @@ final class EncryptedHiveStore {
     },
   );
 
-  /// Every stored key. Nothing is decrypted, so this is cheap.
   Future<List<String>> keys() => _run(
     operation: 'list keys',
     action: () async {
@@ -145,7 +144,6 @@ final class EncryptedHiveStore {
     return _opened = (box: box, dataKey: dataKey);
   }
 
-  /// The stored key, or `null` when there is none or it is malformed.
   Future<SecretKeyData?> _readKey() async {
     final stored = await _keyVault.read(key: _keyName);
     if (stored == null) {
@@ -156,9 +154,7 @@ final class EncryptedHiveStore {
       if (bytes.length == _keySize) {
         return SecretKeyData(bytes, overwriteWhenDestroyed: true);
       }
-    } on FormatException {
-      // Falls through: an undecodable key is as good as a missing one.
-    }
+    } on FormatException {}
     return null;
   }
 
@@ -178,7 +174,6 @@ final class EncryptedHiveStore {
     return key;
   }
 
-  /// Deletes a box that can no longer be decrypted so a new one can be created.
   Future<void> _discardBox({
     required String path,
     required String reason,
@@ -193,8 +188,6 @@ final class EncryptedHiveStore {
     await Hive.deleteBoxFromDisk(_boxName, path: path);
   }
 
-  /// Opens the box and checks [dataKey] against a marker record (writing it
-  /// into a new box). Returns `null` when the box was written with another key.
   Future<Box<String>?> _openVerified({
     required String path,
     required SecretKey dataKey,
@@ -215,9 +208,7 @@ final class EncryptedHiveStore {
         return box;
       }
     } on SecretBoxAuthenticationError {
-      // Wrong key: reported as `null` below.
     } on FormatException {
-      // Corrupt marker: same.
     } catch (_) {
       await box.close();
       rethrow;

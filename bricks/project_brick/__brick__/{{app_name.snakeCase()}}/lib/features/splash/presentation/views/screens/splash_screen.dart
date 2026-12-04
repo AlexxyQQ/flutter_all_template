@@ -16,12 +16,6 @@ import '../../../../../core/presentation/presentation_exports.dart';
 import '../../../../../core/services/notification/domain/notification_launch.dart';
 {{/use_notifications}}
 
-/// Brand splash shown on cold start; replaces itself with [HomeRoute] as soon
-/// as the first frame is up. Start-up work (session restore, DI) already ran in
-/// `Bootstrap`, so there is nothing to wait for and no artificial delay.
-///
-/// Put start-up decisions (onboarding, signed-in vs signed-out) in
-/// the route selection when those features exist.
 @RoutePage()
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -44,14 +38,11 @@ class _SplashScreenState extends State<SplashScreen> {
     final router = context.router;
     final splash = RouteData.of(context);
     if (router.currentChild != splash) {
-      // An external navigation may have opened a destination during splash.
       router.removeRoute(splash);
       return;
     }
     unawaited(router.replace(const HomeRoute()));
 {{#use_notifications}}
-    // The router is mounted and start-up is over: open the destination of a
-    // notification that launched the app (no-op when there is none).
     final locator = context.read<GetIt?>();
     if (locator != null && locator.isRegistered<INotificationLaunch>()) {
       unawaited(locator<INotificationLaunch>().openPendingLaunchDestination());

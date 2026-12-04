@@ -173,7 +173,6 @@ void main() {
       ),
       act: (bloc) =>
           bloc.add(const PermissionRequested(AppPermission.microphone)),
-      // The requesting state in between is what makes the UI notice the end.
       expect: () => const [
         PermissionState(
           statuses: {

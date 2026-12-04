@@ -247,7 +247,7 @@ try {
   (`'session.'`); sign-out and forced session expiry remove every such key, so no per-feature cleanup hook is needed.
 - Throw `AppException` subclasses from data sources; never throw `String`s or bare `Exception`s.
 - Don't swallow errors (`catch (_) {}`). If a failure is genuinely ignorable (e.g. a cache write),
-  say why in a comment.
+  record the rationale in an ADR if it affects maintainers.
 
 ---
 
@@ -466,9 +466,26 @@ Text(failure.messageKey)                  // ✗ shows the key; use failure.disp
   static fields. Own values in a local scope or an injected instance. Use
   class-scoped `static const` for immutable constants. Keep required framework
   and code-generation entry points thin.
-- Add doc comments only for a contract, invariant, or behavior callers need
-  explained. Omit comments that repeat a type name, field name, or a use case's
-  straightforward delegation.
+### Comments
+
+Handwritten Dart source, tests, tooling, and Mason Dart templates prohibit new
+prose comments. Use these categories during a cleanup.
+
+| Category | Action |
+|---|---|
+| Tautology | Delete it. Rename or restructure the code if its intent needs to be clearer. |
+| Excuse | Delete it and file an issue for the implementation shortcut. |
+| Stale | Delete it after checking the current implementation. |
+| Decision Record | Move the decision, rationale, and consequences into an [ADR](docs/adr/). |
+
+Keep compiler and tooling directives such as `// ignore:` and `// brick:if`
+when they have an operational purpose. Generated sources follow their generator.
+
+Run `rps lint:comments` locally. The lint matches grandfathered comments by
+file, text, and occurrence count. After removing one, run
+`dart run tool/comment_lint.dart --prune` and commit the smaller baseline.
+The prune command cannot add allowances.
+Pull request CI also rejects allowances that grew relative to the base commit.
 
 ---
 
@@ -567,7 +584,7 @@ class, route, asset or translation.
 - [ ] BLoC events stay together, enums live in `enums/`, and UI binds to derived state or enum getters
 - [ ] Freezed entities and JSON-enabled Freezed data models follow the layer boundaries
 - [ ] Widget imports use scoped barrels and styling comes from the app theme
-- [ ] No global variables, redundant doc comments, or context-free private UI helpers
+- [ ] No global variables, new prose comments, or context-free private UI helpers
 - [ ] Layout handles compact screens, wide screens, hinges, and large text
 - [ ] Controls have accessible names and state, plus `Key` and semantics identifiers where used by E2E tests
 - [ ] Tests added/updated; `rps check` passes

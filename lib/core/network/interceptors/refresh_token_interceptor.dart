@@ -7,18 +7,6 @@ import '../../session/session_authority.dart';
 import '../network_constants.dart';
 import '../token_refresher.dart';
 
-/// Handles `401` responses to requests that carried a session token:
-///
-/// 1. Refreshes the token pair **once** even if many requests fail at the
-///    same time (`QueuedInterceptor` serialises `onError`; requests sent with
-///    an outdated token just reuse the already-refreshed one).
-/// 2. Retries the original request once with the new token, using a separate
-///    Dio without these interceptors (no recursion / deadlock).
-/// 3. If the refresh credential is rejected, signs the session out and fails
-///    the request with [UnauthorizedException].
-///
-/// Only requests tagged by `AuthInterceptor` are handled, and only while their
-/// session is still the current one.
 @lazySingleton
 class RefreshTokenInterceptor extends QueuedInterceptor {
   RefreshTokenInterceptor({
@@ -53,7 +41,6 @@ class RefreshTokenInterceptor extends QueuedInterceptor {
         generation: generation,
       );
       if (tokens == null) {
-        // The session ended or changed meanwhile: a plain 401.
         handler.next(err);
         return;
       }
@@ -70,8 +57,6 @@ class RefreshTokenInterceptor extends QueuedInterceptor {
     }
   }
 
-  /// The session generation to refresh for, or `null` when [err] is not a 401
-  /// that refreshing could fix.
   int? _refreshableGeneration(DioException err) {
     final extra = err.requestOptions.extra;
     final generation = extra[RequestExtras.sessionGeneration];
@@ -84,7 +69,6 @@ class RefreshTokenInterceptor extends QueuedInterceptor {
     return handled ? generation : null;
   }
 
-  /// The tokens to retry with, or `null` when the session is gone.
   Future<AuthTokens?> _tokensForRetry({
     required RequestOptions options,
     required int generation,
@@ -95,7 +79,6 @@ class RefreshTokenInterceptor extends QueuedInterceptor {
     }
     final sentToken = AuthHeader.tokenOf(headers: options.headers);
     if (sentToken != current.accessToken) {
-      // An earlier queued request already refreshed the pair.
       return current;
     }
 

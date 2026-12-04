@@ -2,14 +2,6 @@ import 'package:dio/dio.dart';
 
 import '../error/app_exception.dart';
 
-/// Converts a [DioException] into the matching [AppException].
-///
-/// The `switch` over [DioExceptionType] is deliberately exhaustive and
-/// `pubspec.yaml` requires a dio version that has every value: a future dio
-/// that adds an enum value fails to compile here instead of being mapped wrong.
-///
-/// Never copies response bodies into `debugMessage` (they may contain PII);
-/// only the method, path and status code are kept for logs.
 AppException mapDioException({required DioException exception}) {
   final inner = exception.error;
   if (inner is AppException) {
@@ -52,7 +44,6 @@ AppException mapDioException({required DioException exception}) {
   };
 }
 
-/// Maps a non-2xx HTTP status (+ optional decoded body) to an [AppException].
 AppException mapStatusCode({
   required int statusCode,
   required Object? body,
@@ -72,8 +63,6 @@ AppException mapStatusCode({
     404 => NotFoundException(debugMessage: debugMessage, cause: cause),
     _ => ServerException(
       statusCode: statusCode,
-      // Only 4xx bodies are actionable for the user; 5xx bodies come from
-      // gateways/frameworks and are never shown.
       serverMessage: statusCode >= 400 && statusCode < 500
           ? _safeMessage(body)
           : null,
@@ -83,8 +72,6 @@ AppException mapStatusCode({
   };
 }
 
-/// Reads a top-level `message` string from an error body. The
-/// backend contract must guarantee this field is user-safe.
 String? _safeMessage(Object? body) {
   if (body is Map<String, dynamic>) {
     final message = body['message'];
@@ -95,7 +82,6 @@ String? _safeMessage(Object? body) {
   return null;
 }
 
-/// Reads `errors: {field: "msg"}` or `errors: {field: ["msg", ...]}`.
 Map<String, String> _fieldErrors(Object? body) {
   if (body is! Map<String, dynamic>) {
     return const {};

@@ -92,6 +92,7 @@ dev_dependencies:
   # ============================================================
   # 🏗️ Code Generation (Build Runner)
   # ============================================================
+  analyzer: ^8.4.0
   build_runner: ^2.7.1 # Orchestrates code generation
   freezed: 3.2.3 # Compatible with the analyzer version required by app_custom_lints
   injectable_generator: ^2.8.1 # Generates DI code for Injectable
@@ -151,7 +152,8 @@ scripts:
   analyze: flutter analyze ; dart run custom_lint
   test: flutter test --coverage
   # Everything CI checks, in the same order (run before pushing).
-  check: rps gen ; dart format --output=none --set-exit-if-changed lib test ; flutter analyze ; flutter test
+  lint:comments: dart run tool/comment_lint.dart
+  check: rps lint:comments ; rps gen ; dart format --output=none --set-exit-if-changed lib test ; flutter analyze ; flutter test
 
   #============================================================
   # 🧬 Code Generation (generated files are git-ignored)

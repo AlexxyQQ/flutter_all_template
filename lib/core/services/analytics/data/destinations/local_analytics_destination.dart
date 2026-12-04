@@ -8,7 +8,6 @@ import '../../domain/analytics_event.dart';
 import '../../domain/analytics_storage.dart';
 import '../analytics_event_json.dart';
 
-/// Retains the most recent events on the device for diagnostic inspection.
 @lazySingleton
 final class LocalAnalyticsDestination implements IAnalyticsDestination {
   LocalAnalyticsDestination({required IAnalyticsStorage storage})
@@ -23,7 +22,6 @@ final class LocalAnalyticsDestination implements IAnalyticsDestination {
   @override
   String get id => 'local';
 
-  /// Events carry their own user id; nothing to track here.
   @override
   Future<void> setUserId({required String? userId}) async {}
 

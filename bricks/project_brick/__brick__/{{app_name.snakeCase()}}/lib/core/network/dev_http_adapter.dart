@@ -6,14 +6,6 @@ import 'package:flutter/foundation.dart';
 
 import '../../config/env/app_env.dart';
 
-/// Debug-only HTTP client tweaks for local development:
-///
-/// * `DEV_PROXY=host:port` routes traffic through a proxy (Charles, mitmproxy).
-/// * `DEV_TRUST_SELF_SIGNED_CERTS=true` accepts self-signed certificates for
-///   the **API host only**.
-///
-/// Both are ignored unless `kDebugMode` is true, so a misconfigured release
-/// pipeline can never ship a client that trusts arbitrary certificates.
 HttpClientAdapter? createDevHttpClientAdapter({required String baseUrl}) {
   if (!kDebugMode) {
     return null;

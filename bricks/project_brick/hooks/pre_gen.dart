@@ -1,12 +1,5 @@
 import 'package:mason/mason.dart';
 
-/// Normalises answers before templates are rendered.
-///
-/// * Push notifications are built on FCM, so they imply Firebase. Doing this
-///   here keeps the Mustache sections in `__brick__` consistent with each
-///   other.
-/// * Rejects names that would produce a project that can't build.
-/// * Derives the launcher display name and checks the dev API URL.
 void run(HookContext context) {
   final vars = context.vars;
   final logger = context.logger;
@@ -45,8 +38,6 @@ void run(HookContext context) {
         uri.host.isEmpty) {
       _fail(context, 'base_url "$baseUrl" must be an http(s) URL.');
     }
-    // `ApiPaths` entries are relative to the base URL, which therefore has to
-    // end with a slash (`https://host/v1/` + `todos`).
     if (!baseUrl.endsWith('/')) {
       baseUrl = '$baseUrl/';
     }
@@ -66,11 +57,9 @@ void run(HookContext context) {
     'app_display_name': displayName.isEmpty ? appName.titleCase : displayName,
     'base_url': baseUrl,
     'use_firebase': useNotifications || vars['use_firebase'] == true,
-    // Normalised so the post-gen hook and the templates see real booleans.
     'use_ci': useCi,
     'use_codemagic': useCodemagic,
     'use_maestro': vars['use_maestro'] != false,
-    // The CI/CD guide is only useful when at least one pipeline ships.
     'use_ci_docs': useCi || useCodemagic,
   };
 }

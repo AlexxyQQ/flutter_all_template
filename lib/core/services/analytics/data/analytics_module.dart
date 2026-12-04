@@ -13,7 +13,6 @@ import 'firebase/firebase_analytics_destination.dart';
 import 'helpers/analytics_config.dart';
 import 'helpers/analytics_names.dart';
 
-/// Wires analytics configuration and destinations from `AppEnv`.
 @module
 abstract class AnalyticsModule {
   @lazySingleton
@@ -34,7 +33,6 @@ abstract class AnalyticsModule {
         !uri.hasFragment) {
       return uri.toString();
     }
-    // The value is not echoed: it may embed credentials.
     AppLogger.warning(
       'ANALYTICS_API_URL must be an https URL without credentials or a '
       'fragment; the custom analytics API is disabled',
@@ -43,7 +41,6 @@ abstract class AnalyticsModule {
     return '';
   }
 
-  /// Use an isolated TLS transport. Identity-bearing events bypass HTTP logs.
   @Named(AnalyticsNames.apiDio)
   @lazySingleton
   Dio get analyticsDio => Dio(

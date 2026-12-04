@@ -5,15 +5,6 @@ import 'package:injectable/injectable.dart';
 import '../../core/services/analytics/domain/analytics_service.dart';
 import '../../core/services/logger/data/app_logger.dart';
 
-/// Logs navigation at debug level and records screen views in analytics.
-///
-/// Only route **names** are used. Route arguments and paths are never logged
-/// or tracked: they routinely carry IDs, e-mails or tokens. Dialogs, sheets
-/// and other popup routes are not screens and are not tracked.
-///
-/// A [NavigatorObserver] can only be attached to one navigator, so this is
-/// `@injectable` (a new instance per resolve): give every router its own,
-/// e.g. `navigatorObservers: () => [locator<AppRouteObserver>()]`.
 @injectable
 class AppRouteObserver extends AutoRouteObserver {
   AppRouteObserver({required IAnalyticsService analytics})
@@ -32,7 +23,6 @@ class AppRouteObserver extends AutoRouteObserver {
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     _log('POP', from: _nameOf(route), to: _nameOf(previousRoute));
-    // Closing a dialog does not show a new screen.
     if (route is! PopupRoute) {
       _trackScreen(previousRoute);
     }

@@ -17,18 +17,6 @@ import 'helpers/analytics_id_generator.dart';
 import 'helpers/analytics_names.dart';
 import 'helpers/analytics_sanitizer.dart';
 
-/// Default [IAnalyticsService]: sanitize -> stamp identity -> durable queue
-/// -> per-destination batched delivery with retries.
-///
-/// * One FIFO lock guards the queue and the identity. Calls are applied in
-///   order, so an event carries the identity active when it was tracked, even
-///   while persisted state is still loading. Network calls never hold the
-///   lock, so sign-out is not delayed by a slow destination.
-/// * Events are persisted (encrypted) before delivery and removed only once
-///   every destination acknowledged them, so they survive restarts and
-///   offline periods. The queue is bounded by [AnalyticsConfig.maxQueueSize].
-/// * Analytics never throws into callers: storage and network errors are
-///   logged and retried later.
 @LazySingleton(as: IAnalyticsService)
 class AnalyticsServiceImpl implements IAnalyticsService {
   AnalyticsServiceImpl({
@@ -63,8 +51,6 @@ class AnalyticsServiceImpl implements IAnalyticsService {
   bool _disposed = false;
   Timer? _timer;
 
-  // The delivery in progress; a flush requested meanwhile makes it run once
-  // more so it covers everything tracked before that request.
   Future<void>? _delivery;
   bool _deliverAgain = false;
 
@@ -136,8 +122,6 @@ class AnalyticsServiceImpl implements IAnalyticsService {
   Future<void> identify({required String userId}) {
     final id = _sanitizer.userId(raw: userId);
     if (id == null) {
-      // Never echo the value (it may be an e-mail). Events must not stay
-      // attributed to the previous user, so fall back to anonymous.
       AppLogger.warning(
         'Ignoring analytics identify: user ids must be opaque ids, not '
         'e-mails or phone numbers',
@@ -170,7 +154,7 @@ class AnalyticsServiceImpl implements IAnalyticsService {
     return _run(() async {
       await _ensureLoaded();
       if (_identity!.isAnonymous) {
-        return; // Nothing to unlink; keep the anonymous id stable.
+        return;
       }
       await _setIdentity(AnalyticsIdentity(anonymousId: _ids.next()));
     });
@@ -262,7 +246,6 @@ class AnalyticsServiceImpl implements IAnalyticsService {
         if (inMemory.contains(entry.event.id)) {
           continue;
         }
-        // Destinations removed since the event was queued are no longer owed.
         final pending = entry.pendingDestinations.intersection(known);
         if (pending.isEmpty) {
           await _remove(entry.event.id);
@@ -274,7 +257,6 @@ class AnalyticsServiceImpl implements IAnalyticsService {
       await _trimQueue();
       _loaded = true;
     } catch (e, s) {
-      // `_loaded` stays false, so the next operation retries the load.
       _warn('Could not load the analytics queue', e, s);
     }
   }
@@ -317,8 +299,6 @@ class AnalyticsServiceImpl implements IAnalyticsService {
       }
     }
 
-    // Events tracked during delivery were persisted right away; they are
-    // picked up by the next delivery.
     await _lock.synchronized(
       () => _applyDelivery(acknowledged: acknowledged, failedIds: failedIds),
     );
@@ -367,15 +347,12 @@ class AnalyticsServiceImpl implements IAnalyticsService {
     }
   }
 
-  /// Switches identity (and with it the session, so events of two identities
-  /// are never linked by a shared session id), then tells the destinations.
   Future<void> _setIdentity(AnalyticsIdentity identity) async {
     _identity = identity;
     _sessionId = _ids.next();
     try {
       await _identityStore.write(identity: identity);
     } catch (e, s) {
-      // Kept in memory for this launch; events are still stamped correctly.
       _warn('Could not persist analytics identity', e, s);
     }
     await _announceUser();
@@ -395,7 +372,6 @@ class AnalyticsServiceImpl implements IAnalyticsService {
     try {
       await _queueStore.save(entry: entry);
     } catch (e, s) {
-      // Still delivered from memory; it is only lost if the app dies first.
       _warn('Could not persist an analytics event', e, s);
     }
   }
@@ -404,13 +380,10 @@ class AnalyticsServiceImpl implements IAnalyticsService {
     try {
       await _queueStore.remove(eventId: eventId);
     } catch (e, s) {
-      // A stale entry is re-delivered after restart; backends de-duplicate
-      // on the event id.
       _warn('Could not remove a delivered analytics event', e, s);
     }
   }
 
-  /// Runs [body] under the lock; analytics failures never reach callers.
   Future<void> _run(Future<void> Function() body) =>
       _lock.synchronized(body).catchError((Object e, StackTrace s) {
         _warn('Analytics operation failed', e, s);

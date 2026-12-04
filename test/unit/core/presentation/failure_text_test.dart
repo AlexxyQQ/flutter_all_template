@@ -15,7 +15,6 @@ void main() {
   test('displayText falls back to the (translated) message key', () {
     const failure = Failure(messageKey: 'common.errors.network.case400');
 
-    // Without an initialised EasyLocalization the key is returned unchanged.
     expect(failure.displayText, 'common.errors.network.case400');
   });
 }

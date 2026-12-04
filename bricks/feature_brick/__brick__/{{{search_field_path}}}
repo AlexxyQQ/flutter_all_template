@@ -7,8 +7,6 @@ import '../../../../../../core/generic/presentation/bloc/bloc_exports.dart';
 {{#use_params}}import '../../../../domain/params/{{feature_name.snakeCase()}}_params.dart';
 {{/use_params}}import '../../../bloc/{{feature_name.snakeCase()}}_list_bloc.dart';
 
-/// Search box under the app bar. Typing sends a (debounced) query change to
-/// the [{{feature_name.pascalCase()}}ListBloc], which reloads from the first page.
 class {{feature_name.pascalCase()}}SearchField extends StatefulWidget {
   const {{feature_name.pascalCase()}}SearchField({super.key});
 

@@ -1,22 +1,17 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:injectable/injectable.dart';
 
-/// Thin seam over `FirebaseMessaging` (static/singleton plugin API) so the
-/// notification service can be unit-tested and the plugin is only touched
-/// after `Firebase.initializeApp`.
 abstract interface class IPushMessagingClient {
   Future<String?> getToken();
 
   Future<void> deleteToken();
 
-  /// Returns whether the user authorized (or provisionally authorized) push.
   Future<bool> requestPermission();
 
   Stream<RemoteMessage> get onMessage;
 
   Stream<String> get onTokenRefresh;
 
-  /// [handler] must be a top-level `@pragma('vm:entry-point')` function.
   void registerBackgroundHandler({required BackgroundMessageHandler handler});
 }
 

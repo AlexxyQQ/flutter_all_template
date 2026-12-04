@@ -255,9 +255,9 @@ void main() {
         bloc.add(const PagedListQueryChanged(onlyOpen));
         await pumpEventQueue();
         expect(bloc.state.query, onlyOpen);
-        expect(bloc.state.items.map((t) => t.id), ['1', '2']); // The new load.
+        expect(bloc.state.items.map((t) => t.id), ['1', '2']);
 
-        updating.complete(const Left(_failure)); // Rollback must not touch it.
+        updating.complete(const Left(_failure));
         await pumpEventQueue();
 
         expect(bloc.state.query, onlyOpen);
@@ -282,7 +282,7 @@ void main() {
         ..add(const TodoDeleted('2'));
       await pumpEventQueue();
 
-      verifyNever(() => deleteTodo(id: any(named: 'id'))); // Still queued.
+      verifyNever(() => deleteTodo(id: any(named: 'id')));
 
       firstToggle.complete(Right(_todo('1', isDone: true)));
       await pumpEventQueue();

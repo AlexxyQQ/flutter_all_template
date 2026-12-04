@@ -5,9 +5,6 @@ import 'package:injectable/injectable.dart';
 
 import '../domain/analytics_service.dart';
 
-/// Flushes queued analytics when the app is backgrounded, the last moment
-/// the OS reliably lets it use the network. Events are persisted anyway, so
-/// a missed flush only delays delivery.
 @lazySingleton
 class AnalyticsLifecycleObserver with WidgetsBindingObserver {
   AnalyticsLifecycleObserver({required IAnalyticsService analytics})

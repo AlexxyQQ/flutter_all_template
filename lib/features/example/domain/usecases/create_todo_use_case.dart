@@ -7,16 +7,11 @@ import '../entities/todo.dart';
 import '../params/todo_params.dart';
 import '../repositories/todo_repository.dart';
 
-/// Creates a to-do. Business rules: the title is trimmed and must not be
-/// empty (an empty one is a validation failure; nothing is sent).
 @lazySingleton
 class CreateTodoUseCase {
   const CreateTodoUseCase({required ITodoRepository repository})
     : _repository = repository;
 
-  /// Localization key of the "title is required" message. The domain cannot
-  /// import the generated `LocaleKeys`; a unit test keeps this equal to
-  /// `LocaleKeys.features_example_errors_emptyTitle`.
   static const String emptyTitleMessageKey =
       'features.example.errors.emptyTitle';
 

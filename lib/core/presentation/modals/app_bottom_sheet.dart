@@ -1,11 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Themed content frame for a modal bottom sheet: optional title,
-/// scrollable [child] and optional [actions]. It keeps clear of the keyboard
-/// and the system insets, so text fields inside it stay visible.
-///
-/// Present it through `ModalService.showSheet`; pop with
-/// `Navigator.of(context).pop(result)` to return a typed result.
 class AppBottomSheet extends StatelessWidget {
   const AppBottomSheet({
     required this.child,
@@ -14,12 +8,10 @@ class AppBottomSheet extends StatelessWidget {
     super.key,
   });
 
-  /// Optional heading, already localized by the caller.
   final String? title;
 
   final Widget child;
 
-  /// Buttons laid out in a trailing row under [child].
   final List<Widget> actions;
 
   @override

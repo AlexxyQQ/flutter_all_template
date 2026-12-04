@@ -12,8 +12,6 @@ import '../data_sources/permission_platform_data_source.dart';
 
 @LazySingleton(as: IPermissionRepository)
 class PermissionRepositoryImpl implements IPermissionRepository {
-  // The always-present collaborator comes last in both lists, so removing the
-  // optional notifications region leaves valid code behind.
   PermissionRepositoryImpl({
     // brick:if use_notifications
     required INotificationPermissionApi notifications,
@@ -27,8 +25,6 @@ class PermissionRepositoryImpl implements IPermissionRepository {
   final IPermissionPlatformDataSource _platform;
 
   // brick:if use_notifications
-  /// Notification permission is owned by the notification module (it also
-  /// has to talk to FCM / the local-notification plugin).
   final INotificationPermissionApi _notifications;
   // brick:end
 
@@ -54,8 +50,6 @@ class PermissionRepositoryImpl implements IPermissionRepository {
       if (await _notifications.requestPermission()) {
         return AppPermissionStatus.granted;
       }
-      // The module only answers "allowed or not": ask the OS to tell
-      // "denied" from "denied forever".
       return _platform.status(permission: permission);
     }
     // brick:end

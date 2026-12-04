@@ -1,6 +1,5 @@
 import 'package:flutter_all_template/core/network/api_client.dart';
 
-/// A recorded [IApiClient] call.
 typedef ApiCall = ({
   String method,
   String path,
@@ -8,12 +7,9 @@ typedef ApiCall = ({
   Map<String, Object?>? query,
 });
 
-/// [IApiClient] fake: records calls and feeds [respond]'s raw JSON through the
-/// caller's `decode`, so data-source decoding is exercised too.
 class FakeApiClient implements IApiClient {
   FakeApiClient(this.respond);
 
-  /// Returns the raw JSON body for a call, or throws an `AppException`.
   Object? Function(ApiCall call) respond;
 
   final calls = <ApiCall>[];

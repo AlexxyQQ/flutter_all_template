@@ -6,8 +6,6 @@ import '../../../../core/storage/key_value_stores.dart';
 import '../../domain/enums/app_permission.dart';
 import '../../domain/repositories/permission_skip_repository.dart';
 
-/// Stores "skipped" flags as plain preferences (not a secret). They describe
-/// the device, not the signed-in user, so they are deliberately not session-scoped.
 @LazySingleton(as: IPermissionSkipRepository)
 class PermissionSkipRepositoryImpl implements IPermissionSkipRepository {
   const PermissionSkipRepositoryImpl({required IPreferencesStore prefs})

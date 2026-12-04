@@ -2,10 +2,6 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/analytics_event.dart';
 
-/// Converts an [AnalyticsEvent] into Firebase Analytics parameters
-/// (`String`/`num` values only; bools become `1`/`0`).
-///
-/// Pure Dart, so the mapping is unit-tested without Firebase.
 @lazySingleton
 class FirebaseAnalyticsEventMapper {
   const FirebaseAnalyticsEventMapper();

@@ -31,6 +31,5 @@ class PushTokenRepositoryImpl implements IPushTokenRepository {
     ),
   );
 
-  /// Lowercase (`android`, `ios`) so the backend sees one spelling.
   String get _platform => defaultTargetPlatform.name.toLowerCase();
 }

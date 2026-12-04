@@ -8,10 +8,6 @@ import 'package:injectable/injectable.dart';
 import '../../../logger/domain/logger_service.dart';
 import 'notification_channels.dart';
 
-/// Renders local notifications with `awesome_notifications`.
-///
-/// Injected in the app; the FCM background isolate (no DI) builds it directly
-/// with `AppLogger.service`.
 @lazySingleton
 class NotificationDisplayHelper {
   const NotificationDisplayHelper({
@@ -23,7 +19,6 @@ class NotificationDisplayHelper {
   final AwesomeNotifications _awesome;
   final ILoggerService _logger;
 
-  /// Registers the channels. Throws [StateError] if the plugin is not ready.
   Future<void> initialize() async {
     final ready = await _awesome.initialize(
       null,
@@ -35,8 +30,6 @@ class NotificationDisplayHelper {
     }
   }
 
-  /// Shows [message] using its `notification` block, falling back to
-  /// `data.title` / `data.body` for data-only messages.
   Future<void> showRemoteMessage({required RemoteMessage message}) async {
     if (kIsWeb) {
       return;
@@ -77,10 +70,6 @@ class NotificationDisplayHelper {
 
   Future<void> cancelAll() => _awesome.cancelAll();
 
-  /// Positive 31-bit id derived from the FCM message id with FNV-1a over its
-  /// UTF-8 bytes, so the same message id maps to the same notification id on
-  /// every run (`String.hashCode` is not stable across runs). A message
-  /// without an id gets a unique, time-based one.
   @visibleForTesting
   static int notificationIdFor({required RemoteMessage message}) {
     const fnvOffsetBasis = 0x811c9dc5;

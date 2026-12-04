@@ -5,11 +5,6 @@ import '../domain/notification_permission_api.dart';
 import 'push/push_messaging_client.dart';
 import 'push_token_sync.dart';
 
-/// Notification permission for the permission feature.
-///
-/// Local display (awesome_notifications) and push delivery (FCM, which on iOS
-/// has its own authorization) are separate OS permissions; notifications only
-/// count as allowed when **both** are granted.
 @LazySingleton(as: INotificationPermissionApi)
 class NotificationPermissionService implements INotificationPermissionApi {
   NotificationPermissionService({
@@ -36,7 +31,6 @@ class NotificationPermissionService implements INotificationPermissionApi {
     final pushAllowed = await _push.requestPermission();
     final allowed = displayAllowed && pushAllowed;
     if (allowed) {
-      // A token may only be obtainable now that push is authorized.
       await _tokens.sync();
     }
     return allowed;

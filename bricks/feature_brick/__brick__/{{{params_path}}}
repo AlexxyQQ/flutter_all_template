@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';{{#include_create}}
 
-/// Input for creating a {{feature_name.pascalCase()}}. The server assigns `id` and `updatedAt`.
 final class Create{{feature_name.pascalCase()}}Params extends Equatable {
   const Create{{feature_name.pascalCase()}}Params({required this.title});
 
@@ -10,7 +9,6 @@ final class Create{{feature_name.pascalCase()}}Params extends Equatable {
   List<Object?> get props => [title];
 }{{/include_create}}{{#include_update}}
 
-/// Partial update of a {{feature_name.pascalCase()}}: only non-null fields are changed.
 final class Update{{feature_name.pascalCase()}}Params extends Equatable {
   const Update{{feature_name.pascalCase()}}Params({required this.id, this.title});
 
@@ -21,11 +19,9 @@ final class Update{{feature_name.pascalCase()}}Params extends Equatable {
   List<Object?> get props => [id, title];
 }{{/include_update}}
 
-/// Filter for the {{feature_name.pascalCase()}} list.
 final class {{feature_name.pascalCase()}}Query extends Equatable {
   const {{feature_name.pascalCase()}}Query({this.search = ''});
 
-  /// Case-insensitive title filter; empty = no filter.
   final String search;
 
   @override

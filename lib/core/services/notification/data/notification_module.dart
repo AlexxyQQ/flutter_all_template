@@ -9,7 +9,6 @@ abstract class NotificationModule {
   @lazySingleton
   AwesomeNotifications get awesomeNotifications => AwesomeNotifications();
 
-  /// The splash depends on this interface, not on the router implementation.
   @lazySingleton
   INotificationLaunch notificationLaunch(NotificationTapRouter router) =>
       router;

@@ -30,8 +30,6 @@ void main() {
     router = _MockRouter();
   });
 
-  /// The gate answers [answers] one call after another (the guard asks once
-  /// before and once after showing the permission screen).
   void stubGate(List<bool> answers) {
     var call = 0;
     when(
@@ -103,8 +101,6 @@ void main() {
   });
 
   test('aborts when a skip does not count for this guard', () async {
-    // The screen returns true for "skipped"; the gate rejects it again because
-    // allowIfSkipped is off.
     stubGate([false, false]);
     stubScreenResult(true);
 

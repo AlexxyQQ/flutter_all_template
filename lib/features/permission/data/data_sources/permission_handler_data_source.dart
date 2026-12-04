@@ -37,8 +37,6 @@ class PermissionHandlerDataSource implements IPermissionPlatformDataSource {
     required AppPermission permission,
   }) async {
     final alternatives = _alternatives(permission);
-    // One request for every platform permission involved: the ones that do not
-    // exist on this OS version are reported as denied without a prompt.
     final statuses = await alternatives
         .expand((group) => group)
         .toSet()

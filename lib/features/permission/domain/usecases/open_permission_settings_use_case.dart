@@ -3,7 +3,6 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/error/typedef.dart';
 import '../repositories/permission_repository.dart';
 
-/// Opens the app's page in the system settings. Right(true) if it opened.
 @lazySingleton
 class OpenPermissionSettingsUseCase {
   const OpenPermissionSettingsUseCase({

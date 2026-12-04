@@ -5,8 +5,6 @@ import '../error/app_exception.dart';
 import '../services/logger/data/app_logger.dart';
 import 'key_value_stores.dart';
 
-/// [IPreferencesStore] backed by [SharedPreferencesWithCache] (values are
-/// loaded once at startup, so reads are synchronous).
 @LazySingleton(as: IPreferencesStore)
 class SharedPreferencesStore implements IPreferencesStore {
   SharedPreferencesStore({required SharedPreferencesWithCache prefs})
@@ -39,7 +37,6 @@ class SharedPreferencesStore implements IPreferencesStore {
     'removeByPrefix',
     prefix,
     () async {
-      // Copy: removing while iterating the live key set would throw.
       final keys = _prefs.keys.where((key) => key.startsWith(prefix)).toList();
       for (final key in keys) {
         await _prefs.remove(key);
@@ -50,8 +47,6 @@ class SharedPreferencesStore implements IPreferencesStore {
   @override
   Future<void> clear() => _write('clear', null, _prefs.clear);
 
-  /// A stored value of another type is logged and treated as absent instead of
-  /// crashing the caller.
   T? _read<T extends Object>({required String key}) {
     final value = _prefs.get(key);
     if (value == null || value is T) {

@@ -6,14 +6,11 @@ import '../domain/logger_service.dart';
 import 'log_redactor.dart';
 import 'log_sinks.dart';
 
-/// Default [ILoggerService]: redacts every message and fans it out to sinks.
 class LoggerService implements ILoggerService {
   LoggerService({required List<ILogSink> sinks, LogLevel minLevel = .debug})
     : _sinks = List.unmodifiable(sinks),
       _minLevel = minLevel;
 
-  /// Debug: everything to the console.
-  /// Release/profile: warnings & errors to [crashReporter] only.
   factory LoggerService.platformDefault({ICrashReporter? crashReporter}) {
     if (kDebugMode) {
       return LoggerService(sinks: [ConsoleLogSink()]);
@@ -75,8 +72,6 @@ class LoggerService implements ILoggerService {
       try {
         sink.write(entry);
       } catch (e, s) {
-        // A failing sink must never crash the app or block other sinks. It
-        // cannot be reported through the logger itself, so use the VM log.
         developer.log(
           'Log sink ${sink.runtimeType} failed',
           name: 'Logger',

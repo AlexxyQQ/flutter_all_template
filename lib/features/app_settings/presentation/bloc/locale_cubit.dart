@@ -10,13 +10,6 @@ import '../../domain/usecases/set_locale_tag_use_case.dart';
 
 part 'locale_state.dart';
 
-/// Single source of truth for the app locale.
-///
-/// Starts with the locale bootstrap already resolved
-/// (`AppLocales.resolveStart`) and persists user choices through
-/// [SetLocaleTagUseCase] (EasyLocalization runs with `saveLocale: false`). The
-/// widget tree mirrors [LocaleState.currentLocale] into EasyLocalization; the
-/// cubit itself never touches a `BuildContext`.
 @injectable
 class LocaleCubit extends Cubit<LocaleState> {
   LocaleCubit({

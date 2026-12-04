@@ -7,16 +7,6 @@ import '../../domain/analytics_event.dart';
 import '../../domain/enums/analytics_event_type.dart';
 import 'firebase_analytics_event_mapper.dart';
 
-/// Forwards events to Firebase Analytics (`ANALYTICS_FIREBASE_ENABLED`).
-///
-/// Firebase attributes an event to the user id set when it is logged, so the
-/// id is set once per identity change ([setUserId]) rather than per event
-/// (which would also touch Firebase's own auto-collected events). Events queued
-/// under a different user than the current one (replayed after a sign-out)
-/// are skipped: a wrong attribution is worse than a missing event. Firebase
-/// stamps events with the time they are logged, not `occurredAt`, and buffers
-/// offline itself. `FirebaseAnalytics.instance` is only touched when sending,
-/// i.e. after `Firebase.initializeApp` in `main.dart`.
 @lazySingleton
 class FirebaseAnalyticsDestination implements IAnalyticsDestination {
   FirebaseAnalyticsDestination({required FirebaseAnalyticsEventMapper mapper})

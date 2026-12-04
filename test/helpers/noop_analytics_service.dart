@@ -1,7 +1,5 @@
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_service.dart';
 
-/// [IAnalyticsService] that records nothing. For tests and previews that
-/// construct blocs or observers by hand.
 class NoopAnalyticsService implements IAnalyticsService {
   const NoopAnalyticsService();
 

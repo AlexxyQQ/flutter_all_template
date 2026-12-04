@@ -31,9 +31,7 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionState> {
        _isSkipped = isSkipped,
        _markSkipped = markSkipped,
        super(const PermissionState()) {
-    // A check only writes its own permission's status, so checks may overlap.
     on<PermissionChecked>(_onChecked, transformer: concurrent());
-    // One OS prompt at a time; extra taps while a prompt is open are dropped.
     on<PermissionRequested>(_onRequested, transformer: droppable());
     on<PermissionSkipped>(_onSkipped, transformer: sequential());
     on<PermissionSettingsOpened>(_onSettingsOpened, transformer: droppable());
@@ -71,7 +69,6 @@ class PermissionBloc extends Bloc<PermissionEvent, PermissionState> {
     final result = await _markSkipped(permission: event.permission);
     result.fold(
       (failure) => emit(state.copyWith(error: () => failure)),
-      // Only the skipped set changes: the OS status is left untouched.
       (_) => emit(
         state.copyWith(
           skipped: {...state.skipped, event.permission},

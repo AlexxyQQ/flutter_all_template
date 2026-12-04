@@ -5,11 +5,11 @@ import 'package:mason/mason.dart';
 
 abstract final class ProjectBrickPaths {
   static const firebaseConfigFiles = <String>[
-  'android/app/google-services.json',
-  'ios/Runner/GoogleService-Info.plist',
-  'firebase.json',
-  'lib/config/firebase/firebase_options.dart',
-];
+    'android/app/google-services.json',
+    'ios/Runner/GoogleService-Info.plist',
+    'firebase.json',
+    'lib/config/firebase/firebase_options.dart',
+  ];
 }
 
 Future<void> run(HookContext context) async {
@@ -18,7 +18,6 @@ Future<void> run(HookContext context) async {
   final useFirebase = context.vars['use_firebase'] as bool;
   final useNotifications = context.vars['use_notifications'] as bool;
   final usePermissions = context.vars['use_permissions'] as bool;
-  // Options added later default to on, so older config files keep working.
   final useCi = context.vars['use_ci'] != false;
   final useCodemagic = context.vars['use_codemagic'] != false;
   final useMaestro = context.vars['use_maestro'] != false;
@@ -30,25 +29,21 @@ Future<void> run(HookContext context) async {
 
   final progress = context.logger.progress('Configuring project...');
 
-  // The brick renders into `<app_name>/`; every path below is relative to it.
   final originalDirectory = Directory.current;
   try {
     Directory.current = Directory(appName);
-    // 1. Replace package name in all .dart files
     await _replaceInDartFiles(
       Directory('.'),
       'flutter_all_template',
       appName,
     );
 
-    // 2. Update pubspec.yaml description
     _replaceInFile(
       'pubspec.yaml',
       'A new Flutter project.',
       'A new Flutter project — $appName.',
     );
 
-    // 3. Update Android applicationId and namespace
     _updateAndroidConfig(appOrg, appName);
     _updateIosBundleId(appOrg, appName);
     _setDisplayName(displayName, appName);
@@ -56,12 +51,8 @@ Future<void> run(HookContext context) async {
       _setDevBaseUrl(baseUrl);
     }
 
-    // 3b. Template names inside CI/release/test config (codemagic.yaml,
-    //     scripts/, .maestro/, docs/, .github/).
     _renameInConfigFiles(appOrg, appName);
 
-    // 4. Delete files of disabled modules. Source files that reference these
-    //    modules are already conditional (see tool/sync_brick.dart markers).
     if (useFirebase) {
       _materialiseFirebaseConfig();
     } else {
@@ -76,7 +67,6 @@ Future<void> run(HookContext context) async {
     if (!useNotifications) {
       _deleteDir('lib/core/services/notification');
       _deleteDir('test/unit/core/services/notification');
-      // Its repository test constructs the notification-aware variant.
       _deleteFile(
           'test/unit/features/permission/permission_repository_test.dart');
     }
@@ -84,8 +74,6 @@ Future<void> run(HookContext context) async {
       _deleteDir('lib/features/permission');
       _deleteDir('test/unit/features/permission');
     }
-    // Delivery tooling. Source files don't reference these, except the rps
-    // `maestro` scripts in pubspec.yaml, which are conditional (brick:if).
     if (!useCi) {
       _deleteDir('.github');
       _deleteFile('.gitleaks.toml');
@@ -110,7 +98,6 @@ Future<void> run(HookContext context) async {
     Directory.current = originalDirectory;
   }
 
-  // Print next steps
   context.logger.info('');
   context.logger.info('✅ Your project is ready! Next steps:');
   context.logger.info('');
@@ -152,12 +139,6 @@ Future<void> run(HookContext context) async {
   context.logger.info('');
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-/// Firebase client config: git-ignored, shipped only as `<name>.example`.
-
-/// Creates the real (git-ignored) placeholder files from the `.example`
-/// files so the project compiles before `flutterfire configure` is run.
 void _materialiseFirebaseConfig() {
   for (final path in ProjectBrickPaths.firebaseConfigFiles) {
     final example = File('$path.example');
@@ -168,7 +149,6 @@ void _materialiseFirebaseConfig() {
   }
 }
 
-/// Recursively replaces [from] with [to] in all `.dart` files under [dir].
 Future<void> _replaceInDartFiles(
   Directory dir,
   String from,
@@ -184,7 +164,6 @@ Future<void> _replaceInDartFiles(
   }
 }
 
-/// Replaces [from] with [to] in a single file at [path].
 void _replaceInFile(String path, String from, String to) {
   final file = File(path);
   if (!file.existsSync()) return;
@@ -197,9 +176,6 @@ void _replaceInFile(String path, String from, String to) {
 bool _isLocalHost(String host) =>
     host == 'localhost' || host == '10.0.2.2' || host == '127.0.0.1';
 
-/// Sets the name under the launcher icon (Android `android:label`, iOS
-/// `CFBundleDisplayName`). Runs before the package rename, which would
-/// otherwise turn the template's Android label into the snake_case name.
 void _setDisplayName(String displayName, String appName) {
   _replaceInFile(
     'android/app/src/main/AndroidManifest.xml',
@@ -217,8 +193,6 @@ void _setDisplayName(String displayName, String appName) {
   }
 }
 
-/// Points `BASE_URL` of the dev environment at [baseUrl] (`env/dev.example.json`
-/// is the committed file; `dev.json` is git-ignored and copied from it).
 void _setDevBaseUrl(String baseUrl) {
   final file = File('env/dev.example.json');
   if (!file.existsSync()) {
@@ -236,11 +210,9 @@ String _xmlEscape(String value) => value
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;');
 
-/// Updates Android `build.gradle.kts` with the correct applicationId / namespace.
 void _updateAndroidConfig(String appOrg, String appName) {
   final packageId = '$appOrg.$appName';
 
-  // app/build.gradle.kts
   _replaceInFile(
     'android/app/build.gradle.kts',
     'com.alexxy.flutter_all_template',
@@ -253,7 +225,6 @@ void _updateAndroidConfig(String appOrg, String appName) {
     packageId,
   );
 
-  // Also update AndroidManifest.xml package attribute if present
   _replaceInFile(
     'android/app/src/main/AndroidManifest.xml',
     'com.alexxy.flutter_all_template',
@@ -263,8 +234,6 @@ void _updateAndroidConfig(String appOrg, String appName) {
   _moveMainActivity(packageId);
 }
 
-/// Moves `MainActivity.kt` into the new package directory and fixes its
-/// `package` line, otherwise the generated Android app can't find its activity.
 void _moveMainActivity(String packageId) {
   const oldPackage = 'com.alexxy.flutter_all_template';
   if (packageId == oldPackage) return;
@@ -281,7 +250,6 @@ void _moveMainActivity(String packageId) {
   );
   oldFile.deleteSync();
 
-  // Prune now-empty directories left behind (com/alexxy/...).
   var dir = oldFile.parent;
   while (dir.path != kotlinRoot && dir.existsSync() && dir.listSync().isEmpty) {
     dir.deleteSync();
@@ -289,7 +257,6 @@ void _moveMainActivity(String packageId) {
   }
 }
 
-/// iOS bundle identifiers use camelCase app names (`com.example.myApp`).
 String _iosBundleId(String appOrg, String appName) {
   final parts = appName.split('_').where((p) => p.isNotEmpty).toList();
   final camel = parts.first +
@@ -305,10 +272,7 @@ void _updateIosBundleId(String appOrg, String appName) {
   );
 }
 
-/// Replaces the template's bundle ids and package name in the config files
-/// that ship with the project but are not Dart or platform sources.
 void _renameInConfigFiles(String appOrg, String appName) {
-  // Longest first: `flutter_all_template` is a prefix of the Android id.
   final replacements = <String, String>{
     'com.alexxy.flutterAllTemplate': _iosBundleId(appOrg, appName),
     'com.alexxy.flutter_all_template': '$appOrg.$appName',
@@ -331,8 +295,15 @@ void _renameInConfigFiles(String appOrg, String appName) {
     'lib/core/services/notification/docs',
   ];
   const textExtensions = <String>[
-    '.yaml', '.yml', '.sh', '.md', '.json', '.mjs', '.toml', '.plist',
-    '.xml', //
+    '.yaml',
+    '.yml',
+    '.sh',
+    '.md',
+    '.json',
+    '.mjs',
+    '.toml',
+    '.plist',
+    '.xml',
   ];
   for (final target in targets) {
     final files = <File>[];
@@ -353,7 +324,6 @@ void _renameInConfigFiles(String appOrg, String appName) {
   }
 }
 
-/// Deletes a file if it exists. Silently skips if missing.
 void _deleteFile(String path) {
   final file = File(path);
   if (file.existsSync()) {
@@ -361,7 +331,6 @@ void _deleteFile(String path) {
   }
 }
 
-/// Recursively deletes a directory if it exists. Silently skips if missing.
 void _deleteDir(String path) {
   final dir = Directory(path);
   if (dir.existsSync()) {

@@ -17,13 +17,11 @@ void main() {
     final router = AppRouter();
     await tester.pumpWidget(routerApp(router.config()));
 
-    // No fixed delay: only the route transition is left to run.
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.byKey(const Key('home_title')), findsOneWidget);
     expect(find.byType(SplashScreen), findsNothing);
-    // `replace` leaves home as the only page: no back button.
     expect(router.stack, hasLength(1));
     expect(router.topRoute.name, HomeRoute.name);
   });

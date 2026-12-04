@@ -6,7 +6,6 @@ import '../../../../../core/network/api_client.dart';
 import '../../../domain/params/todo_params.dart';
 import '../../models/todo_model.dart';
 
-/// HTTP access to `todos`. Throws `AppException`s (via [IApiClient]).
 abstract interface class ITodoRemoteDataSource {
   Future<PageResult<TodoModel>> getTodos({
     required PageRequest page,
@@ -20,14 +19,6 @@ abstract interface class ITodoRemoteDataSource {
   Future<void> deleteTodo({required String id});
 }
 
-/// API contract (adapt to your backend):
-///
-/// | Call | Request | Response |
-/// |---|---|---|
-/// | list | `GET /todos?page=&limit=&cursor=&search=&only_open=` | `{"items": [Todo], "has_more": bool?, "next_cursor": String?}` |
-/// | create | `POST /todos` `{"title"}` | `Todo` (201) |
-/// | update | `PATCH /todos/{id}` `{"title"?, "is_done"?}` | `Todo` |
-/// | delete | `DELETE /todos/{id}` | empty (204) |
 @LazySingleton(as: ITodoRemoteDataSource)
 class TodoRemoteDataSource implements ITodoRemoteDataSource {
   TodoRemoteDataSource({required IApiClient client}) : _client = client;

@@ -11,16 +11,6 @@ import 'notification_tap_router.dart';
 import 'push/push_messaging_client.dart';
 import 'push_token_sync.dart';
 
-/// Start-up and on/off switch of push (FCM) + local (awesome_notifications)
-/// notifications. The work itself lives in small collaborators:
-///
-/// * [NotificationDisplayHelper] - renders notifications
-/// * [NotificationTapRouter] - tap -> navigation (incl. the cold-start tap)
-/// * [PushTokenSync] - FCM token <-> backend, tied to the session
-/// * `NotificationPermissionService` - OS permission (separate, injected where
-///   needed through `INotificationPermissionApi`)
-///
-/// Lifecycle: bootstrap calls [initialize] once, after `Firebase.initializeApp`.
 @lazySingleton
 class NotificationService {
   NotificationService({
@@ -50,8 +40,6 @@ class NotificationService {
 
   bool get areNotificationsEnabled => _settings.areEnabled;
 
-  /// Safe to call repeatedly: concurrent callers share one run, and a failed
-  /// run can be retried.
   Future<void> initialize() {
     if (_initialized) {
       return Future<void>.value();
@@ -84,10 +72,6 @@ class NotificationService {
     await _tokens.dispose();
   }
 
-  /// Turns push notifications on/off for this device.
-  ///
-  /// Off: unregisters + deletes the FCM token (FCM stops delivering) and
-  /// clears every displayed notification. On: registers the token again.
   Future<void> toggleNotifications({required bool isEnabled}) async {
     await _settings.setEnabled(value: isEnabled);
     if (isEnabled) {
@@ -98,8 +82,6 @@ class NotificationService {
     await _display.cancelAll();
   }
 
-  /// Shows [message] unless notifications are switched off ([force] ignores
-  /// the switch).
   Future<void> showNotification({
     required RemoteMessage message,
     bool force = false,

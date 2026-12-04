@@ -8,17 +8,6 @@ import 'session.dart';
 import 'session_authority.dart';
 import 'session_scope.dart';
 
-/// Default [ISessionManager] and [ISessionAuthority] (see `SessionModule`).
-///
-/// `signOut()` order:
-/// 1. run every registered [LogoutHook] (they may still need the token, e.g.
-///    to unregister a push token on the backend), each isolated with its own
-///    try/catch and a timeout;
-/// 2. clear the stored tokens;
-/// 3. remove every `SessionScope` preference;
-/// 4. emit [SessionStatus.unauthenticated].
-///
-/// Concurrent `signOut()` calls (e.g. several 401s at once) share one run.
 @lazySingleton
 class SessionManagerImpl implements ISessionManager, ISessionAuthority {
   SessionManagerImpl({
@@ -71,7 +60,6 @@ class SessionManagerImpl implements ISessionManager, ISessionAuthority {
 
   @override
   Future<void> signIn({required AuthTokens tokens}) {
-    // A sign-out requested after this sign-in must start a fresh run.
     _signingOut = null;
     return _lock.synchronized(() async {
       await _tokenStore.save(tokens: tokens);
@@ -86,7 +74,6 @@ class SessionManagerImpl implements ISessionManager, ISessionAuthority {
     if (existing != null) {
       return existing;
     }
-    // Immediately orphan requests and refreshes of the ending session.
     _generation++;
     late final Future<void> run;
     run = _lock.synchronized(_signOut).whenComplete(() {
@@ -150,7 +137,6 @@ class SessionManagerImpl implements ISessionManager, ISessionAuthority {
     }
   }
 
-  /// Releases the status stream. Called by GetIt on teardown.
   @disposeMethod
   Future<void> dispose() => _status.close();
 }

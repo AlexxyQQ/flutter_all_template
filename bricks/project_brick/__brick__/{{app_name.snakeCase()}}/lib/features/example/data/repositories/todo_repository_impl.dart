@@ -12,19 +12,6 @@ import '../data_sources/local/todo_local_data_source.dart';
 import '../data_sources/remote/todo_remote_data_source.dart';
 import '../models/todo_model.dart';
 
-/// Remote-first repository with a small offline fallback.
-///
-/// * **Reads** go to the API. A first page is cached (one entry: the last one
-///   served). When the device is offline (`NetworkException` /
-///   `RequestTimeoutException`) the cached first page of the *same* query is
-///   served; otherwise the original network error is returned.
-/// * **Writes** go to the API, then drop the cached page (it no longer
-///   matches the server). There is no offline outbox: a write made offline
-///   fails.
-/// * **Cache failures never fail a call** that already succeeded; they are
-///   logged.
-/// * **Account safety** is the cache key's job: it lives under
-///   `SessionScope.keyPrefix`, which sign-out wipes.
 @LazySingleton(as: ITodoRepository)
 class TodoRepositoryImpl implements ITodoRepository {
   TodoRepositoryImpl({
@@ -61,7 +48,7 @@ class TodoRepositoryImpl implements ITodoRepository {
       }
       final cached = await _readCache(query: query, limit: page.limit);
       if (cached == null) {
-        rethrow; // Report the network problem, not the cache miss.
+        rethrow;
       }
       return cached.map((model) => model.toEntity());
     }
@@ -100,12 +87,10 @@ class TodoRepositoryImpl implements ITodoRepository {
       return await _local.getFirstPage(query: query, limit: limit);
     } on StorageException catch (e, s) {
       _logCacheFailure(e, s);
-      return null; // An unreadable cache behaves like an empty one.
+      return null;
     }
   }
 
-  /// Cache writes are an optimisation: the remote call already succeeded, so
-  /// a store failure is logged, not surfaced.
   static Future<void> _bestEffort(Future<void> Function() write) async {
     try {
       await write();

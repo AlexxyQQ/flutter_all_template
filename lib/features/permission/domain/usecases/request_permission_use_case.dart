@@ -5,7 +5,6 @@ import '../enums/app_permission.dart';
 import '../enums/app_permission_status.dart';
 import '../repositories/permission_repository.dart';
 
-/// Shows the OS prompt for a permission and returns the resulting status.
 @lazySingleton
 class RequestPermissionUseCase {
   const RequestPermissionUseCase({required IPermissionRepository repository})

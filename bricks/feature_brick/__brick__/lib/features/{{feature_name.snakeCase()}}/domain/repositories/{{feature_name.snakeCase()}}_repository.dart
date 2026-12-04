@@ -4,7 +4,6 @@ import '../entities/{{feature_name.snakeCase()}}.dart';
 {{#use_params}}import '../params/{{feature_name.snakeCase()}}_params.dart';
 {{/use_params}}
 abstract interface class I{{feature_name.pascalCase()}}Repository {
-  /// One page of items matching [query].
   ResultFuture<PageResult<{{feature_name.pascalCase()}}>> get{{feature_plural.pascalCase()}}({
     required PageRequest page,
     {{#use_params}}{{feature_name.pascalCase()}}Query{{/use_params}}{{^use_params}}String{{/use_params}} query = {{#use_params}}const {{feature_name.pascalCase()}}Query(){{/use_params}}{{^use_params}}''{{/use_params}},

@@ -8,18 +8,12 @@ final class PermissionState extends Equatable {
     this.error,
   });
 
-  /// Last known OS status per permission. Missing = not checked yet.
   final Map<AppPermission, AppPermissionStatus> statuses;
 
-  /// Permissions the user skipped. Independent from [statuses].
   final Set<AppPermission> skipped;
 
-  /// The permission whose OS prompt is open right now. Setting it and clearing
-  /// it again is what lets the UI react to a finished request even when the
-  /// resulting status did not change (e.g. permanently denied twice in a row).
   final AppPermission? requesting;
 
-  /// Last failure; show it with `failure.displayText`.
   final Failure? error;
 
   AppPermissionStatus? statusOf(AppPermission permission) =>
@@ -32,7 +26,6 @@ final class PermissionState extends Equatable {
 
   bool isSkipped(AppPermission permission) => skipped.contains(permission);
 
-  /// Granted or explicitly skipped: the flow may continue.
   bool canProceed(AppPermission permission) =>
       isGranted(permission) || isSkipped(permission);
 

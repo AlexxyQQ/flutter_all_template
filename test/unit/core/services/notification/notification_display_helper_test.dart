@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('notificationIdFor', () {
     test('is a stable FNV-1a hash of the message id', () {
-      // Known FNV-1a (32-bit) values, masked to 31 bits.
       expect(
         NotificationDisplayHelper.notificationIdFor(
           message: const RemoteMessage(messageId: ''),

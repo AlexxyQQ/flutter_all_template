@@ -7,7 +7,6 @@ sealed class PermissionEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Reads the current OS status (and the persisted "skipped" flag).
 final class PermissionChecked extends PermissionEvent {
   const PermissionChecked(this.permission);
 
@@ -17,7 +16,6 @@ final class PermissionChecked extends PermissionEvent {
   List<Object?> get props => [permission];
 }
 
-/// Shows the OS prompt (or delegates to the notification module).
 final class PermissionRequested extends PermissionEvent {
   const PermissionRequested(this.permission);
 
@@ -27,7 +25,6 @@ final class PermissionRequested extends PermissionEvent {
   List<Object?> get props => [permission];
 }
 
-/// User chose "maybe later". Persisted; does NOT mark it granted.
 final class PermissionSkipped extends PermissionEvent {
   const PermissionSkipped(this.permission);
 
@@ -37,7 +34,6 @@ final class PermissionSkipped extends PermissionEvent {
   List<Object?> get props => [permission];
 }
 
-/// Opens the system settings page for the app (permanently denied flow).
 final class PermissionSettingsOpened extends PermissionEvent {
   const PermissionSettingsOpened();
 }

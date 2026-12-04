@@ -1,14 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Shows bottom sheets and popup dialogs with a typed result.
-///
-/// Stateless: there is nothing to inject or provide. Pass the `context` of
-/// the widget that opens the modal. A modal completes with the value passed
-/// to `Navigator.pop(result)`, or with `null` when the user dismisses it
-/// normally (tap outside, swipe down, back).
 abstract final class ModalService {
-  /// Shows a modal bottom sheet built by [builder] (usually an
-  /// `AppBottomSheet`).
   static Future<T?> showSheet<T>({
     required BuildContext context,
     required WidgetBuilder builder,
@@ -28,7 +20,6 @@ abstract final class ModalService {
     );
   }
 
-  /// Shows a popup dialog built by [builder] (usually an `AppPopupDialog`).
   static Future<T?> showPopup<T>({
     required BuildContext context,
     required WidgetBuilder builder,

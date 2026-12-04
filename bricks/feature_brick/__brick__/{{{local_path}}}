@@ -4,11 +4,9 @@ import '../../../../../core/generic/data/json_collection_store.dart';
 import '../../../../../core/storage/key_value_stores.dart';
 import '../../models/{{feature_name.snakeCase()}}_model.dart';
 
-/// Offline cache. Throws `StorageException` / `CacheMissException`.
 abstract interface class I{{feature_name.pascalCase()}}LocalDataSource {
   Future<List<{{feature_name.pascalCase()}}Model>> get{{feature_plural.pascalCase()}}();
 
-  /// Throws `CacheMissException` if [id] isn't cached.
   Future<{{feature_name.pascalCase()}}Model> get{{feature_name.pascalCase()}}({required String id});
 
   Future<void> save{{feature_plural.pascalCase()}}({required Iterable<{{feature_name.pascalCase()}}Model> items});

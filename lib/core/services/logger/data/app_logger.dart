@@ -7,15 +7,6 @@ import 'logger_service.dart';
 export '../domain/logger_service.dart';
 export 'log_sinks.dart' show ICrashReporter, LogLevel, NoopCrashReporter;
 
-/// Static logging facade used across the codebase.
-///
-/// ```dart
-/// AppLogger.info('Loaded 12 items', name: 'TodoRepository');
-/// AppLogger.error('Sync failed', error: e, stackTrace: s);
-/// ```
-///
-/// Never log secrets (tokens, passwords, storage values, route arguments,
-/// push tokens). Messages are additionally passed through [LogRedactor].
 abstract final class AppLogger {
   static ILoggerService get service =>
       Zone.current[AppLogger] as ILoggerService? ??

@@ -22,14 +22,7 @@ import 'di/service_locator.dart';
 import 'error/app_error_reporter.dart';
 import 'observers/app_bloc_observer.dart';
 
-/// Restores the session and starts the application.
 abstract final class Bootstrap {
-  /// Composition root: error handling, DI, session restore, then `runApp`.
-  ///
-  /// [initializers] runs before DI (e.g. `Firebase.initializeApp`).
-  /// To report errors to Crashlytics/Sentry in release builds, configure the
-  /// logger at the top of [initializers] (or here) with
-  /// `AppLogger.configure(LoggerService.platformDefault(crashReporter: …))`.
   static Future<void> run({
     required FutureOr<Widget> Function(GetIt locator) builder,
     Future<void> Function()? initializers,
@@ -37,7 +30,6 @@ abstract final class Bootstrap {
   }) async {
     final locator = GetIt.asNewInstance();
     final appLogger = logger ?? LoggerService.platformDefault();
-    // Analytics exists only once DI is up; errors before that are just logged.
     final errors = AppErrorReporter(
       logger: appLogger,
       analytics: () => locator.isRegistered<IAnalyticsService>()
@@ -49,8 +41,6 @@ abstract final class Bootstrap {
         WidgetsFlutterBinding.ensureInitialized();
         errors.install();
         Bloc.observer = const AppBlocObserver();
-        // Fail fast on a missing BASE_URL instead of silently sending
-        // requests without credentials.
         AppEnv.validate();
 
         await EasyLocalization.ensureInitialized();
@@ -61,15 +51,10 @@ abstract final class Bootstrap {
         final session = locator<ISessionManager>();
         await session.restore();
 
-        // Analytics: anonymous until your auth flow calls
-        // `locator<IAnalyticsService>().identify(userId: user.id)` (an opaque id,
-        // never an e-mail); sign-out clears it through the logout hook.
         final analytics = locator<IAnalyticsService>();
         await analytics.initialize();
         locator<AnalyticsLifecycleObserver>().install();
         session.registerLogoutHook(hook: analytics.clearIdentity);
-        // Tokens can vanish without a sign-out (expiry, cleared storage): stop
-        // attributing events to the previous user.
         if (session.status == SessionStatus.unauthenticated) {
           await analytics.clearIdentity();
         }
@@ -86,8 +71,6 @@ abstract final class Bootstrap {
         }
         // brick:end
 
-        // Resolved once; EasyLocalization starts with it and LocaleCubit is
-        // created with `context.locale` (see GlobalBlocProvider).
         final startLocale = AppLocales.resolveStart(
           savedTag: locator<GetAppPreferencesUseCase>()().localeTag,
           deviceLocale: PlatformDispatcher.instance.locale,
@@ -100,7 +83,6 @@ abstract final class Bootstrap {
             path: 'assets/translations',
             fallbackLocale: AppLocales.fallback,
             startLocale: startLocale,
-            // LocaleCubit + IPreferencesStore persist the locale.
             saveLocale: false,
             useFallbackTranslations: true,
             child: RepositoryProvider<GetIt>.value(

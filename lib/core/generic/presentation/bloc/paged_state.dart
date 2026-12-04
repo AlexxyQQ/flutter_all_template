@@ -7,7 +7,6 @@ import '../enums/paged_status.dart';
 
 export '../enums/paged_status.dart';
 
-/// State of a paginated list of [T] filtered by a query of type [Q].
 final class PagedState<T, Q> extends Equatable {
   const PagedState({
     required this.query,
@@ -23,20 +22,12 @@ final class PagedState<T, Q> extends Equatable {
   final Q query;
   final PagedStatus status;
 
-  /// Whether another page can be loaded.
   final bool hasMore;
 
-  /// The request for the next page (page number **and** cursor), `null` until
-  /// the first page has loaded.
   final PageRequest? nextPage;
 
-  /// The most recent error. Never clears [items]: show it as a banner or
-  /// snackbar when [items] is non-empty, full screen otherwise.
-  /// Show `failure.displayText` (see `core/presentation/failure_text.dart`).
   final Failure? failure;
 
-  /// Whether at least one first page loaded successfully (distinguishes
-  /// "empty result" from "not loaded yet").
   final bool hasLoaded;
 
   bool get isInitial => status == PagedStatus.initial;
@@ -49,15 +40,11 @@ final class PagedState<T, Q> extends Equatable {
   bool get showFailureBanner => items.isNotEmpty && failure != null;
   String? get failureMessage => failure?.displayText;
 
-  /// Loaded successfully and there is nothing to show.
   bool get isEmpty => hasLoaded && items.isEmpty;
 
-  /// Whether a [PagedStatus.loadingMore] request may start now.
   bool get canLoadMore =>
       status == PagedStatus.idle && hasMore && nextPage != null;
 
-  /// Pass a function for nullable fields so they can be set to `null`:
-  /// `copyWith(failure: () => null)`.
   PagedState<T, Q> copyWith({
     List<T>? items,
     Q? query,

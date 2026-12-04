@@ -9,29 +9,18 @@ import '../../../../../core/storage/key_value_stores.dart';
 import '../../../domain/params/todo_params.dart';
 import '../../models/todo_model.dart';
 
-/// Offline cache of the **last first page** the server returned. Throws
-/// `StorageException` when the store fails.
-///
-/// One entry only: the answer to the most recent first-page request, tagged
-/// with the query and page size it answers. It is served back only for that
-/// exact query and page size, so the cache can never approximate one query
-/// from another's data. Anything unreadable is treated as empty.
 abstract interface class ITodoLocalDataSource {
-  /// The cached first page for [query] and [limit], or `null` when the cache
-  /// holds another query's page (or nothing).
   Future<PageResult<TodoModel>?> getFirstPage({
     required TodoQuery query,
     required int limit,
   });
 
-  /// Replaces the cache with the server's first page for [query].
   Future<void> saveFirstPage({
     required TodoQuery query,
     required int limit,
     required PageResult<TodoModel> result,
   });
 
-  /// Drops the cached page (it no longer reflects the server).
   Future<void> clear();
 }
 
@@ -39,8 +28,6 @@ abstract interface class ITodoLocalDataSource {
 class TodoLocalDataSource implements ITodoLocalDataSource {
   TodoLocalDataSource({required IPreferencesStore store}) : _store = store;
 
-  /// Under [SessionScope.keyPrefix]: sign-out removes every key with that
-  /// prefix, so the next user can never be served this user's to-dos.
   static const String storageKey = '${SessionScope.keyPrefix}todo.first_page';
 
   final IPreferencesStore _store;
@@ -96,8 +83,6 @@ class TodoLocalDataSource implements ITodoLocalDataSource {
   @override
   Future<void> clear() => _store.remove(key: storageKey);
 
-  /// A corrupt entry can never be read again, so it is removed (the next
-  /// successful load rewrites it) and reported as a miss.
   Future<PageResult<TodoModel>?> _discardCorrupt(
     Object error,
     StackTrace stackTrace,

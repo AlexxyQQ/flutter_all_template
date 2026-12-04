@@ -12,17 +12,6 @@ import '../../navigation/presentation/navigation_service.dart';
 import '../domain/notification_launch.dart';
 import 'notification_route_allowlist.dart';
 
-/// Turns a tapped notification into navigation.
-///
-/// * **Running app:** a tap navigates immediately.
-/// * **Cold start:** the tap is stored by [start] as a pending destination and
-///   only opened when the splash calls [openPendingLaunchDestination], i.e.
-///   once the router is mounted and start-up has finished (navigating from
-///   `Bootstrap`, before `runApp`, has no router to talk to).
-///
-/// Only allowlisted destinations are honoured (see
-/// [NotificationRouteAllowlist]); unknown values are ignored and logged
-/// without the value itself.
 @lazySingleton
 class NotificationTapRouter implements INotificationLaunch {
   NotificationTapRouter({
@@ -45,8 +34,6 @@ class NotificationTapRouter implements INotificationLaunch {
   ReceivePort? _actions;
   String? _pendingLaunchPath;
 
-  /// Remembers the notification that launched the app (if any) and starts
-  /// listening for later taps.
   Future<void> start() async {
     if (_actions != null) {
       return;
@@ -58,8 +45,6 @@ class NotificationTapRouter implements INotificationLaunch {
         ? null
         : _resolvePath(payload: parsePayload(initial.payload));
 
-    // The native plugin requires a static entry point, even across isolates.
-    // Bridge it to the router instance that owns the subscription.
     final actions = ReceivePort();
     if (!IsolateNameServer.registerPortWithName(actions.sendPort, _portName)) {
       actions.close();
@@ -108,7 +93,6 @@ class NotificationTapRouter implements INotificationLaunch {
     }
   }
 
-  /// Opens the allowlisted destination of [payload], if it has one.
   @visibleForTesting
   Future<void> openFromPayload({required Map<String, dynamic> payload}) async {
     final path = _resolvePath(payload: payload);
@@ -117,7 +101,6 @@ class NotificationTapRouter implements INotificationLaunch {
     }
   }
 
-  /// Decodes JSON-looking values of an awesome_notifications payload.
   @visibleForTesting
   static Map<String, dynamic> parsePayload(Map<String, String?>? payload) {
     return (payload ?? const <String, String?>{}).map((key, value) {
@@ -141,8 +124,6 @@ class NotificationTapRouter implements INotificationLaunch {
     final reply = ReceivePort();
     try {
       listener.send((action, reply.sendPort));
-      // Wait until the live tap clears the pending launch. The listener
-      // could be disposed after lookup, so bound the wait in that case.
       await reply.first.timeout(const Duration(seconds: 1), onTimeout: () {});
     } finally {
       reply.close();
@@ -150,7 +131,6 @@ class NotificationTapRouter implements INotificationLaunch {
   }
 
   void _onTap(ReceivedAction action) {
-    // A live tap supersedes a launch destination that was never opened.
     _pendingLaunchPath = null;
     unawaited(openFromPayload(payload: parsePayload(action.payload)));
   }

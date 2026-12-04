@@ -3,7 +3,6 @@ import 'package:injectable/injectable.dart';
 import '../enums/app_permission.dart';
 import '../repositories/permission_skip_repository.dart';
 
-/// Whether the user previously skipped [permission] (synchronous).
 @lazySingleton
 class IsPermissionSkippedUseCase {
   const IsPermissionSkippedUseCase({

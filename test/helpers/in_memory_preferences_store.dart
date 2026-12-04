@@ -3,10 +3,6 @@ import 'dart:async';
 import 'package:flutter_all_template/core/error/app_exception.dart';
 import 'package:flutter_all_template/core/storage/key_value_stores.dart';
 
-/// In-memory [IPreferencesStore] shared by every test.
-///
-/// [writeDelay] makes writes complete later (lost-update races show up);
-/// [failWrites] makes every write throw a `StorageException`.
 class InMemoryPreferencesStore implements IPreferencesStore {
   InMemoryPreferencesStore({this.writeDelay = Duration.zero});
 

@@ -9,7 +9,6 @@ part 'todo_model.g.dart';
 abstract class TodoModel with _$TodoModel {
   const TodoModel._();
 
-  // Keep field names compatible with the API and stored records.
   // ignore: invalid_annotation_target
   @JsonSerializable(fieldRename: FieldRename.snake)
   const factory TodoModel({

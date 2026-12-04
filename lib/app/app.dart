@@ -7,8 +7,6 @@ import '../features/app_settings/presentation/bloc/locale_cubit.dart';
 import 'providers/global_bloc_providers.dart';
 import 'theme/app_theme.dart';
 
-/// Root widget. Dependencies are passed in by the composition root
-/// (`main.dart`); `build` has no side effects.
 class App extends StatefulWidget {
   const App({
     required this.router,
@@ -18,9 +16,6 @@ class App extends StatefulWidget {
 
   final RootStackRouter router;
 
-  /// Called once per router (root and every nested one). Must return
-  /// **new** observer instances: a `NavigatorObserver` can only observe one
-  /// navigator.
   final NavigatorObserversBuilder navigatorObservers;
 
   @override
@@ -28,8 +23,6 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  // Created once: re-creating the router config on rebuild would reset
-  // navigation state.
   late final RouterConfig<UrlState> _routerConfig = widget.router.config(
     navigatorObservers: widget.navigatorObservers,
   );
@@ -37,8 +30,6 @@ class _AppState extends State<App> {
   @override
   Widget build(BuildContext context) {
     return GlobalBlocProvider(
-      // LocaleCubit is the single source of truth; mirror it into
-      // EasyLocalization (which runs with saveLocale: false).
       child: BlocListener<LocaleCubit, LocaleState>(
         listenWhen: (previous, current) =>
             previous.currentLocale != current.currentLocale,

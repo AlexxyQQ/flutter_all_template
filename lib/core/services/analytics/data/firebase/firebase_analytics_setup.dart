@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import '../../../../../config/env/app_env.dart';
 import '../../../logger/data/app_logger.dart';
 
-/// Synchronizes the SDK's persisted collection setting with this build.
 abstract final class FirebaseAnalyticsSetup {
   static Future<void> configure() async {
     const enabled = AppEnv.analyticsEnabled && AppEnv.analyticsFirebaseEnabled;

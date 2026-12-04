@@ -3,15 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/services/analytics/domain/analytics_service.dart';
 import '../../core/services/logger/data/app_logger.dart';
 
-/// The single composition point for errors nobody handled: the Flutter
-/// framework, the platform dispatcher, the root zone and `guard()`.
-///
-/// Every source is logged (the logger redacts it and feeds the crash reporter
-/// sink) and, once DI is ready, recorded in analytics. [install] is the only
-/// place that installs the Flutter and platform handlers. Analytics is resolved
-/// when reporting so app startup errors can still be logged.
 final class AppErrorReporter {
-  /// [analytics] returns the analytics service, or `null` while DI is not up.
   AppErrorReporter({
     required IAnalyticsService? Function() analytics,
     required ILoggerService logger,
@@ -21,7 +13,6 @@ final class AppErrorReporter {
   final IAnalyticsService? Function() _analytics;
   final ILoggerService _logger;
 
-  /// Routes framework and platform errors here.
   void install() {
     FlutterError.onError = (details) {
       if (kDebugMode) {
@@ -53,7 +44,6 @@ final class AppErrorReporter {
     stackTrace: stackTrace,
   );
 
-  /// Handler for `runZonedGuarded`.
   void onZoneError(Object error, StackTrace stackTrace) => _report(
     source: 'zone',
     message: 'Uncaught zone error',
@@ -78,7 +68,6 @@ final class AppErrorReporter {
     try {
       _analytics()?.trackError(source: source, error: error, fatal: fatal);
     } catch (e, s) {
-      // Analytics must never break error handling; say so and carry on.
       _logger.warning(
         'Could not record the error in analytics',
         error: e,

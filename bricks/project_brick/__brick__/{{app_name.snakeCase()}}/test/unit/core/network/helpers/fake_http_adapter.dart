@@ -5,7 +5,6 @@ import 'package:dio/dio.dart';
 
 typedef FakeHandler = Future<ResponseBody> Function(RequestOptions options);
 
-/// In-memory [HttpClientAdapter] that records requests.
 class FakeHttpAdapter implements HttpClientAdapter {
   FakeHttpAdapter(this.handler);
 

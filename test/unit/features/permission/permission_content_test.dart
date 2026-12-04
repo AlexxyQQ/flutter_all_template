@@ -13,7 +13,6 @@ void main() {
     translations = jsonDecode(json) as Map<String, dynamic>;
   });
 
-  /// Resolves a dotted key such as `features.permission.camera.title`.
   Object? lookup(String key) {
     Object? node = translations;
     for (final part in key.split('.')) {

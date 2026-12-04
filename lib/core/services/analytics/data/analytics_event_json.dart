@@ -2,8 +2,6 @@ import '../domain/analytics_event.dart';
 import '../domain/enums/analytics_event_type.dart';
 import '../domain/queued_analytics_event.dart';
 
-/// JSON shape of analytics events, used both for the durable queue and as
-/// the custom API wire format. Decoding throws [FormatException] on bad data.
 abstract final class AnalyticsEventJson {
   static Map<String, Object?> encodeEvent({required AnalyticsEvent event}) => {
     'id': event.id,
