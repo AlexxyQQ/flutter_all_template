@@ -15,6 +15,7 @@ abstract final class ProjectBrickSync {
     ),
     RegExp(r'^\.git/'),
     RegExp(r'^\.claude/'),
+    RegExp(r'^\.graphene/'),
     RegExp(r'^\.mason/'),
     RegExp(r'^mason(-lock)?\.(yaml|json)$'),
     RegExp(r'^CHANGELOG\.md$'),

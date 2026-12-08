@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- `RULES.md` section on AI agent tooling (Ponytail and Graphene), and global install steps in the README.
 - Customizable bricks. `flutter_feature` (3.1.0): `feature_plural` (derived, e.g. `category` -> `categories`), `api_path` and `route_path`, `include_create` / `include_update` / `include_delete` / `include_search`, `generate_tests`, and `register_api_path` / `register_route` / `add_translations` / `format_code` to choose what the post-gen hook edits; invalid names and a plural equal to the singular are rejected. `flutter_all_template` (3.1.0): `app_display_name`, `base_url`, and `use_ci` / `use_codemagic` / `use_maestro` to drop the delivery tooling; `app_name`, `app_org` and `base_url` are validated.
 
 ### Changed

@@ -8,7 +8,8 @@ Quick index: [Architecture](#1-architecture) · [Named parameters & constructors
 [Errors](#3-errors) · [State (BLoC)](#4-state-bloc) · [DI](#5-dependency-injection) ·
 [UI](#6-ui) · [Strings](#7-strings--localization) · [Imports & style](#8-imports--style) ·
 [Logging](#9-logging) · [Config & secrets](#10-config--secrets) · [Tests](#11-tests) ·
-[Generated code](#12-generated-code) · [Git & releases](#13-git--releases)
+[Generated code](#12-generated-code) · [Git & releases](#13-git--releases) ·
+[AI agent tooling](#14-ai-agent-tooling)
 
 ---
 
@@ -576,6 +577,50 @@ class, route, asset or translation.
 
 ---
 
+## 14. AI agent tooling
+
+Contributors who use an AI agent run two plugins. **The rules in this file win** over anything
+either plugin says.
+
+| Plugin | Job |
+|---|---|
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | Keeps changes small: reuse before writing, no unrequested features or dependencies |
+| [Graphene](https://github.com/alexjbarnes/graphene) | Keeps a map of the codebase and its gotchas in `.graphene/`, shared through git |
+
+**Install them globally** (`--scope user`), never per project, so this repo, the apps generated from
+it and every other repository on your machine have the same skills. Run once per machine (Claude Code,
+needs Node.js 20.11+); the settings live in `~/.claude/`, so nothing is committed:
+
+```bash
+claude plugin marketplace add DietrichGebert/ponytail
+claude plugin marketplace add alexjbarnes/graphene
+claude plugin install ponytail@ponytail --scope user
+claude plugin install graphene@graphene --scope user
+```
+
+### Ponytail
+
+Use the default `full` level. "Smallest change" means smallest **within these rules**:
+
+- Layers, use cases, `I` interfaces, one class per file and `Params` classes are required, even when
+  a shorter version would work.
+- Do not write Ponytail's `shortcut:` comments or any other "why" comment
+  ([Comments](#comments)). File an issue for a shortcut, or write an [ADR](docs/adr/) for a decision.
+- Its "one small check" is a test as described in [Tests](#11-tests), not an inline assert.
+
+### Graphene
+
+- Before exploring a subsystem, call `status`, then `read` the relevant nodes. If the graph is empty,
+  run `/graphene:init`.
+- After changing code, update the affected nodes and commit `.graphene/` **in the same commit**.
+- Record what the code cannot show: boundaries, gotchas, workarounds. Don't copy this file into the graph.
+- Never record secrets, tokens, private URLs or personal data: `.graphene/` is committed.
+
+On Windows, Graphene 0.11.6's hooks fail silently (its MCP tools work), so nothing injects the graph
+or reminds you at commit time. Follow the steps above by hand.
+
+---
+
 ### Quick PR checklist
 
 - [ ] Layers respected (no `data` imports in `presentation`, no Flutter in `domain`)
@@ -592,3 +637,4 @@ class, route, asset or translation.
 - [ ] Controls have accessible names and state, plus `Key` and semantics identifiers where used by E2E tests
 - [ ] Tests added/updated; `rps check` passes
 - [ ] `rps gen` run if annotations, routes or translations changed
+- [ ] Agent changes: affected `.graphene/` nodes updated in the same commit; no `shortcut:` comments

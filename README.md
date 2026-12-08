@@ -148,6 +148,29 @@ Do these in the first hour:
    reviewers expect it: layers, use cases, named parameters and constructors, errors via
    `guard()`, localized strings.
 
+## AI agent plugins
+
+[Ponytail](https://github.com/DietrichGebert/ponytail) (small changes) and
+[Graphene](https://github.com/alexjbarnes/graphene) (codebase map) are installed **globally**, once
+per machine, and then work in every repository. You need [Claude Code](https://claude.com/claude-code)
+and Node.js 20.11+. Run these from any folder:
+
+```bash
+claude plugin marketplace add DietrichGebert/ponytail
+claude plugin marketplace add alexjbarnes/graphene
+claude plugin install ponytail@ponytail --scope user
+claude plugin install graphene@graphene --scope user
+```
+
+Start a new session, then check with `claude plugin list`: both should show `Scope: user`. In each
+repository, run `/graphene:init` once to build its map and commit `.graphene/`.
+
+- Graphene also tells the agent to use it instead of Claude Code's auto-memory, in every repository.
+- On Windows, Graphene 0.11.6's hooks fail silently; its tools still work.
+- To remove one: `claude plugin uninstall <name>@<name> --scope user`.
+
+How to use them here: [RULES.md](RULES.md#14-ai-agent-tooling).
+
 ## Add features
 
 Generate a feature slice (paged list with optional search, create, update and delete),
