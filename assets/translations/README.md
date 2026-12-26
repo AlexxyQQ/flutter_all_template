@@ -101,6 +101,7 @@ The file `lib/config/constants/gen/locale_keys.g.dart` is auto-generated from th
 ```bash
 dart run easy_localization:generate \
   -S assets/translations \
+  -s en-GB.json \
   -O lib/config/constants/gen \
   -o locale_keys.g.dart \
   -f keys

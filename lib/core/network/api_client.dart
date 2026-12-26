@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 typedef JsonDecoder<T> = T Function(Object? json);
 
 abstract interface class IApiClient {
@@ -6,6 +8,8 @@ abstract interface class IApiClient {
     required JsonDecoder<T> decode,
     Map<String, Object?>? query,
     Map<String, String>? headers,
+    bool skipAuth = false,
+    CancelToken? cancelToken,
   });
 
   Future<T> post<T>(
@@ -14,6 +18,8 @@ abstract interface class IApiClient {
     Object? body,
     Map<String, Object?>? query,
     Map<String, String>? headers,
+    bool skipAuth = false,
+    CancelToken? cancelToken,
   });
 
   Future<T> put<T>(
@@ -22,6 +28,8 @@ abstract interface class IApiClient {
     Object? body,
     Map<String, Object?>? query,
     Map<String, String>? headers,
+    bool skipAuth = false,
+    CancelToken? cancelToken,
   });
 
   Future<T> patch<T>(
@@ -30,6 +38,8 @@ abstract interface class IApiClient {
     Object? body,
     Map<String, Object?>? query,
     Map<String, String>? headers,
+    bool skipAuth = false,
+    CancelToken? cancelToken,
   });
 
   Future<T> delete<T>(
@@ -38,6 +48,8 @@ abstract interface class IApiClient {
     Object? body,
     Map<String, Object?>? query,
     Map<String, String>? headers,
+    bool skipAuth = false,
+    CancelToken? cancelToken,
   });
 }
 

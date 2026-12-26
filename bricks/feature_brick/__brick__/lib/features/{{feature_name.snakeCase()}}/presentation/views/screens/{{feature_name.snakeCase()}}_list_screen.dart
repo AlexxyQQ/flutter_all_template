@@ -27,6 +27,12 @@ class {{feature_name.pascalCase()}}ListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: AutoLeadingButton(
+          ignorePagelessRoutes: true,
+          builder: (context, type, action) => type.isBack
+              ? BackButton(onPressed: action)
+              : const SizedBox.shrink(),
+        ),
         title: Text(
           LocaleKeys.features_{{feature_name.snakeCase()}}_title.tr(),
           key: const Key('{{feature_name.snakeCase()}}_title'),

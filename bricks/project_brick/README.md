@@ -64,7 +64,7 @@ the `brick` rps script and the brick-generation CI step.
 ```bash
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
-dart run easy_localization:generate -S assets/translations -f keys -O lib/config/constants/gen -o locale_keys.g.dart
+dart run easy_localization:generate -S assets/translations -s en-GB.json -f keys -O lib/config/constants/gen -o locale_keys.g.dart
 dart fix --apply && dart format .
 cp env/dev.example.json env/dev.json     # set BASE_URL
 flutter run --dart-define-from-file=env/dev.json

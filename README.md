@@ -94,7 +94,8 @@ You are asked for:
 | `use_maestro` | Maestro end-to-end flows and scripts | `true` |
 
 Everything lands in `./<app_name>/`. Disabled modules are removed completely (files,
-dependencies, routes, tests), so you start with nothing you do not use.
+dependencies, routes, native manifest/plist permissions, iOS push entitlements, and
+tests), so you start with nothing you do not use.
 
 > Do not rename a clone of this repo by hand to start an app: the brick does it correctly
 > in one step. To explore or contribute, see
@@ -119,7 +120,8 @@ generated files out of git (they already are ignored; see [SECURITY.md](SECURITY
 The to-do screen calls a real `/todos` API. Without a backend it shows an error with a
 retry button. To try it offline, start the stub in [docs/MAESTRO.md](docs/MAESTRO.md).
 
-Verify everything works before changing anything: `rps check` (format, analyze, test).
+Verify everything works before changing anything: `rps check` (lints, codegen, format,
+analyze, `custom_lint`, test).
 
 ## Make it yours
 
@@ -202,16 +204,22 @@ with an opaque account ID. [Analytics setup](lib/core/services/analytics/README.
 
 CI and releases are designed to stay inside GitHub's free tier:
 
-- **Pull requests** run a lean Linux check (format, analyze, custom_lint, tests). Nothing
-  uses macOS runners, builds releases or runs emulators in GitHub Actions.
+- **Pull requests** run a lean Linux check (`--enforce-lockfile`, codegen, format,
+  comment/rule lint ratchets, `flutter analyze`, `sync_brick --check`, `custom_lint`,
+  and tests). Nothing uses macOS runners, builds releases or runs emulators in GitHub
+  Actions.
 - **Android** is built **locally** and uploaded to a GitHub Release:
-  `bash scripts/release.sh prod` (needs `gh auth login` and your signing setup,
+  `bash scripts/release.sh prod` (needs `gh auth login` and your signing setup; release
+  builds fail closed when `android/key.properties` is missing — see
   [docs/CODE_SIGNING.md](docs/CODE_SIGNING.md)).
 - **iOS** is built on Codemagic, started manually (`codemagic.yaml`), so free macOS minutes
-  are only spent when you choose.
-- **End-to-end tests** run locally with Maestro: `rps maestro`.
-- **Secrets** stay off GitHub: run `gitleaks detect --config .gitleaks.toml` locally or as
-  a pre-commit hook.
+  are only spent when you choose. Hybrid SwiftPM + CocoaPods setup and APNs entitlements
+  are documented in [docs/PLATFORM_SETUP.md](docs/PLATFORM_SETUP.md).
+- **End-to-end tests** run locally with Maestro: `rps maestro` (set `APP_ID` for iOS; see
+  [docs/MAESTRO.md](docs/MAESTRO.md)).
+- **Secrets** are scanned automatically in CI (`.github/workflows/security.yml`) with the
+  open-source `gitleaks` CLI and weekly OSV dependency scans, and can also be run locally
+  with `gitleaks detect --config .gitleaks.toml --redact`.
 
 One-time setup (App Store Connect key, env groups, signing) is in
 [docs/CI_CD.md](docs/CI_CD.md).
@@ -221,9 +229,9 @@ One-time setup (App Store Connect key, env groups, signing) is in
 | Command | Does |
 |---|---|
 | `rps gen` / `rps watch` | code generation once / in watch mode (run after pulling or changing models, routes, injectable classes, assets or translations) |
-| `rps check` | template lint ratchets, generation, formatting, analysis, and tests |
+| `rps check` | template lint ratchets, generation, formatting, analysis, `custom_lint`, and tests |
 | `rps lint` / `rps lint:comments` / `rps lint:rules` | run configurable template checks. See [linting and toggles](docs/LINTING.md) |
-| `rps gen:changed` | skip unchanged generation inputs and rebuild affected Build Runner outputs |
+| `rps gen:changed` | skip unchanged inputs and rebuild affected `build_runner` / `locale_keys.g.dart` outputs |
 | `rps analyze` | `flutter analyze` + `custom_lint` |
 | `rps test` | `flutter test --coverage` |
 | `rps run dev\|staging\|prod` | run a flavor |
@@ -236,12 +244,14 @@ One-time setup (App Store Connect key, env groups, signing) is in
 
 ```
 lib/
-├── config/      env (AppEnv), constants, firebase options, observers
+├── app/         bootstrap, DI (get_it + injectable), router, theme, observers, error reporting
+├── config/      env (AppEnv), constants, firebase options
 ├── core/
 │   ├── error/ network/ storage/ session/    infrastructure
-│   ├── common/  logger, navigation, notifications, app settings, permissions, DI, router
-│   └── generic/ paged-list / load-state blocs, offline cache helpers
-└── features/    splash -> home -> example (todos), each data / domain / presentation
+│   ├── services/     analytics, logger, navigation, notification
+│   ├── presentation/ AppContent, modals, failure text
+│   └── generic/      paged-list bloc, AsyncLock, offline collection store
+└── features/    splash, home, app_settings, permission, example (todos)
 ```
 
 More in [FOLDER_STRUCTURE.md](FOLDER_STRUCTURE.md).
@@ -263,15 +273,16 @@ rps gen
 rps run dev
 ```
 
-The generated project brick is built **from this repo** and is git-ignored, so there is
-nothing to edit or commit in `bricks/project_brick/__brick__`:
+The generated project brick is built **from tracked files in this repo** and is
+git-ignored, so there is nothing to edit or commit in `bricks/project_brick/__brick__`:
 
 ```bash
-rps brick                               # dart run tool/sync_brick.dart: generate the brick
+dart run tool/sync_brick.dart --check          # dry-run verification (what CI runs)
+rps brick                                      # dart run tool/sync_brick.dart: generate the brick
 mason get && mason make flutter_all_template   # try it locally (bricks come from mason.yaml)
 ```
 
-Run `rps brick` before `mason make`; CI runs it as a smoke test. Details:
+Run `rps brick` before `mason make`; CI runs `--check` on every PR. Details:
 [bricks/project_brick](bricks/project_brick/README.md). Read [RULES.md](RULES.md) before
 opening a PR.
 
@@ -280,7 +291,10 @@ opening a PR.
 | Topic | File |
 |---|---|
 | Coding rules with Do/Don't examples | [RULES.md](RULES.md) |
+| Architecture decision records | [docs/adr/](docs/adr/) |
 | Where things live, layering | [FOLDER_STRUCTURE.md](FOLDER_STRUCTURE.md) |
+| Linting switches and changed-file codegen | [docs/LINTING.md](docs/LINTING.md) |
+| Adopting lints in an existing app | [docs/EXISTING_APP.md](docs/EXISTING_APP.md) |
 | Release flow, CI cost model, Codemagic | [docs/CI_CD.md](docs/CI_CD.md) |
 | End-to-end tests (Maestro) | [docs/MAESTRO.md](docs/MAESTRO.md) |
 | Flavors and compile-time config | [docs/FLAVORS.md](docs/FLAVORS.md), [env/README.md](env/README.md) |

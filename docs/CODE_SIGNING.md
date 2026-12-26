@@ -34,10 +34,10 @@ storeFile=/absolute/path/to/my_app-upload.jks   # or a path relative to android/
 `android/app/build.gradle.kts` loads this file:
 
 - **present** → the `release` build type is signed with your key;
-- **missing** → release builds fall back to the **debug** key so `flutter run --release`
-  works locally, and Gradle prints
-  `WARNING: android/key.properties not found — the release build is signed with the DEBUG key…`.
-  Such builds are rejected by Google Play. Treat that warning as an error in CI.
+- **missing** → release tasks fail closed with a `GradleException` pointing to this guide
+  so you cannot accidentally publish a debug-signed artifact. Debug builds still configure
+  without the file. For local release profiling only, opt in explicitly with
+  `-Pallow-debug-signing=true` (or `ORG_GRADLE_PROJECT_allow-debug-signing=true`).
 
 Release builds also enable R8 (`isMinifyEnabled = true`, `isShrinkResources = true`)
 with `android/app/proguard-rules.pro`. If a plugin breaks only in release, add a `-keep`

@@ -45,17 +45,22 @@ class {{feature_name.pascalCase()}}ListBloc extends PagedListBloc<{{feature_name
     {{feature_name.pascalCase()}}Created event,
     Emitter<{{feature_name.pascalCase()}}ListState> emit,
   ) async {
+    final query = state.query;
     final result = await _create{{feature_name.pascalCase()}}(
       {{#use_params}}params: Create{{feature_name.pascalCase()}}Params(title: event.title){{/use_params}}{{^use_params}}title: event.title{{/use_params}},
     );
     emit(
       result.fold(
         (failure) => state.copyWith(failure: () => failure),
-        (item) => state.copyWith(
-          items: [item, ...state.items],
-          failure: () => null,
-          hasLoaded: true,
-        ),
+        (item) {
+          final visible =
+              query == state.query && !state.items.any((e) => e.id == item.id);
+          return state.copyWith(
+            items: visible ? [item, ...state.items] : null,
+            failure: () => null,
+            hasLoaded: true,
+          );
+        },
       ),
     );
   }{{/include_create}}{{#include_update}}

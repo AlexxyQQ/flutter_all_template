@@ -13,8 +13,17 @@ import 'package:get_it/get_it.dart';
 
 void loadTestTranslations() {
   EasyLocalization.logger.enableBuildModes = [];
+  var dir = Directory.current;
+  while (!File('${dir.path}/pubspec.yaml').existsSync() &&
+      dir.parent.path != dir.path) {
+    dir = dir.parent;
+  }
   final json =
-      jsonDecode(File('assets/translations/en-GB.json').readAsStringSync())
+      jsonDecode(
+            File(
+              '${dir.path}/assets/translations/en-GB.json',
+            ).readAsStringSync(),
+          )
           as Map<String, dynamic>;
   Localization.load(const Locale('en', 'GB'), translations: Translations(json));
 }

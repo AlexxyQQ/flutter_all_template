@@ -83,14 +83,12 @@ void main() {
     ).called(1);
   });
 
-  test('zone errors are fatal', () {
+  test('zone errors are recorded as survived, not fatal', () {
     final error = StateError('zone');
 
     reporter.onZoneError(error, StackTrace.empty);
 
-    verify(
-      () => analytics.trackError(source: 'zone', error: error, fatal: true),
-    ).called(1);
+    verify(() => analytics.trackError(source: 'zone', error: error)).called(1);
     expect(sink.entries, hasLength(1));
   });
 

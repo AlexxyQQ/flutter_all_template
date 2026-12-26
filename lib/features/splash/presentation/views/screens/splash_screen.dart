@@ -28,10 +28,10 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _navigate());
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_navigate()));
   }
 
-  void _navigate() {
+  Future<void> _navigate() async {
     if (!mounted) {
       return;
     }
@@ -41,9 +41,11 @@ class _SplashScreenState extends State<SplashScreen> {
       router.removeRoute(splash);
       return;
     }
-    unawaited(router.replace(const HomeRoute()));
     // brick:if use_notifications
     final locator = context.read<GetIt?>();
+    // brick:end
+    await router.replaceAll([const HomeRoute()]);
+    // brick:if use_notifications
     if (locator != null && locator.isRegistered<INotificationLaunch>()) {
       unawaited(locator<INotificationLaunch>().openPendingLaunchDestination());
     }

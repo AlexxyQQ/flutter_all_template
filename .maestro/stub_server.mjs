@@ -17,9 +17,24 @@ http.createServer((req, res) => {
   let raw = '';
   req.on('data', (c) => (raw += c));
   req.on('end', () => {
-    const [, id] = req.url.split('?')[0].match(/\/todos\/?([^/]*)$/) ?? [];
-    if (id === undefined) return send(res, 404, { error: 'not found' });
-    const body = raw ? JSON.parse(raw) : {};
+    const pathname = (req.url ?? '/').split('?')[0];
+    if (req.method === 'POST' && pathname === '/reset') {
+      seq = 1;
+      todos.length = 0;
+      add('Stub todo');
+      return send(res, 200, { items: todos, has_more: false });
+    }
+    const match = pathname.match(/^\/api\/v1\/todos(?:\/([^/]+))?$/);
+    if (!match) return send(res, 404, { error: 'not found' });
+    const id = match[1];
+    let body = {};
+    if (raw) {
+      try {
+        body = JSON.parse(raw);
+      } catch {
+        return send(res, 400, { error: 'invalid json' });
+      }
+    }
     const item = todos.find((t) => t.id === id);
     if (req.method === 'GET' && !id) return send(res, 200, { items: todos, has_more: false });
     if (req.method === 'POST' && !id) return send(res, 201, add(body.title));
@@ -29,7 +44,7 @@ http.createServer((req, res) => {
     if (req.method === 'DELETE') { todos.splice(todos.indexOf(item), 1); return send(res, 204); }
     send(res, 405, { error: 'method not allowed' });
   });
-}).listen(port, () => console.log(`stub /todos on :${port}`));
+}).listen(port, '127.0.0.1', () => console.log(`stub /todos on 127.0.0.1:${port}`));
 
 function send(res, code, json) {
   res.writeHead(code, { 'content-type': 'application/json' });

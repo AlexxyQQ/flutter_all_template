@@ -39,6 +39,7 @@ definitions:
     # FIREBASE_OPTIONS_DART_BASE64 in group ios_release). dev/staging builds may
     # fall back to the placeholder *.example files (scripts/firebase_init.sh);
     # a prod build fails instead of shipping an app with placeholder Firebase.
+    # brick:if use_firebase
     - name: Firebase config
       script: |
         #!/usr/bin/env bash
@@ -57,13 +58,17 @@ definitions:
         else
           bash scripts/firebase_init.sh
         fi
+    # brick:end
     - name: Code generation
       script: |
         dart run build_runner build --delete-conflicting-outputs
-        dart run easy_localization:generate -S assets/translations -f keys \
+        dart run easy_localization:generate -S assets/translations -s en-GB.json -f keys \
           -O lib/config/constants/gen -o locale_keys.g.dart
     - name: Analyze
-      script: flutter analyze
+      script: |
+        flutter analyze
+        dart run tool/comment_lint.dart
+        dart run tool/rule_lint.dart
     - name: Test
       script: flutter test
     - name: Write env file from secret
@@ -83,7 +88,7 @@ definitions:
         xcode-project use-profiles
     - name: Install pods
       script: |
-        find . -name "Podfile" -execdir pod install \;
+        cd ios && pod install
     - name: Build IPA
       script: |
         flutter build ipa --release \

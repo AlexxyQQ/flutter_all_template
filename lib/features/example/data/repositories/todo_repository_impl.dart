@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/error/guard.dart';
 import '../../../../core/error/typedef.dart';
+import '../../../../core/generic/data/async_lock.dart';
 import '../../../../core/generic/domain/entities/page.dart';
 import '../../../../core/services/logger/data/app_logger.dart';
 import '../../domain/entities/todo.dart';
@@ -24,6 +25,8 @@ class TodoRepositoryImpl implements ITodoRepository {
 
   final ITodoRemoteDataSource _remote;
   final ITodoLocalDataSource _local;
+  final AsyncLock _cacheLock = AsyncLock();
+  int _cacheGeneration = 0;
 
   @override
   ResultFuture<PageResult<Todo>> getTodos({
@@ -31,14 +34,19 @@ class TodoRepositoryImpl implements ITodoRepository {
     TodoQuery query = const TodoQuery(),
   }) => guard(() async {
     try {
+      final generation = _cacheGeneration;
       final result = await _remote.getTodos(page: page, query: query);
       if (page.isFirst) {
         await _bestEffort(
-          () => _local.saveFirstPage(
-            query: query,
-            limit: page.limit,
-            result: result,
-          ),
+          () => _cacheLock.synchronized(() async {
+            if (generation == _cacheGeneration) {
+              await _local.saveFirstPage(
+                query: query,
+                limit: page.limit,
+                result: result,
+              );
+            }
+          }),
         );
       }
       return result.map((model) => model.toEntity());
@@ -58,7 +66,7 @@ class TodoRepositoryImpl implements ITodoRepository {
   ResultFuture<Todo> createTodo({required CreateTodoParams params}) =>
       guard(() async {
         final model = await _remote.createTodo(params: params);
-        await _bestEffort(_local.clear);
+        await _invalidateCache();
         return model.toEntity();
       });
 
@@ -66,15 +74,20 @@ class TodoRepositoryImpl implements ITodoRepository {
   ResultFuture<Todo> updateTodo({required UpdateTodoParams params}) =>
       guard(() async {
         final model = await _remote.updateTodo(params: params);
-        await _bestEffort(_local.clear);
+        await _invalidateCache();
         return model.toEntity();
       });
 
   @override
   ResultFuture<void> deleteTodo({required String id}) => guard(() async {
     await _remote.deleteTodo(id: id);
-    await _bestEffort(_local.clear);
+    await _invalidateCache();
   });
+
+  Future<void> _invalidateCache() {
+    _cacheGeneration++;
+    return _bestEffort(() => _cacheLock.synchronized(_local.clear));
+  }
 
   static bool _isOffline(AppException e) =>
       e is NetworkException || e is RequestTimeoutException;
@@ -84,8 +97,10 @@ class TodoRepositoryImpl implements ITodoRepository {
     required int limit,
   }) async {
     try {
-      return await _local.getFirstPage(query: query, limit: limit);
-    } on StorageException catch (e, s) {
+      return await _cacheLock.synchronized(
+        () => _local.getFirstPage(query: query, limit: limit),
+      );
+    } on Object catch (e, s) {
       _logCacheFailure(e, s);
       return null;
     }
@@ -94,12 +109,12 @@ class TodoRepositoryImpl implements ITodoRepository {
   static Future<void> _bestEffort(Future<void> Function() write) async {
     try {
       await write();
-    } on StorageException catch (e, s) {
+    } on Object catch (e, s) {
       _logCacheFailure(e, s);
     }
   }
 
-  static void _logCacheFailure(StorageException error, StackTrace stackTrace) =>
+  static void _logCacheFailure(Object error, StackTrace stackTrace) =>
       AppLogger.warning(
         'To-do cache unavailable',
         error: error,

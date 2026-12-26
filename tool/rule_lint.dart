@@ -11,7 +11,13 @@ import 'lint_config.dart';
 void main(List<String> args) => RuleLint.run(args: args);
 
 final class RuleLint extends RecursiveAstVisitor<void> {
-  RuleLint({required this.path, required this.report});
+  RuleLint({
+    required this.path,
+    required this.report,
+    this.classFields = const {},
+    this.classSupers = const {},
+    this.classCtorParams = const {},
+  });
 
   static String get baselinePath => LintConfig.filePath('rule_baseline.json');
   static const rules = {
@@ -36,6 +42,13 @@ final class RuleLint extends RecursiveAstVisitor<void> {
 
   final String path;
   final void Function(AstNode, String, String, String) report;
+  final Map<String, Map<String, String>> classFields;
+  final Map<String, String> classSupers;
+  final Map<
+    String,
+    Map<String, ({Map<String, String> named, List<String?> positional})>
+  >
+  classCtorParams;
 
   bool get inPresentation =>
       path.contains('/presentation/') || path.startsWith('lib/app/');
@@ -60,10 +73,27 @@ final class RuleLint extends RecursiveAstVisitor<void> {
       return;
     }
 
-    final enabled = {
-      for (final rule in rules)
-        if (LintConfig.isEnabled(rule: rule)) rule,
-    };
+    if (!File('pubspec.yaml').existsSync() || !Directory('lib').existsSync()) {
+      stderr.writeln('Run the rule lint from the Flutter project root.');
+      exitCode = 64;
+      return;
+    }
+
+    final Set<String> enabled;
+    try {
+      if (base != null && !LintConfig.checkRulesBase(ref: base)) {
+        exitCode = 1;
+        return;
+      }
+      enabled = {
+        for (final rule in rules)
+          if (LintConfig.isEnabled(rule: rule)) rule,
+      };
+    } on FormatException catch (error) {
+      stderr.writeln(error.message);
+      exitCode = 1;
+      return;
+    }
     if (selected != null && !enabled.contains(selected)) {
       stdout.writeln('Rule disabled: $selected.');
       return;
@@ -73,7 +103,12 @@ final class RuleLint extends RecursiveAstVisitor<void> {
         ? <String, int>{}
         : CommentLint.readBaseline(source: baseline.readAsStringSync());
     if (base != null &&
-        !CommentLint.checkBase(ref: base, saved: saved, path: baselinePath)) {
+        !CommentLint.checkBase(
+          ref: base,
+          saved: saved,
+          path: baselinePath,
+          label: 'rule baseline',
+        )) {
       exitCode = 1;
       return;
     }
@@ -87,14 +122,95 @@ final class RuleLint extends RecursiveAstVisitor<void> {
         file.path.replaceAll('\\', '/'),
     ]..sort();
 
-    for (final path in paths.where(CommentLint.isSourcePath)) {
-      final result = parseString(
-        content: File(path).readAsStringSync(),
-        path: path,
-      );
+    final parsed = [
+      for (final path in paths.where(CommentLint.isSourcePath))
+        (
+          path: path,
+          result: parseString(
+            content: File(path).readAsStringSync(),
+            path: path,
+            throwIfDiagnostics: false,
+          ),
+        ),
+    ];
+
+    final classFields = <String, Map<String, String>>{};
+    final classSupers = <String, String>{};
+    final classCtorParams =
+        <
+          String,
+          Map<String, ({Map<String, String> named, List<String?> positional})>
+        >{};
+
+    for (final entry in parsed) {
+      for (final declaration
+          in entry.result.unit.declarations.whereType<ClassDeclaration>()) {
+        final className = declaration.name.lexeme;
+        final superName = declaration.extendsClause?.superclass.name.lexeme;
+        if (superName != null) {
+          classSupers[className] = superName;
+        }
+        final fields = classFields.putIfAbsent(className, () => {});
+        for (final field in declaration.members.whereType<FieldDeclaration>()) {
+          final type = field.fields.type?.toSource();
+          if (type == null) {
+            continue;
+          }
+          for (final variable in field.fields.variables) {
+            fields[variable.name.lexeme] = type;
+          }
+        }
+      }
+    }
+
+    for (final entry in parsed) {
+      for (final declaration
+          in entry.result.unit.declarations.whereType<ClassDeclaration>()) {
+        final className = declaration.name.lexeme;
+        final ctors = classCtorParams.putIfAbsent(className, () => {});
+        for (final ctor
+            in declaration.members.whereType<ConstructorDeclaration>()) {
+          final named = <String, String>{};
+          final positional = <String?>[];
+          for (final param in ctor.parameters.parameters) {
+            final inner = param is DefaultFormalParameter
+                ? param.parameter
+                : param;
+            final paramName = param.name?.lexeme;
+            final explicitType = switch (inner) {
+              SimpleFormalParameter(:final type) => type?.toSource(),
+              FieldFormalParameter(:final type) => type?.toSource(),
+              SuperFormalParameter(:final type) => type?.toSource(),
+              _ => null,
+            };
+            final resolvedType =
+                explicitType ??
+                (inner is FieldFormalParameter && paramName != null
+                    ? (classFields[className] ?? const {})[paramName]
+                    : null);
+            if (param.isNamed && paramName != null && resolvedType != null) {
+              named[paramName] = resolvedType;
+            } else if (!param.isNamed) {
+              positional.add(resolvedType);
+            }
+          }
+          ctors[ctor.name?.lexeme ?? ''] = (
+            named: named,
+            positional: positional,
+          );
+        }
+      }
+    }
+
+    for (final entry in parsed) {
+      final path = entry.path;
+      final result = entry.result;
       result.unit.accept(
         RuleLint(
           path: path,
+          classFields: classFields,
+          classSupers: classSupers,
+          classCtorParams: classCtorParams,
           report: (node, rule, subject, message) {
             if (!enabled.contains(rule) ||
                 (selected != null && rule != selected)) {
@@ -137,11 +253,7 @@ final class RuleLint extends RecursiveAstVisitor<void> {
         '${const JsonEncoder.withIndent('  ').convert(remaining)}\n',
       );
     } else if (selected == null &&
-        saved.entries.any(
-          (entry) =>
-              File(entry.key.split('\n')[1]).existsSync() &&
-              remaining[entry.key] != entry.value,
-        )) {
+        saved.entries.any((entry) => remaining[entry.key] != entry.value)) {
       stderr.writeln(
         'Run dart run tool/rule_lint.dart --prune to retire removed allowances.',
       );
@@ -290,19 +402,42 @@ final class RuleLint extends RecursiveAstVisitor<void> {
 
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
+    final owner = node.parent;
+    final className = owner is ClassDeclaration ? owner.name.lexeme : null;
+    final superCall = node.initializers
+        .whereType<SuperConstructorInvocation>()
+        .firstOrNull;
+    final superCtorName = superCall?.constructorName?.name ?? '';
+    var positionalIndex = 0;
     for (final parameter in node.parameters.parameters) {
       final name = parameter.name?.lexeme;
       final declaration = parameter is DefaultFormalParameter
           ? parameter.parameter
           : parameter;
+      final currentPositional = parameter.isNamed ? null : positionalIndex++;
       final type = switch (declaration) {
-        SimpleFormalParameter(:final type) => type,
-        FieldFormalParameter(:final type) => type,
+        SimpleFormalParameter(:final type) => type?.toSource(),
+        FieldFormalParameter(:final type) =>
+          type?.toSource() ??
+              (name != null && className != null
+                  ? (classFields[className] ?? const {})[name]
+                  : null),
+        SuperFormalParameter(:final type) =>
+          type?.toSource() ??
+              (name != null && className != null
+                  ? _resolveSuperParamType(
+                      className: className,
+                      ctorName: superCtorName,
+                      paramName: name,
+                      isNamed: parameter.isNamed,
+                      positionalIndex: currentPositional,
+                    )
+                  : null),
         _ => null,
       };
       if (name != null &&
           type != null &&
-          dependencyType.hasMatch(type.toSource()) &&
+          dependencyType.hasMatch(type) &&
           !parameter.metadata.any(
             (annotation) => annotation.name.name == 'ignoreParam',
           ) &&
@@ -316,6 +451,42 @@ final class RuleLint extends RecursiveAstVisitor<void> {
       }
     }
     super.visitConstructorDeclaration(node);
+  }
+
+  String? _resolveSuperParamType({
+    required String className,
+    required String ctorName,
+    required String paramName,
+    required bool isNamed,
+    required int? positionalIndex,
+  }) {
+    final visited = <String>{};
+    var current = classSupers[className];
+    var targetCtor = ctorName;
+    while (current != null && visited.add(current)) {
+      final ctor = (classCtorParams[current] ?? const {})[targetCtor];
+      if (ctor != null) {
+        if (isNamed) {
+          final match = ctor.named[paramName];
+          if (match != null) {
+            return match;
+          }
+        } else if (positionalIndex != null &&
+            positionalIndex < ctor.positional.length) {
+          final match = ctor.positional[positionalIndex];
+          if (match != null) {
+            return match;
+          }
+        }
+      }
+      final field = (classFields[current] ?? const {})[paramName];
+      if (field != null) {
+        return field;
+      }
+      current = classSupers[current];
+      targetCtor = '';
+    }
+    return null;
   }
 
   @override
@@ -341,7 +512,10 @@ final class RuleLint extends RecursiveAstVisitor<void> {
         path.contains('/domain/usecases/') ||
         path.contains('/domain/repositories/') ||
         path.contains('/data/data_sources/');
-    if (isAction && !method.startsWith('_')) {
+    if (isAction &&
+        !method.startsWith('_') &&
+        !node.isOperator &&
+        !node.isSetter) {
       final parameters =
           node.parameters?.parameters ?? const <FormalParameter>[];
       for (final parameter in parameters) {
@@ -455,14 +629,23 @@ final class RuleLint extends RecursiveAstVisitor<void> {
     if (value == null) {
       return;
     }
-    final uri = Uri.parse(value);
-    final package = uri.scheme == 'package' ? uri.pathSegments.first : null;
+    final uri = Uri.tryParse(value);
+    if (uri == null) {
+      return;
+    }
+    final package = uri.scheme == 'package' && uri.pathSegments.isNotEmpty
+        ? uri.pathSegments.first
+        : null;
     final relative = !uri.hasScheme;
-    final resolved = relative ? Uri.parse(path).resolve(value).path : uri.path;
+    final resolved = relative
+        ? (Uri.tryParse(path)?.resolve(value).path ?? value)
+        : uri.path;
     if (path.contains('/domain/') &&
         ((relative &&
                 (resolved.contains('/data/') ||
                     resolved.contains('/presentation/'))) ||
+            (uri.scheme == 'dart' &&
+                const {'io', 'ui', 'html'}.contains(uri.path)) ||
             (package != null &&
                 !const {
                   'equatable',
@@ -483,7 +666,10 @@ final class RuleLint extends RecursiveAstVisitor<void> {
             const {
               'flutter/material.dart',
               'flutter/widgets.dart',
-            }.contains(resolved))) {
+              'flutter/cupertino.dart',
+              'flutter/rendering.dart',
+            }.contains(resolved) ||
+            const {'flutter_bloc', 'auto_route'}.contains(package))) {
       report(
         node,
         'data_boundary',

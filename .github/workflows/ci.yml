@@ -1,15 +1,12 @@
 name: CI
 
-# Lean, Linux-only. Runs on pull requests, on every push to main (so main is
-# always verified, including merges made without a PR) and manually.
-# `scripts/**` is NOT ignored: firebase_init.sh runs in this very job.
+# Lean, Linux-only. Runs on every pull request (no paths-ignore: a required
+# status check must never hang pending on a docs-only PR), on every push to
+# main (so main is always verified, including merges made without a PR) and
+# manually. `scripts/**` is NOT ignored on push: firebase_init.sh runs here.
 # See docs/CI_CD.md for the cost model.
 on:
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "codemagic.yaml"
   push:
     branches: [main]
     paths-ignore:
@@ -24,7 +21,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel a run on main: every commit there must finish its checks.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   quality:
@@ -49,7 +47,7 @@ jobs:
         run: flutter --version
 
       - name: Install dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       # Firebase config is git-ignored; lib/main.dart imports firebase_options.dart,
       # so create the placeholder files from the tracked *.example files.
@@ -63,7 +61,7 @@ jobs:
       - name: Code generation (locale keys)
         run: >-
           dart run easy_localization:generate
-          -S assets/translations -f keys
+          -S assets/translations -s en-GB.json -f keys
           -O lib/config/constants/gen -o locale_keys.g.dart
 
       # easy_localization emits unformatted Dart; normalise it so the
@@ -72,7 +70,7 @@ jobs:
         run: dart format lib/config/constants/gen
 
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: dart format --output=none --set-exit-if-changed lib test tool
 
       - name: Check template rule ratchets
         run: |
@@ -91,7 +89,7 @@ jobs:
       # The project brick is generated from this repo and not committed; make
       # sure the generator still works on the current tree.
       - name: Project brick generates
-        run: dart run tool/sync_brick.dart
+        run: dart run tool/sync_brick.dart --check
       # brick:end
 
       # Custom lint rules (app_custom_lints); `flutter analyze` does not run them.

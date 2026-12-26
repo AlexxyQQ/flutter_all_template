@@ -49,7 +49,6 @@ final class AppErrorReporter {
     message: 'Uncaught zone error',
     error: error,
     stackTrace: stackTrace,
-    fatal: true,
   );
 
   void _report({

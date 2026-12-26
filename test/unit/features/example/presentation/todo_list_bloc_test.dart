@@ -255,7 +255,7 @@ void main() {
         bloc.add(const PagedListQueryChanged(onlyOpen));
         await pumpEventQueue();
         expect(bloc.state.query, onlyOpen);
-        expect(bloc.state.items.map((t) => t.id), ['1', '2']);
+        expect(bloc.state.items, isEmpty);
 
         updating.complete(const Left(_failure));
         await pumpEventQueue();
@@ -268,6 +268,52 @@ void main() {
   });
 
   group('mutation serialization', () {
+    test('a repeated identical failure emits a fresh failure state', () async {
+      when(
+        () => deleteTodo(id: '1'),
+      ).thenAnswer((_) async => const Left(_failure));
+      final bloc = build()..emit(loaded([_todo('1')]));
+      final states = <TodoListState>[];
+      final sub = bloc.stream.listen(states.add);
+
+      bloc.add(const TodoDeleted('1'));
+      await pumpEventQueue();
+      bloc.add(const TodoDeleted('1'));
+      await pumpEventQueue();
+
+      expect(states.where((s) => s.failure != null), hasLength(2));
+      await sub.cancel();
+      await bloc.close();
+    });
+
+    test(
+      'a rapid second toggle flips the latest state, not the stale one',
+      () async {
+        when(() => updateTodo(params: any(named: 'params'))).thenAnswer((
+          i,
+        ) async {
+          final params = i.namedArguments[#params] as UpdateTodoParams;
+          return Right(_todo(params.id, isDone: params.isDone!));
+        });
+        final stale = _todo('1');
+        final bloc = build()
+          ..emit(loaded([stale]))
+          ..add(TodoToggled(stale))
+          ..add(TodoToggled(stale));
+        await pumpEventQueue();
+
+        verifyInOrder([
+          () =>
+              updateTodo(params: const UpdateTodoParams(id: '1', isDone: true)),
+          () => updateTodo(
+            params: const UpdateTodoParams(id: '1', isDone: false),
+          ),
+        ]);
+        expect(bloc.state.items.single.isDone, isFalse);
+        await bloc.close();
+      },
+    );
+
     test('mutations run one at a time, in the order they were added', () async {
       final firstToggle = Completer<Either<Failure, Todo>>();
       when(
@@ -311,6 +357,26 @@ void main() {
   });
 
   group('analytics', () {
+    blocTest<TodoListBloc, TodoListState>(
+      'next page appends only unseen ids',
+      setUp: () =>
+          when(
+            () => getTodos(
+              page: const PageRequest(page: 2, limit: 20),
+              query: any(named: 'query'),
+            ),
+          ).thenAnswer(
+            (_) async => Right(
+              PageResult(items: [_todo('2'), _todo('3')], hasMore: false),
+            ),
+          ),
+      build: build,
+      seed: () => loaded([_todo('1'), _todo('2')]),
+      act: (bloc) => bloc.add(const PagedListNextPageRequested()),
+      verify: (bloc) =>
+          expect(bloc.state.items.map((t) => t.id), ['1', '2', '3']),
+    );
+
     blocTest<TodoListBloc, TodoListState>(
       'create tracks the title length, never the title',
       setUp: () => when(

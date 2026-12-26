@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_all_template/core/network/api_client.dart';
 
 typedef ApiCall = ({
@@ -32,6 +33,8 @@ class FakeApiClient implements IApiClient {
     required JsonDecoder<T> decode,
     Map<String, Object?>? query,
     Map<String, String>? headers,
+    bool skipAuth = false,
+    CancelToken? cancelToken,
   }) => _send('GET', path, decode, query: query);
 
   @override
@@ -41,6 +44,8 @@ class FakeApiClient implements IApiClient {
     Object? body,
     Map<String, Object?>? query,
     Map<String, String>? headers,
+    bool skipAuth = false,
+    CancelToken? cancelToken,
   }) => _send('POST', path, decode, body: body, query: query);
 
   @override
@@ -50,6 +55,8 @@ class FakeApiClient implements IApiClient {
     Object? body,
     Map<String, Object?>? query,
     Map<String, String>? headers,
+    bool skipAuth = false,
+    CancelToken? cancelToken,
   }) => _send('PUT', path, decode, body: body, query: query);
 
   @override
@@ -59,6 +66,8 @@ class FakeApiClient implements IApiClient {
     Object? body,
     Map<String, Object?>? query,
     Map<String, String>? headers,
+    bool skipAuth = false,
+    CancelToken? cancelToken,
   }) => _send('PATCH', path, decode, body: body, query: query);
 
   @override
@@ -68,6 +77,8 @@ class FakeApiClient implements IApiClient {
     Object? body,
     Map<String, Object?>? query,
     Map<String, String>? headers,
+    bool skipAuth = false,
+    CancelToken? cancelToken,
   }) => _send('DELETE', path, decode, body: body, query: query);
 }
 

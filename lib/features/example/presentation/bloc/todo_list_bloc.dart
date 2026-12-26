@@ -41,46 +41,49 @@ class TodoListBloc extends PagedListBloc<Todo, TodoQuery> {
   final DeleteTodoUseCase _deleteTodo;
   final IAnalyticsService _analytics;
 
-  String? _listActionId;
+  @override
+  Object? onLoadStarted({required PagedListEvent event}) => switch (event) {
+    PagedListQueryChanged<TodoQuery>(:final query) => _analytics.trackAction(
+      name: 'todo_search',
+      parameters: {
+        'query_length': query.search.trim().length,
+        'only_open': query.onlyOpen,
+      },
+    ),
+    PagedListRefreshed() => _analytics.trackAction(name: 'todo_refresh'),
+    PagedListStarted() => _analytics.trackAction(name: 'todo_load'),
+    PagedListNextPageRequested() => _analytics.trackAction(
+      name: 'todo_load_more',
+    ),
+    _ => null,
+  };
 
   @override
-  void onLoadStarted({required PagedListEvent event}) {
-    _listActionId = switch (event) {
-      PagedListQueryChanged<TodoQuery>(:final query) => _analytics.trackAction(
-        name: 'todo_search',
-        parameters: {
-          'query_length': query.search.trim().length,
-          'only_open': query.onlyOpen,
-        },
-      ),
-      PagedListRefreshed() => _analytics.trackAction(name: 'todo_refresh'),
-      PagedListStarted() => _analytics.trackAction(name: 'todo_load'),
-      PagedListNextPageRequested() => _analytics.trackAction(
-        name: 'todo_load_more',
-      ),
-      _ => _listActionId,
-    };
-  }
+  void onLoadFailed({required Failure failure, Object? token}) =>
+      _analytics.trackError(
+        source: 'todo_list_load',
+        error: failure,
+        correlationId: token as String?,
+      );
 
   @override
-  void onLoadFailed({required Failure failure}) => _analytics.trackError(
-    source: 'todo_list_load',
-    error: failure,
-    correlationId: _listActionId,
-  );
+  Object? itemId({required Todo item}) => item.id;
 
   Future<void> _onMutation(TodoMutation event, Emitter<TodoListState> emit) =>
-      switch (event) {
-        TodoCreated() => _create(event, emit),
-        TodoToggled() => _toggle(event, emit),
-        TodoDeleted() => _delete(event, emit),
-      };
+      serialized(
+        () => switch (event) {
+          TodoCreated() => _create(event, emit),
+          TodoToggled() => _toggle(event, emit),
+          TodoDeleted() => _delete(event, emit),
+        },
+      );
 
   Future<void> _create(TodoCreated event, Emitter<TodoListState> emit) async {
     final correlationId = _analytics.trackAction(
       name: 'todo_create',
       parameters: {'title_length': event.title.trim().length},
     );
+    emit(state.copyWith(failure: () => null));
     final query = state.query;
     final result = await _createTodo(
       params: CreateTodoParams(title: event.title),
@@ -107,7 +110,10 @@ class TodoListBloc extends PagedListBloc<Todo, TodoQuery> {
   }
 
   Future<void> _toggle(TodoToggled event, Emitter<TodoListState> emit) async {
-    final original = event.todo;
+    final original = state.items.firstWhere(
+      (t) => t.id == event.todo.id,
+      orElse: () => event.todo,
+    );
     final toggled = original.copyWith(isDone: !original.isDone);
     final correlationId = _analytics.trackAction(
       name: 'todo_toggle',
@@ -140,6 +146,7 @@ class TodoListBloc extends PagedListBloc<Todo, TodoQuery> {
 
   Future<void> _delete(TodoDeleted event, Emitter<TodoListState> emit) async {
     final correlationId = _analytics.trackAction(name: 'todo_delete');
+    emit(state.copyWith(failure: () => null));
     final result = await _deleteTodo(id: event.id);
     emit(
       result.fold(

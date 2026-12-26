@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_all_template/core/error/app_exception.dart';
 import 'package:flutter_all_template/core/error/failure.dart';
 import 'package:flutter_all_template/core/generic/domain/entities/page.dart';
@@ -66,6 +68,55 @@ void main() {
       limit: any(named: 'limit'),
     ),
   ).thenAnswer((_) async => page);
+
+  group('cache races', () {
+    test(
+      'a stale first-page fetch never writes after a mutation cleared',
+      () async {
+        final slow = Completer<PageResult<TodoModel>>();
+        when(
+          () => remote.getTodos(page: _firstPage, query: const TodoQuery()),
+        ).thenAnswer((_) => slow.future);
+        when(() => remote.deleteTodo(id: '1')).thenAnswer((_) async {});
+
+        final fetch = repository.getTodos(page: _firstPage);
+        await repository.deleteTodo(id: '1');
+        slow.complete(PageResult(items: [_todo('1')], hasMore: false));
+        await fetch;
+
+        verify(() => local.clear()).called(1);
+        verifyNever(
+          () => local.saveFirstPage(
+            query: any(named: 'query'),
+            limit: any(named: 'limit'),
+            result: any(named: 'result'),
+          ),
+        );
+      },
+    );
+
+    test(
+      'an unexpected cache error does not fail a successful fetch',
+      () async {
+        when(
+          () => remote.getTodos(page: _firstPage, query: const TodoQuery()),
+        ).thenAnswer(
+          (_) async => PageResult(items: [_todo('1')], hasMore: false),
+        );
+        when(
+          () => local.saveFirstPage(
+            query: any(named: 'query'),
+            limit: any(named: 'limit'),
+            result: any(named: 'result'),
+          ),
+        ).thenThrow(StateError('boom'));
+
+        final result = await repository.getTodos(page: _firstPage);
+
+        expect(result.isRight(), isTrue);
+      },
+    );
+  });
 
   group('getTodos', () {
     test('returns remote items and caches the first page', () async {

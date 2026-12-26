@@ -22,6 +22,7 @@ analyzer:
     - "**/*.mocks.dart" # mockito
     - lib/config/constants/gen/** # flutter_gen + locale keys
     - bricks/** # Mason templates (contain mustache syntax)
+    - build/** # Build output incl. SwiftPM checkouts (build/ios/SourcePackages)
 
 # The spacing rules push `flutter_screenutil` extensions (`16.allPadding`,
 # `8.verticalGap`), which the barebones template no longer ships.
@@ -39,6 +40,7 @@ linter:
   # `// ignore: rule_name` or globally here.
   rules:
     # === STYLE & CONSISTENCY ===
+    prefer_initializing_formals: false # Dart 3.12 private named formals exceed analyzer 8.4.0 used by build_runner/custom_lint.
     prefer_relative_imports: true
     avoid_print: true # Disallows using print(), prefer logger.
     prefer_single_quotes: true # Enforces single quotes for strings.

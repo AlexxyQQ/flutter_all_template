@@ -1,6 +1,53 @@
 import 'package:mason/mason.dart';
 
 void run(HookContext context) {
+  const reservedKeywords = <String>{
+    'abstract',
+    'as',
+    'assert',
+    'break',
+    'case',
+    'catch',
+    'class',
+    'const',
+    'continue',
+    'default',
+    'do',
+    'else',
+    'enum',
+    'extends',
+    'extension',
+    'external',
+    'false',
+    'final',
+    'finally',
+    'for',
+    'fun',
+    'if',
+    'in',
+    'interface',
+    'is',
+    'new',
+    'null',
+    'object',
+    'package',
+    'rethrow',
+    'return',
+    'super',
+    'switch',
+    'this',
+    'throw',
+    'true',
+    'try',
+    'typealias',
+    'typeof',
+    'val',
+    'var',
+    'void',
+    'when',
+    'while',
+    'with',
+  };
   final vars = context.vars;
   final logger = context.logger;
 
@@ -12,6 +59,12 @@ void run(HookContext context) {
       'only letters, digits, "_" or "-" (it becomes the Dart package name).',
     );
   }
+  if (reservedKeywords.contains(appName)) {
+    _fail(
+      context,
+      'app_name "$appName" is a reserved Dart or Kotlin keyword.',
+    );
+  }
   final appOrg = (vars['app_org'] as String).trim();
   if (!RegExp(r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$')
       .hasMatch(appOrg)) {
@@ -19,6 +72,14 @@ void run(HookContext context) {
       context,
       'app_org "$appOrg" must be a reverse-domain identifier such as '
       'com.example (letters, digits, "_" and at least one ".").',
+    );
+  }
+  final badOrgSegment = appOrg.split('.').where(reservedKeywords.contains);
+  if (badOrgSegment.isNotEmpty) {
+    _fail(
+      context,
+      'app_org "$appOrg" contains a reserved Dart or Kotlin keyword: '
+      '"${badOrgSegment.first}".',
     );
   }
 

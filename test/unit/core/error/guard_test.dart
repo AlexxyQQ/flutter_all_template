@@ -89,4 +89,37 @@ void main() {
     expect(result.getLeft().toNullable(), const Failure.unknown());
     expect(reported, same(error));
   });
+
+  test(
+    'internal AppExceptions are reported, expected ones stay quiet',
+    () async {
+      final reported = <Object>[];
+      const cause = FormatException('bad json');
+      final reportable = <AppException>[
+        const ParseException(cause: cause),
+        const StorageException(),
+        const UnknownException(),
+      ];
+      final quiet = <AppException>[
+        const NetworkException(),
+        const RequestTimeoutException(),
+        const CacheMissException(),
+        const PermissionException(),
+        const ServerException(statusCode: 500),
+      ];
+
+      await runZoned(
+        () async {
+          for (final e in [...reportable, ...quiet]) {
+            await guard<void>(() async => throw e);
+          }
+        },
+        zoneValues: {
+          GuardErrorHook: (Object error, StackTrace _) => reported.add(error),
+        },
+      );
+
+      expect(reported, [cause, reportable[1], reportable[2]]);
+    },
+  );
 }

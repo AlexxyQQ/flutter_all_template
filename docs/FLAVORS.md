@@ -1,9 +1,10 @@
 # Flavors & compile-time configuration
 
 The template has three flavors — `dev`, `staging`, `prod` — implemented as
-**compile-time configuration**: each flavor is a JSON file passed to Flutter with
-`--dart-define-from-file`. There are no native Android `productFlavors` or iOS schemes
-yet (see "Native flavors" below).
+**runtime configuration**: each flavor is a JSON file passed to Flutter with
+`--dart-define-from-file`. All three flavors share a **single `applicationId` / bundle ID**,
+so they cannot be installed side by side. There are no native Android `productFlavors` or
+iOS schemes (see "Native flavors" below, to add them).
 
 ## Files
 
@@ -93,7 +94,10 @@ GitHub Actions (see `docs/CI_CD.md`):
 
 ## Native flavors (not set up yet)
 
-To install dev/staging/prod side by side you need different application IDs:
+Today `flutter build --dart-define-from-file=env/<flavor>.json` only changes Dart constants;
+the Android `applicationId` and iOS bundle ID are the same for every flavor. If you want
+dev/staging/prod installed side by side (or separate Firebase apps), add Gradle
+`productFlavors` and Xcode schemes. You need different application IDs:
 
 - **Android:** add `flavorDimensions += "env"` and `productFlavors { create("dev") { applicationIdSuffix = ".dev"; resValue("string", "app_name", "App Dev") } … }` to `android/app/build.gradle.kts`, then build with `--flavor dev`.
 - **iOS:** create `Debug-dev`/`Release-dev`… build configurations and a scheme per flavor in Xcode, each with its own `PRODUCT_BUNDLE_IDENTIFIER`.

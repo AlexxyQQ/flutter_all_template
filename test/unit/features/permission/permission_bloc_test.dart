@@ -132,6 +132,34 @@ void main() {
   });
 
   group('PermissionRequested', () {
+    test(
+      'a resume check queued during a request cannot overwrite it',
+      () async {
+        when(
+          () => permissions.request(permission: AppPermission.camera),
+        ).thenAnswer((_) => prompt.future);
+        when(
+          () => permissions.check(permission: AppPermission.camera),
+        ).thenAnswer((_) async => const Right(AppPermissionStatus.granted));
+        final bloc = build()
+          ..add(const PermissionRequested(AppPermission.camera));
+        await pumpEventQueue();
+
+        bloc.add(const PermissionChecked(AppPermission.camera));
+        await pumpEventQueue();
+        verifyNever(() => permissions.check(permission: AppPermission.camera));
+
+        prompt.complete(const Right(AppPermissionStatus.denied));
+        await pumpEventQueue();
+
+        verify(
+          () => permissions.check(permission: AppPermission.camera),
+        ).called(1);
+        expect(bloc.state.isGranted(AppPermission.camera), isTrue);
+        await bloc.close();
+      },
+    );
+
     blocTest<PermissionBloc, PermissionState>(
       'marks the permission as requesting, then stores the result',
       setUp: () =>

@@ -17,4 +17,25 @@ void main() {
 
     expect(failure.displayText, 'common.errors.network.case400');
   });
+
+  test(
+    'displayText falls back to the message key for a blank server message',
+    () {
+      const failure = Failure(
+        messageKey: 'common.errors.network.case400',
+        serverMessage: '   ',
+      );
+
+      expect(failure.displayText, 'common.errors.network.case400');
+    },
+  );
+
+  test('displayText trims and caps a very long server message', () {
+    final failure = Failure(
+      messageKey: 'common.errors.network.case400',
+      serverMessage: '  ${'x' * 500}  ',
+    );
+
+    expect(failure.displayText, '${'x' * 200}…');
+  });
 }

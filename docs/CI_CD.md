@@ -10,8 +10,8 @@ app, never runs an emulator or Maestro, and never uses macOS runners (10x minute
 
 | What | Where | Trigger | Cost |
 |---|---|---|---|
-| Format, analyze, custom_lint, tests, brick generation smoke test | GitHub Actions, Linux (`ci.yml`) | pull request or push to `main` touching code; manual | about 5-8 min per run |
-| OSV dependency scan | GitHub Actions, Linux (`security.yml`) | weekly + manual | about 1 min per run |
+| Format, analyze, custom_lint, tests, brick generation check | GitHub Actions, Linux (`ci.yml`) | every pull request, every push to `main`; manual | about 5-8 min per run |
+| OSV dependency scan + gitleaks secret scan (full history) | GitHub Actions, Linux (`security.yml`) | weekly + manual | about 1-2 min per run |
 | Dependency updates | Dependabot | monthly, grouped (4 PRs max) | triggers `ci.yml` a few times a month |
 | Android APK / AAB | Your machine (`scripts/release.sh`) | you run it | 0 GitHub minutes |
 | iOS IPA | Codemagic, `mac_mini_m2` (`codemagic.yaml`) | manual / API only | free tier: about 500 min/month, a build is about 10-20 min |
@@ -20,16 +20,24 @@ app, never runs an emulator or Maestro, and never uses macOS runners (10x minute
 Estimated GitHub usage: about 15 PRs x 7 min + 4 scans = roughly 110-150 Linux min/month,
 far below the 2,000 free. The old setup also ran a full-history gitleaks job, about 2-3x more.
 
-Secret scanning: `gitleaks-action` was removed because it needs a paid license for
-organization repos. Run `gitleaks detect --config .gitleaks.toml` locally or as a
+Secret scanning: `gitleaks-action` needs a paid license for organization repos, so
+`security.yml` downloads the free gitleaks CLI (pinned version, SHA-256 verified) and runs
+`gitleaks detect --config .gitleaks.toml --redact --verbose` over the full history. To bump it,
+change `GITLEAKS_VERSION` and `GITLEAKS_SHA256` together. You can also run it locally or as a
 pre-commit hook (`gitleaks protect --staged`), and enable GitHub secret scanning/push
 protection in repo settings where available.
+
+Dependencies: `ci.yml` installs with `flutter pub get --enforce-lockfile`, so CI fails if
+`pubspec.yaml` and `pubspec.lock` disagree. Commit the updated `pubspec.lock` with every
+dependency change.
 
 ## Releasing Android (local)
 
 One-time: create the keystore and `android/key.properties` (`docs/CODE_SIGNING.md`),
 copy `env/<flavor>.example.json` to `env/<flavor>.json`, install and log in the GitHub CLI
 (`gh auth login`).
+Without `android/key.properties`, release builds fail on purpose (they never fall back to the debug key). For a local,
+non-publishable release build pass `-Pallow-debug-signing=true` to Gradle.
 
 1. Bump `version:` in `pubspec.yaml`, commit and **push** (the release tags that commit).
 2. Preview: `bash scripts/release.sh prod --dry-run` (builds and uploads nothing).
@@ -84,7 +92,8 @@ or the release does not exist).
 ## Keeping GitHub minutes low
 
 - Do not add push triggers, matrix builds, macOS runners or release builds to workflows.
-- Doc-only changes are skipped by `paths-ignore`; new pushes cancel older runs.
+- CI has no `paths-ignore` (a required check must not hang pending on docs-only PRs). New pushes to a
+  PR branch cancel its older runs; runs on `main` are never cancelled.
 - Batch work into fewer, larger PRs; use draft PRs and run `rps check` locally first.
 - Do not upload artifacts (storage counts against the quota).
 - Check usage at GitHub > Settings > Billing > Usage.

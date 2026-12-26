@@ -1,4 +1,5 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../logger/data/app_logger.dart';
@@ -24,12 +25,18 @@ class FirebaseAnalyticsDestination implements IAnalyticsDestination {
 
   @override
   Future<void> setUserId({required String? userId}) async {
-    await _analytics.setUserId(id: userId);
     _userId = userId;
+    if (Firebase.apps.isEmpty) {
+      return;
+    }
+    await _analytics.setUserId(id: userId);
   }
 
   @override
   Future<void> send({required List<AnalyticsEvent> events}) async {
+    if (Firebase.apps.isEmpty) {
+      return;
+    }
     var skipped = 0;
     for (final event in events) {
       if (event.userId != _userId) {
@@ -43,12 +50,15 @@ class FirebaseAnalyticsDestination implements IAnalyticsDestination {
           parameters: parameters,
         );
       } else {
-        await _analytics.logEvent(name: event.name, parameters: parameters);
+        await _analytics.logEvent(
+          name: _mapper.eventName(event: event),
+          parameters: parameters,
+        );
       }
     }
     if (skipped > 0) {
-      AppLogger.debug(
-        'Skipped $skipped events queued under another user',
+      AppLogger.warning(
+        'Dropped $skipped events queued under another user',
         name: 'FirebaseAnalytics',
       );
     }

@@ -21,7 +21,7 @@ scripts:
   lint:comments: dart run tool/comment_lint.dart
   lint:rules: dart run tool/rule_lint.dart
   lint: rps lint:comments ; rps lint:rules
-  check: rps lint ; rps gen ; dart format --output=none --set-exit-if-changed lib test ; flutter analyze ; flutter test
+  check: rps lint ; rps gen ; dart format --output=none --set-exit-if-changed lib test ; flutter analyze ; dart run custom_lint ; flutter test
 
   #============================================================
   # 🧬 Code Generation (generated files are git-ignored)
@@ -31,10 +31,12 @@ scripts:
   # brick:repo-only
   brick: dart run tool/sync_brick.dart
   # brick:end
+  # brick:if use_firebase
   # Create the git-ignored Firebase config from the tracked *.example files (never overwrites)
   firebase:init: bash scripts/firebase_init.sh
+  # brick:end
   gen:changed: dart run tool/build_changed.dart
-  gen:keys: dart run easy_localization:generate -S assets/translations -f keys -O lib/config/constants/gen -o locale_keys.g.dart
+  gen:keys: dart run easy_localization:generate -S assets/translations -s en-GB.json -f keys -O lib/config/constants/gen -o locale_keys.g.dart ; dart format lib/config/constants/gen
   watch: rps gen:keys ; dart run build_runner watch --delete-conflicting-outputs
   icons: dart run splash_master create ; dart run icons_launcher:create
 

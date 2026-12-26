@@ -22,7 +22,11 @@ while [ $# -gt 0 ]; do
     dev|staging|prod) FLAVOR="$1" ;;
     --aab) AAB=1 ;;
     --dry-run) DRY=1 ;;
-    --notes) shift; NOTES="${1:-}" ;;
+    --notes)
+      [ $# -ge 2 ] || { echo "ERROR: --notes requires a value" >&2; usage; }
+      shift
+      NOTES="$1"
+      ;;
     -h|--help) usage 0 ;;
     *) echo "Unknown argument: $1" >&2; usage ;;
   esac
@@ -41,8 +45,8 @@ fail() { echo "ERROR: $*" >&2; exit 1; }
 check() { if [ "$DRY" = 1 ]; then echo "WARN: $*" >&2; else fail "$*"; fi; }
 
 # --- Version and names ------------------------------------------------------
-APP="$(sed -n 's/^name:[[:space:]]*//p' pubspec.yaml | head -n1 | tr -d '\r')"
-FULL="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n1 | tr -d '\r')"
+APP="$(sed -n 's/^name:[[:space:]]*//p' pubspec.yaml | head -n1 | tr -d '\r' | sed -E 's/[[:space:]]+#.*$//; s/[[:space:]]+$//; s/^"([^"]*)"$/\1/; s/^'\''([^'\'']*)'\''$/\1/')"
+FULL="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n1 | tr -d '\r' | sed -E 's/[[:space:]]+#.*$//; s/[[:space:]]+$//; s/^"([^"]*)"$/\1/; s/^'\''([^'\'']*)'\''$/\1/')"
 VERSION="${FULL%%+*}"                     # 1.2.3+4 -> 1.2.3
 [ -n "$APP" ] && [ -n "$VERSION" ] || fail "cannot read name/version from pubspec.yaml"
 
@@ -56,7 +60,7 @@ echo "Releasing $APP $FULL ($FLAVOR) as $TAG"
 
 # --- Safety checks ----------------------------------------------------------
 [ -f "$ENV_FILE" ] || check "$ENV_FILE not found (copy env/$FLAVOR.example.json)"
-[ -f android/key.properties ] || check "android/key.properties missing: the build would be signed with the DEBUG key (docs/CODE_SIGNING.md)"
+[ -f android/key.properties ] || check "android/key.properties missing: release builds require a signing keystore (docs/CODE_SIGNING.md)"
 [ -z "$(git status --porcelain)" ] || check "git working tree is not clean"
 if grep -qE '^[[:space:]]+firebase_core:' pubspec.yaml; then
   # Firebase config is git-ignored; a placeholder would ship an app that cannot reach Firebase.
@@ -71,18 +75,29 @@ if grep -qE '^[[:space:]]+firebase_core:' pubspec.yaml; then
 fi
 build_commit="$(git rev-parse HEAD)"
 check_release_tag() {
-  # ls-remote includes a peeled ^{} entry for annotated tags.
-  local refs target
-  refs="$(git ls-remote "$release_url" "refs/tags/$TAG" "refs/tags/$TAG^{}")" || fail "cannot verify release tag $TAG"
-  target="$(awk 'NF == 2 { sha=$1 } END { print sha }' <<< "$refs")"
-  [ -z "$target" ] || [ "$target" = "$build_commit" ] || fail "$TAG points to $target, but this build is from $build_commit"
-  tag_exists="${target:+yes}"
+  local ref_info obj_type obj_sha target status=0
+  ref_info="$(gh api "repos/$REPO/git/matching-refs/tags/$TAG" --jq ".[] | select(.ref == \"refs/tags/$TAG\") | .object.type + \" \" + .object.sha" 2>&1)" || status=$?
+  if [ "$status" -ne 0 ]; then
+    fail "cannot verify release tag $TAG: $ref_info"
+  fi
+  if [ -z "$ref_info" ]; then
+    tag_exists=""
+    return
+  fi
+  read -r obj_type obj_sha <<< "$ref_info"
+  if [ "$obj_type" = "tag" ]; then
+    target="$(gh api "repos/$REPO/git/tags/$obj_sha" --jq '.object.sha')" || fail "cannot peel annotated tag $TAG"
+  else
+    target="$obj_sha"
+  fi
+  [ "$target" = "$build_commit" ] || fail "$TAG points to $target, but this build is from $build_commit"
+  tag_exists="yes"
 }
 if [ "$DRY" = 0 ]; then
   command -v gh >/dev/null || fail "GitHub CLI (gh) not installed"
   gh auth status >/dev/null 2>&1 || fail "not logged in: run 'gh auth login'"
   [ -n "$(git branch -r --contains HEAD)" ] || fail "HEAD is not pushed; push your commit first"
-  release_url="$(gh repo view --json url --jq .url)"
+  REPO="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
   check_release_tag
   if gh release view "$TAG" >/dev/null 2>&1; then
     echo "Release $TAG exists; artifacts will be re-uploaded (--clobber)."
@@ -92,7 +107,7 @@ fi
 # --- Build ------------------------------------------------------------------
 run flutter pub get
 run dart run build_runner build --delete-conflicting-outputs
-run dart run easy_localization:generate -S assets/translations -f keys \
+run dart run easy_localization:generate -S assets/translations -s en-GB.json -f keys \
   -O lib/config/constants/gen -o locale_keys.g.dart
 
 BUILD_FLAGS=(--release --obfuscate "--split-debug-info=$SYMBOLS_DIR" "--dart-define-from-file=$ENV_FILE")
@@ -118,7 +133,7 @@ if [ "$DRY" = 0 ]; then
   check_release_tag
   if [ -z "$tag_exists" ]; then
     # Atomically claim the tag. A concurrently created tag fails this request.
-    gh api --method POST 'repos/{owner}/{repo}/git/refs' -f "ref=refs/tags/$TAG" -f "sha=$build_commit" >/dev/null
+    gh api --method POST "repos/$REPO/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$build_commit" >/dev/null
   fi
 fi
 if [ "$DRY" = 0 ] && gh release view "$TAG" >/dev/null 2>&1; then

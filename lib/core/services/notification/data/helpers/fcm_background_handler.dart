@@ -12,9 +12,12 @@ abstract final class FcmBackgroundHandler {
   @pragma('vm:entry-point')
   static Future<void> handle(RemoteMessage message) async {
     try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
+      final options = DefaultFirebaseOptions.currentPlatform;
+      if (options.appId.startsWith('YOUR_') ||
+          options.projectId.startsWith('YOUR_')) {
+        return;
+      }
+      await Firebase.initializeApp(options: options);
 
       final enabled =
           await SharedPreferencesAsync().getBool(

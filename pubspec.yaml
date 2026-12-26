@@ -6,8 +6,8 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.10.4
-  flutter: ^3.38.5
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
 
 dependencies:
   # ============================================================
@@ -124,6 +124,11 @@ flutter_gen:
 
 flutter:
   uses-material-design: true
+
+  # Debug iOS devices through LLDB. With this off, Flutter drives Xcode via
+  # automation instead, which fails when Xcode is open ("Can't get object").
+  config:
+    enable-lldb-debugging: true
 
   # Asset directories
   # NOTE: `env/` is intentionally NOT an asset. Configuration is compiled in with

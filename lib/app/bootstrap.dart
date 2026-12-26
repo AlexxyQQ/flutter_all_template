@@ -20,9 +20,13 @@ import '../core/session/session.dart';
 import '../features/app_settings/domain/usecases/get_app_preferences_use_case.dart';
 import 'di/service_locator.dart';
 import 'error/app_error_reporter.dart';
+import 'error/startup_error_app.dart';
 import 'observers/app_bloc_observer.dart';
 
 abstract final class Bootstrap {
+  static const Duration _analyticsInitTimeout = Duration(seconds: 3);
+  static const Duration _notificationInitTimeout = Duration(seconds: 5);
+
   static Future<void> run({
     required FutureOr<Widget> Function(GetIt locator) builder,
     Future<void> Function()? initializers,
@@ -41,56 +45,81 @@ abstract final class Bootstrap {
         WidgetsFlutterBinding.ensureInitialized();
         errors.install();
         Bloc.observer = const AppBlocObserver();
-        AppEnv.validate();
-
-        await EasyLocalization.ensureInitialized();
-
-        await initializers?.call();
-
-        await configureInjection(locator: locator);
-        final session = locator<ISessionManager>();
-        await session.restore();
-
-        final analytics = locator<IAnalyticsService>();
-        await analytics.initialize();
-        locator<AnalyticsLifecycleObserver>().install();
-        session.registerLogoutHook(hook: analytics.clearIdentity);
-        if (session.status == SessionStatus.unauthenticated) {
-          await analytics.clearIdentity();
-        }
-        // brick:if use_notifications
         try {
-          await locator<NotificationService>().initialize();
-        } catch (error, stackTrace) {
-          AppLogger.error(
-            'NotificationService initialization failed',
-            error: error,
-            stackTrace: stackTrace,
-            name: 'Bootstrap',
+          AppEnv.validate();
+
+          await EasyLocalization.ensureInitialized();
+
+          await initializers?.call();
+
+          await configureInjection(locator: locator);
+          final session = locator<ISessionManager>();
+          await session.restore();
+
+          final analytics = locator<IAnalyticsService>();
+          try {
+            await analytics.initialize().timeout(_analyticsInitTimeout);
+          } catch (error, stackTrace) {
+            AppLogger.error(
+              'Analytics initialization failed or timed out',
+              error: error,
+              stackTrace: stackTrace,
+              name: 'Bootstrap',
+            );
+          }
+          locator<AnalyticsLifecycleObserver>().install();
+          session.registerLogoutHook(hook: analytics.clearIdentity);
+          if (session.status == SessionStatus.unauthenticated) {
+            try {
+              await analytics.clearIdentity().timeout(_analyticsInitTimeout);
+            } catch (error, stackTrace) {
+              AppLogger.error(
+                'Analytics identity reset failed or timed out',
+                error: error,
+                stackTrace: stackTrace,
+                name: 'Bootstrap',
+              );
+            }
+          }
+          // brick:if use_notifications
+          try {
+            await locator<NotificationService>().initialize().timeout(
+              _notificationInitTimeout,
+            );
+          } catch (error, stackTrace) {
+            AppLogger.error(
+              'NotificationService initialization failed',
+              error: error,
+              stackTrace: stackTrace,
+              name: 'Bootstrap',
+            );
+          }
+          // brick:end
+
+          final startLocale = AppLocales.resolveStart(
+            savedTag: locator<GetAppPreferencesUseCase>()().localeTag,
+            deviceLocale: PlatformDispatcher.instance.locale,
           );
-        }
-        // brick:end
 
-        final startLocale = AppLocales.resolveStart(
-          savedTag: locator<GetAppPreferencesUseCase>()().localeTag,
-          deviceLocale: PlatformDispatcher.instance.locale,
-        );
-
-        runApp(
-          EasyLocalization(
-            supportedLocales: AppLocales.appLocales,
-            // ignore: avoid_hardcoded_strings_in_widgets
-            path: 'assets/translations',
-            fallbackLocale: AppLocales.fallback,
-            startLocale: startLocale,
-            saveLocale: false,
-            useFallbackTranslations: true,
-            child: RepositoryProvider<GetIt>.value(
-              value: locator,
-              child: await builder(locator),
+          runApp(
+            EasyLocalization(
+              supportedLocales: AppLocales.appLocales,
+              // ignore: avoid_hardcoded_strings_in_widgets
+              path: 'assets/translations',
+              fallbackLocale: AppLocales.fallback,
+              startLocale: startLocale,
+              saveLocale: false,
+              useFallbackTranslations: true,
+              child: RepositoryProvider<GetIt>.value(
+                value: locator,
+                child: await builder(locator),
+              ),
             ),
-          ),
-        );
+          );
+        } catch (error, stackTrace) {
+          errors.onZoneError(error, stackTrace);
+          runApp(const StartupErrorApp());
+        }
       },
       errors.onZoneError,
       zoneValues: {AppLogger: appLogger, GuardErrorHook: errors.onGuardError},

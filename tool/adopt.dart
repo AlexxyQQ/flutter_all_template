@@ -44,11 +44,16 @@ dependencies:
     final app = Directory(Directory(paths.single).resolveSymbolicLinksSync());
     final lib = Directory.fromUri(app.uri.resolve('lib/'));
     final pubspec = File.fromUri(app.uri.resolve('pubspec.yaml'));
-    if (!lib.existsSync() ||
-        !pubspec.existsSync() ||
-        !RegExp(
-          r'\bsdk\s*:\s*flutter\b',
-        ).hasMatch(pubspec.readAsStringSync())) {
+    final isFlutter =
+        pubspec.existsSync() &&
+        RegExp(r'\bsdk\s*:\s*flutter\b').hasMatch(
+          pubspec
+              .readAsStringSync()
+              .split('\n')
+              .where((line) => !line.trimLeft().startsWith('#'))
+              .join('\n'),
+        );
+    if (!lib.existsSync() || !isFlutter) {
       throw const FormatException(
         'Choose an existing Flutter project with lib/ and pubspec.yaml.',
       );
@@ -62,8 +67,9 @@ dependencies:
     );
     if (existing != FileSystemEntityType.notFound) {
       if (existing == FileSystemEntityType.directory &&
-          const [
-            'run.dart',
+          [
+            ...scripts.values,
+            'pubspec.yaml',
             'comment_baseline.json',
             'rule_baseline.json',
           ].every(

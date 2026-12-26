@@ -1,6 +1,9 @@
 # Maestro workspace config. Run: `rps maestro` (or `maestro test .maestro/flows`).
 # Flows run in filename order; files starting with `_` (in _shared/) are
 # helpers and are not run on their own.
+# Pass APP_ID via env or `-e`:
+#   Android (default in scripts/maestro.sh): com.alexxy.flutter_all_template
+#   iOS: maestro test -e APP_ID=com.alexxy.flutterAllTemplate .maestro/flows
 flows:
   - flows/*.yaml
 # Android + iOS share the same flows: ids come from Semantics(identifier:),

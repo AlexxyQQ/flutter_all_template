@@ -1,5 +1,5 @@
 # Smoke: app launches, splash hands over to Home.
-appId: com.alexxy.flutter_all_template
+appId: ${APP_ID}
 tags: [smoke]
 ---
 - runFlow: _shared/launch.yaml

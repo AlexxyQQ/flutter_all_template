@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_all_template/core/error/app_exception.dart';
 import 'package:flutter_all_template/core/error/failure.dart';
+// brick:if use_notifications
 import 'package:flutter_all_template/core/services/notification/domain/notification_permission_api.dart';
+// brick:end
 import 'package:flutter_all_template/core/storage/key_value_stores.dart';
 import 'package:flutter_all_template/features/permission/data/data_sources/permission_platform_data_source.dart';
 import 'package:flutter_all_template/features/permission/data/repositories/permission_repository_impl.dart';
@@ -14,7 +16,9 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockPlatform extends Mock implements IPermissionPlatformDataSource {}
 
+// brick:if use_notifications
 class _MockNotifications extends Mock implements INotificationPermissionApi {}
+// brick:end
 
 class _MockPrefs extends Mock implements IPreferencesStore {}
 
@@ -23,15 +27,21 @@ void main() {
 
   group('PermissionRepositoryImpl', () {
     late _MockPlatform platform;
+    // brick:if use_notifications
     late _MockNotifications notifications;
+    // brick:end
     late PermissionRepositoryImpl repository;
 
     setUp(() {
       platform = _MockPlatform();
+      // brick:if use_notifications
       notifications = _MockNotifications();
+      // brick:end
       repository = PermissionRepositoryImpl(
         platform: platform,
+        // brick:if use_notifications
         notifications: notifications,
+        // brick:end
       );
     });
 
@@ -62,6 +72,7 @@ void main() {
       expect(result.getRight().toNullable(), AppPermissionStatus.limited);
     });
 
+    // brick:if use_notifications
     test('notification request delegates to the notification module', () async {
       when(notifications.requestPermission).thenAnswer((_) async => true);
 
@@ -100,6 +111,7 @@ void main() {
       expect(result.getRight().toNullable(), AppPermissionStatus.granted);
       verifyNever(() => platform.status(permission: any(named: 'permission')));
     });
+    // brick:end
 
     group('location', () {
       test('check reports the real permission while GPS is off', () async {

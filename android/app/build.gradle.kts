@@ -16,9 +16,11 @@ plugins {
 
 // ---------------------------------------------------------------------------
 // Release signing — reads android/key.properties (git-ignored).
-// See docs/CODE_SIGNING.md. If the file is missing, release builds fall back
-// to the DEBUG key so `flutter run --release` works locally; such builds can
-// NOT be uploaded to Google Play.
+// See docs/CODE_SIGNING.md. If the file is missing, release builds FAIL
+// (see the taskGraph check below) so a debug-signed APK/AAB is never produced
+// by accident. Debug builds and tests are unaffected. To test a release build
+// locally with the debug key, pass -Pallow-debug-signing=true (such builds can
+// NOT be uploaded to Google Play).
 // ---------------------------------------------------------------------------
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
@@ -63,22 +65,37 @@ android {
 
     buildTypes {
         release {
+            // The debug fallback only keeps configuration valid; the taskGraph
+            // check below refuses to actually run a release task with it.
             signingConfig =
-                if (hasReleaseKeystore) {
-                    signingConfigs.getByName("release")
-                } else {
-                    logger.warn(
-                        "WARNING: android/key.properties not found — the release build is " +
-                            "signed with the DEBUG key and cannot be published. " +
-                            "See docs/CODE_SIGNING.md.",
-                    )
-                    signingConfigs.getByName("debug")
-                }
+                signingConfigs.getByName(if (hasReleaseKeystore) "release" else "debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
+            )
+        }
+    }
+}
+
+// Fail closed: a release build without android/key.properties must not silently
+// fall back to the debug key. Checked on the task graph (not at configuration
+// time) so `assembleDebug`, tests and IDE sync still work without the file.
+gradle.taskGraph.whenReady {
+    val releaseTaskName = Regex("^(assemble|bundle|package|sign|validateSigning).*Release.*$")
+    val buildsRelease = allTasks.any { it.project == project && releaseTaskName.matches(it.name) }
+    if (buildsRelease && !hasReleaseKeystore) {
+        if (project.findProperty("allow-debug-signing") == "true") {
+            logger.warn(
+                "WARNING: android/key.properties not found — release signed with the " +
+                    "DEBUG key (-Pallow-debug-signing=true). Not publishable.",
+            )
+        } else {
+            throw GradleException(
+                "android/key.properties not found: refusing to sign a release build with " +
+                    "the debug key. Create the keystore (docs/CODE_SIGNING.md), or pass " +
+                    "-Pallow-debug-signing=true for a local, non-publishable release build.",
             )
         }
     }

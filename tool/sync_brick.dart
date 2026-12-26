@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-Future<void> main() => ProjectBrickSync.run();
+Future<void> main(List<String> args) => ProjectBrickSync.run(args: args);
 
 abstract final class ProjectBrickSync {
   static const String _brickDir = 'bricks/project_brick/__brick__';
@@ -31,10 +31,21 @@ abstract final class ProjectBrickSync {
   ];
 
   static final RegExp _marker = RegExp(
-    r'^(\s*|.+?\s+)(?://|#)\s*brick:(if|unless|end|repo-only)(?:\s+(\w+))?\s*$',
+    r'^(\s*|.+?\s+)(?:(?://|#)\s*brick:(if|unless|end|repo-only)(?:\s+(\w+))?|<!--\s*brick:(if|unless|end|repo-only)(?:\s+(\w+))?\s*-->)\s*$',
   );
 
-  static Future<void> run() async {
+  static final RegExp _masonTag = RegExp(
+    r'\{\{([#^/]\w+|app_name\.\w+\(\))\}\}',
+  );
+
+  static Future<void> run({List<String> args = const []}) async {
+    final checkOnly = args.length == 1 && args.single == '--check';
+    if (args.isNotEmpty && !checkOnly) {
+      stderr.writeln('Usage: dart run tool/sync_brick.dart [--check]');
+      exitCode = 64;
+      return;
+    }
+
     final files = await _trackedFiles();
     final output = <String, List<int>>{};
     final problems = <String>[];
@@ -67,24 +78,58 @@ abstract final class ProjectBrickSync {
       exit(2);
     }
 
-    final root = Directory(_brickDir);
-    if (root.existsSync()) {
-      root.deleteSync(recursive: true);
+    if (checkOnly) {
+      stdout.writeln('sync_brick check passed (${output.length} files).');
+      return;
     }
-    for (final entry in output.entries) {
-      File('$_brickDir/$_projectDir/${entry.key}')
-        ..createSync(recursive: true)
-        ..writeAsBytesSync(entry.value);
-    }
+
+    _writeAtomically(output);
     stdout.writeln('Wrote ${output.length} files to $_brickDir');
+  }
+
+  static void _writeAtomically(Map<String, List<int>> output) {
+    final root = Directory(_brickDir);
+    final parent = root.parent..createSync(recursive: true);
+    final staging = parent.createTempSync('.brick-sync-');
+    Directory? backup;
+    try {
+      for (final entry in output.entries) {
+        File('${staging.path}/$_projectDir/${entry.key}')
+          ..createSync(recursive: true)
+          ..writeAsBytesSync(entry.value);
+      }
+      if (root.existsSync()) {
+        final backupPath =
+            '${root.path}.bak-$pid-${DateTime.now().microsecondsSinceEpoch}';
+        backup = root.renameSync(backupPath);
+      }
+      try {
+        staging.renameSync(_brickDir);
+      } catch (_) {
+        if (backup != null && backup.existsSync() && !root.existsSync()) {
+          backup.renameSync(_brickDir);
+          backup = null;
+        }
+        rethrow;
+      }
+      if (backup != null && backup.existsSync()) {
+        try {
+          backup.deleteSync(recursive: true);
+        } on FileSystemException catch (e) {
+          stderr.writeln('Warning: could not remove ${backup.path}: $e');
+        }
+      }
+    } finally {
+      if (staging.existsSync()) {
+        staging.deleteSync(recursive: true);
+      }
+    }
   }
 
   static Future<List<String>> _trackedFiles() async {
     final result = await Process.run('git', <String>[
       'ls-files',
       '--cached',
-      '--others',
-      '--exclude-standard',
       '-z',
     ], stdoutEncoding: utf8);
     if (result.exitCode != 0) {
@@ -129,21 +174,39 @@ abstract final class ProjectBrickSync {
       if (prefix.isNotEmpty && !skipping) {
         out.write('$prefix$cr\n');
       }
-      final kind = match.group(2)!;
-      final name = match.group(3);
+      final kind = match.group(2) ?? match.group(4)!;
+      final name = match.group(3) ?? match.group(5);
       if (skipping && kind != 'end') {
         throw FormatException('brick:$kind inside brick:repo-only');
       }
       switch (kind) {
         case 'if':
-          open.add(name!);
+          if (name == null) {
+            throw const FormatException('brick:if requires a variable name');
+          }
+          open.add(name);
           out.write('{{#$name}}$cr\n');
         case 'unless':
-          open.add(name!);
+          if (name == null) {
+            throw const FormatException(
+              'brick:unless requires a variable name',
+            );
+          }
+          open.add(name);
           out.write('{{^$name}}$cr\n');
         case 'repo-only':
+          if (name != null) {
+            throw FormatException(
+              'brick:repo-only does not accept an argument ($name)',
+            );
+          }
           open.add(repoOnly);
         case _:
+          if (name != null) {
+            throw FormatException(
+              'brick:end does not accept an argument ($name)',
+            );
+          }
           if (open.isEmpty) {
             throw const FormatException('brick:end without an open section');
           }
@@ -171,18 +234,19 @@ abstract final class ProjectBrickSync {
             'name: {{app_name.snakeCase()}}',
           )
           .replaceFirst(
-            'description: "A new Flutter project."',
+            RegExp(r'^description: [^\r\n]*', multiLine: true),
             'description: "{{app_name.titleCase()}}"',
           );
     }
 
-    final stripped = result.replaceAll(
-      RegExp(r'\{\{[#^/]\w+\}\}|\{\{app_name\.\w+\(\)\}\}'),
-      '',
-    );
+    final stripped = result.replaceAll(_masonTag, '');
     if (stripped.contains('{{')) {
       if (_literalBraces.any((r) => r.hasMatch(path))) {
-        return '{{=<% %>=}}\n$result';
+        final converted = result.replaceAllMapped(
+          _masonTag,
+          (m) => '<%${m.group(1)}%>',
+        );
+        return _prependDelimiter(converted);
       }
       throw const FormatException(
         'contains a literal "{{" that Mason would treat as a template tag; '
@@ -190,6 +254,16 @@ abstract final class ProjectBrickSync {
       );
     }
     return result;
+  }
+
+  static String _prependDelimiter(String content) {
+    if (content.startsWith('#!')) {
+      final newline = content.indexOf('\n');
+      if (newline >= 0) {
+        return '${content.substring(0, newline + 1)}{{=<% %>=}}\n${content.substring(newline + 1)}';
+      }
+    }
+    return '{{=<% %>=}}\n$content';
   }
 
   static const String _projectReadme = '''# {{app_name.titleCase()}}
@@ -202,7 +276,7 @@ get_it + injectable, auto_route, Freezed, Material 3.
 ```bash
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs
-dart run easy_localization:generate -S assets/translations -f keys -O lib/config/constants/gen -o locale_keys.g.dart
+dart run easy_localization:generate -S assets/translations -s en-GB.json -f keys -O lib/config/constants/gen -o locale_keys.g.dart
 dart fix --apply && dart format .
 cp env/dev.example.json env/dev.json   # then edit BASE_URL
 flutter run --dart-define-from-file=env/dev.json

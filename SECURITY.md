@@ -41,10 +41,11 @@ bundle ID, Firebase protected with **App Check** and security rules.
 
 Guards:
 
-- **gitleaks** is run locally, not in CI (the GitHub action needs a paid licence for
-  organisation repos). `.gitleaks.toml` allowlists only the `YOUR_*` / `CHANGE_ME`
-  placeholders. Before pushing: `gitleaks detect --config .gitleaks.toml`, or install it as
-  a pre-commit hook with `gitleaks protect --staged --config .gitleaks.toml`.
+- **gitleaks** runs automatically in CI (`.github/workflows/security.yml`) using the
+  open-source CLI binary with SHA-256 checksum verification, and can also be run locally
+  before pushing: `gitleaks detect --config .gitleaks.toml --redact` (or as a pre-commit
+  hook with `gitleaks protect --staged --config .gitleaks.toml`). `.gitleaks.toml` scopes
+  `YOUR_*` / `CHANGE_ME` placeholder allowlists strictly to example/doc paths.
 - **OSV-Scanner** checks `pubspec.lock` for known-vulnerable dependencies in a weekly
   GitHub workflow (`.github/workflows/security.yml`); Dependabot keeps pub, Gradle and
   Actions dependencies current. GitHub Actions are pinned to commit SHAs.

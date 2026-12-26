@@ -1,6 +1,6 @@
 # To-dos happy path against the stub API (needs the stub + adb reverse;
 # `rps maestro` sets both up). Seed data: one todo named "Stub todo".
-appId: com.alexxy.flutter_all_template
+appId: ${APP_ID}
 tags: [todos]
 ---
 - runFlow: _shared/launch.yaml
@@ -12,6 +12,7 @@ tags: [todos]
 - tapOn:
     id: todo_title_field
 - inputText: 'Buy milk'
+- hideKeyboard
 - tapOn:
     id: todo_save_button
 - assertVisible: 'Buy milk'

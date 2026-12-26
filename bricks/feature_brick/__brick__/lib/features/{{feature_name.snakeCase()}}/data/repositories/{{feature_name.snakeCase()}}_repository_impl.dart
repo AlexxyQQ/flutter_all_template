@@ -4,7 +4,8 @@ import 'package:injectable/injectable.dart';
 {{/use_local_datasource}}import '../../../../core/error/guard.dart';
 import '../../../../core/error/typedef.dart';
 import '../../../../core/generic/domain/entities/page.dart';
-import '../../domain/entities/{{feature_name.snakeCase()}}.dart';
+{{#use_local_datasource}}import '../../../../core/services/logger/data/app_logger.dart';
+{{/use_local_datasource}}import '../../domain/entities/{{feature_name.snakeCase()}}.dart';
 {{#use_params}}import '../../domain/params/{{feature_name.snakeCase()}}_params.dart';
 {{/use_params}}import '../../domain/repositories/{{feature_name.snakeCase()}}_repository.dart';
 {{#use_local_datasource}}import '../data_sources/local/i_{{feature_name.snakeCase()}}_local_data_source.dart';
@@ -21,7 +22,9 @@ class {{feature_name.pascalCase()}}RepositoryImpl implements I{{feature_name.pas
     {{/use_local_datasource}}}) : _remote = remote{{#use_local_datasource}},
        _local = local{{/use_local_datasource}};
 
-  final I{{feature_name.pascalCase()}}RemoteDataSource _remote;
+{{#use_local_datasource}}  static const String _logName = '{{feature_name.pascalCase()}}Repository';
+
+{{/use_local_datasource}}  final I{{feature_name.pascalCase()}}RemoteDataSource _remote;
 {{#use_local_datasource}}  final I{{feature_name.pascalCase()}}LocalDataSource _local;
 {{/use_local_datasource}}
   @override
@@ -36,7 +39,7 @@ class {{feature_name.pascalCase()}}RepositoryImpl implements I{{feature_name.pas
       await _cache(() => _local.save{{feature_plural.pascalCase()}}(items: result.items));
       return result.map((model) => model.toEntity());
     } on AppException catch (e) {
-      if (!_isOffline(e)) {
+      if (!page.isFirst || !_isOffline(e)) {
         rethrow;
       }
       final cached = await _local.get{{feature_plural.pascalCase()}}();
@@ -93,7 +96,13 @@ class {{feature_name.pascalCase()}}RepositoryImpl implements I{{feature_name.pas
   static Future<void> _cache(Future<void> Function() write) async {
     try {
       await write();
-    } on StorageException {
+    } on StorageException catch (e, s) {
+      AppLogger.warning(
+        '{{feature_name.pascalCase()}} cache unavailable',
+        error: e,
+        stackTrace: s,
+        name: _logName,
+      );
     }
   }
 

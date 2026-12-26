@@ -23,15 +23,25 @@ Future<void> main(List<String> args) async {
     tools.uri.resolve('.dart_tool/package_config.json'),
   );
   if (!config.existsSync()) {
-    final pub = await Process.start(
-      Platform.resolvedExecutable,
-      ['pub', 'get'],
-      workingDirectory: tools.path,
-      mode: ProcessStartMode.inheritStdio,
-    );
-    exitCode = await pub.exitCode;
-    if (exitCode != 0) {
-      return;
+    final lock = File.fromUri(
+      tools.uri.resolve('.pub_get.lock'),
+    ).openSync(mode: FileMode.append);
+    try {
+      lock.lockSync(FileLock.blockingExclusive);
+      if (!config.existsSync()) {
+        final pub = await Process.start(
+          Platform.resolvedExecutable,
+          ['pub', 'get'],
+          workingDirectory: tools.path,
+          mode: ProcessStartMode.inheritStdio,
+        );
+        exitCode = await pub.exitCode;
+        if (exitCode != 0) {
+          return;
+        }
+      }
+    } finally {
+      lock.closeSync();
     }
   }
 

@@ -38,12 +38,6 @@ Future<void> run(HookContext context) async {
       appName,
     );
 
-    _replaceInFile(
-      'pubspec.yaml',
-      'A new Flutter project.',
-      'A new Flutter project — $appName.',
-    );
-
     _updateAndroidConfig(appOrg, appName);
     _updateIosBundleId(appOrg, appName);
     _setDisplayName(displayName, appName);
@@ -63,12 +57,17 @@ Future<void> run(HookContext context) async {
         _deleteFile(f);
         _deleteFile('$f.example');
       }
+      _deleteFile('scripts/firebase_init.sh');
     }
     if (!useNotifications) {
       _deleteDir('lib/core/services/notification');
       _deleteDir('test/unit/core/services/notification');
-      _deleteFile(
-          'test/unit/features/permission/permission_repository_test.dart');
+      _deleteFile('ios/Runner/Runner.entitlements');
+      _deleteFile('ios/Runner/RunnerRelease.entitlements');
+      _removeLinesMatching(
+        'ios/Runner.xcodeproj/project.pbxproj',
+        RegExp(r'CODE_SIGN_ENTITLEMENTS\s*='),
+      );
     }
     if (!usePermissions) {
       _deleteDir('lib/features/permission');
@@ -111,7 +110,7 @@ Future<void> run(HookContext context) async {
   context.logger.info('  ${step++}. flutter pub get');
   context.logger.info(
     '  ${step++}. dart run easy_localization:generate -S assets/translations '
-    '-f keys -O lib/config/constants/gen -o locale_keys.g.dart',
+    '-s en-GB.json -f keys -O lib/config/constants/gen -o locale_keys.g.dart',
   );
   context.logger.info(
     '  ${step++}. dart run build_runner build --delete-conflicting-outputs',
@@ -251,7 +250,9 @@ void _moveMainActivity(String packageId) {
   oldFile.deleteSync();
 
   var dir = oldFile.parent;
-  while (dir.path != kotlinRoot && dir.existsSync() && dir.listSync().isEmpty) {
+  while (dir.path.replaceAll('\\', '/') != kotlinRoot &&
+      dir.existsSync() &&
+      dir.listSync().isEmpty) {
     dir.deleteSync();
     dir = dir.parent;
   }
@@ -335,5 +336,17 @@ void _deleteDir(String path) {
   final dir = Directory(path);
   if (dir.existsSync()) {
     dir.deleteSync(recursive: true);
+  }
+}
+
+void _removeLinesMatching(String path, RegExp pattern) {
+  final file = File(path);
+  if (!file.existsSync()) {
+    return;
+  }
+  final lines = file.readAsLinesSync();
+  final filtered = lines.where((line) => !pattern.hasMatch(line)).toList();
+  if (filtered.length != lines.length) {
+    file.writeAsStringSync('${filtered.join('\n')}\n');
   }
 }

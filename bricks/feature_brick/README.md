@@ -103,7 +103,7 @@ test/widget/features/note/note_flow_test.dart   route, wrapper bloc, empty, erro
 1. Add your fields to the entity, model and params (and show them in `note_tile.dart`).
 2. `dart run build_runner build --delete-conflicting-outputs` (Freezed, JSON serialization, injectable
    registration and the auto_route routes).
-3. `dart run easy_localization:generate -S assets/translations -f keys -O lib/config/constants/gen -o locale_keys.g.dart`
+3. `dart run easy_localization:generate -S assets/translations -s en-GB.json -f keys -O lib/config/constants/gen -o locale_keys.g.dart`
    (the screen uses the new `LocaleKeys.features_note_*` constants).
 4. Translate the keys in the other `assets/translations/*.json` files.
 5. Adapt the API contract documented at the top of the remote data source.

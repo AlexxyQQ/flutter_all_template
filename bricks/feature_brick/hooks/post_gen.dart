@@ -44,14 +44,17 @@ Future<void> run(HookContext context) async {
       if (generateTests) testDir,
     ];
     final formatted = await Process.run(
-      'dart',
+      Platform.resolvedExecutable,
       ['format', ...targets],
-      runInShell: true,
     );
     if (formatted.exitCode != 0) {
       progress.fail('dart format failed');
-      throw ProcessException('dart', ['format', ...targets],
-          '${formatted.stdout}\n${formatted.stderr}', formatted.exitCode);
+      throw ProcessException(
+        Platform.resolvedExecutable,
+        ['format', ...targets],
+        '${formatted.stdout}\n${formatted.stderr}',
+        formatted.exitCode,
+      );
     }
   }
   progress.complete('Generated $featureDir');
@@ -125,7 +128,7 @@ Future<void> run(HookContext context) async {
         'and ${pascal}ListBloc')
     ..info('     with injectable, and the auto_route routes).')
     ..info('  3. dart run easy_localization:generate -S assets/translations '
-        '-f keys -O lib/config/constants/gen -o locale_keys.g.dart')
+        '-s en-GB.json -f keys -O lib/config/constants/gen -o locale_keys.g.dart')
     ..info('     (generates the LocaleKeys the new screen uses).')
     ..info('  4. Adapt the API contract documented in '
         '${snake}_remote_data_source.dart to your backend.')
@@ -156,10 +159,11 @@ bool _addApiPath(String constant, String value) {
   final end = start.single.end + close.start;
   final body = source.substring(start.single.end, end);
   final existing = RegExp(
-    'static const String $constant = ([^;]*);',
+    'static\\s+const\\s+(?:String\\s+)?$constant\\s*=\\s*([^;]*);',
   ).firstMatch(body);
   if (existing != null) {
-    return existing.group(1) == "'$value'";
+    final raw = existing.group(1)!.trim();
+    return raw == "'$value'" || raw == '"$value"';
   }
   final eol = source.contains('\r\n') ? '\r\n' : '\n';
   final blank = RegExp(r'\n[ \t]*\r?\n$').hasMatch(body) ? '' : eol;

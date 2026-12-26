@@ -133,5 +133,11 @@ String _path(HookContext context, String key, Object? raw, String plural) {
       '$key "$value" may only contain letters, digits, "_", "-" and "/".',
     );
   }
+  if (key == 'api_path' && (value == '/' || value.contains('//'))) {
+    _fail(
+      context,
+      '$key "$value" must not be "/" or contain "//".',
+    );
+  }
   return value;
 }
