@@ -63,9 +63,8 @@ void main() {
   setUp(() {
     tokenStore = _MockTokenStore();
     authority = _FakeAuthority();
-    when(
-      tokenStore.read,
-    ).thenAnswer((_) async => const AuthTokens(accessToken: 'secret-token'));
+    when(tokenStore.read)
+        .thenAnswer((_) async => const AuthTokens(accessToken: 'secret-token'));
     adapter = FakeHttpAdapter((_) async => jsonBody({}, 200));
     dio = Dio(BaseOptions(baseUrl: 'https://api.example.com/v1/'))
       ..httpClientAdapter = adapter

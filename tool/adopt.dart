@@ -18,9 +18,9 @@ abstract final class TemplateAdoption {
   static const manifest = '''name: flutter_template_tools
 publish_to: none
 environment:
-  sdk: ^3.10.4
+  sdk: ^3.14.0
 dependencies:
-  analyzer: ^8.4.0
+  analyzer: ^14.0.0
   cryptography: ^2.9.0
 ''';
   static const scripts = {
@@ -84,21 +84,17 @@ dependencies:
     }
 
     final source = File.fromUri(Platform.script).parent;
-    final stage = await Directory(
-      app.uri.toFilePath(),
-    ).createTemp('.flutter-template-install-');
+    final stage = await Directory(app.uri.toFilePath())
+        .createTemp('.flutter-template-install-');
     try {
       for (final entry in scripts.entries) {
-        File.fromUri(
-          source.uri.resolve(entry.key),
-        ).copySync(File.fromUri(stage.uri.resolve(entry.value)).path);
+        File.fromUri(source.uri.resolve(entry.key))
+            .copySync(File.fromUri(stage.uri.resolve(entry.value)).path);
       }
-      File.fromUri(
-        stage.uri.resolve('pubspec.yaml'),
-      ).writeAsStringSync(manifest);
-      File.fromUri(
-        stage.uri.resolve('.gitignore'),
-      ).writeAsStringSync('.dart_tool/\n');
+      File.fromUri(stage.uri.resolve('pubspec.yaml'))
+          .writeAsStringSync(manifest);
+      File.fromUri(stage.uri.resolve('.gitignore'))
+          .writeAsStringSync('.dart_tool/\n');
 
       await run(
         args: ['pub', 'get', if (args.contains('--offline')) '--offline'],
@@ -124,11 +120,10 @@ dependencies:
         final baseline = entry.key == 'comment'
             ? commentBaseline(inventory: inventory as List<dynamic>)
             : inventory as Map<String, dynamic>;
-        File.fromUri(
-          stage.uri.resolve('${entry.key}_baseline.json'),
-        ).writeAsStringSync(
-          '${const JsonEncoder.withIndent('  ').convert(baseline)}\n',
-        );
+        File.fromUri(stage.uri.resolve('${entry.key}_baseline.json'))
+            .writeAsStringSync(
+              '${const JsonEncoder.withIndent('  ').convert(baseline)}\n',
+            );
       }
 
       await stage.rename(destinationPath);

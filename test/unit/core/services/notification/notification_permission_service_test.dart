@@ -34,12 +34,10 @@ void main() {
     required bool displayPrompt,
     required bool pushAllowed,
   }) {
-    when(
-      () => awesome.isNotificationAllowed(),
-    ).thenAnswer((_) async => displayAllowed);
-    when(
-      () => awesome.requestPermissionToSendNotifications(),
-    ).thenAnswer((_) async => displayPrompt);
+    when(() => awesome.isNotificationAllowed())
+        .thenAnswer((_) async => displayAllowed);
+    when(() => awesome.requestPermissionToSendNotifications())
+        .thenAnswer((_) async => displayPrompt);
     when(() => push.requestPermission()).thenAnswer((_) async => pushAllowed);
   }
 

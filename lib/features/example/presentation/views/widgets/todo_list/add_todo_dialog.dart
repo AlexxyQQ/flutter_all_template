@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../../../config/constants/gen/locale_keys.g.dart';
 import '../../../../../../core/presentation/modals/app_popup_dialog.dart';

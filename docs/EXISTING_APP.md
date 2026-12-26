@@ -1,7 +1,7 @@
 # Adopt the template in an existing app
 
 From the template clone, pass the path of the Flutter project that contains
-your `pubspec.yaml` and `lib/`. Use Dart 3.10.4 or newer.
+your `pubspec.yaml` and `lib/`. Use Dart 3.14.0 or newer.
 
 ```shell
 dart tool/adopt.dart "../my_flutter_app"

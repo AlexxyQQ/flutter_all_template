@@ -10,6 +10,7 @@ import 'app/observers/route_observer.dart';
 import 'config/firebase/firebase_options.dart';
 import 'core/services/analytics/data/firebase/firebase_analytics_setup.dart';
 import 'core/services/logger/data/app_logger.dart';
+
 // brick:end
 
 Future<void> main() => Bootstrap.run(

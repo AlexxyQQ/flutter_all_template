@@ -440,7 +440,7 @@ Text(failure.messageKey)                  // ✗ shows the key; use failure.disp
 Run `rps lint` for the individually configurable Dart rule checks. See
 [Linting](docs/LINTING.md) for rule IDs, toggles, and baseline maintenance.
 
-`dart format`, `flutter analyze` and `custom_lint` must be clean — CI enforces it. Highlights from
+`dart format` and `flutter analyze` (which runs the native `app_custom_lints` plugin) must be clean — CI enforces it. Highlights from
 [`analysis_options.yaml`](analysis_options.yaml):
 
 | Rule | Do | Don't |
@@ -579,7 +579,7 @@ class, route, asset or translation.
 - Branch from `main`, keep PRs small and focused, one concern per PR.
 - Commit messages: [Conventional Commits](https://www.conventionalcommits.org) —
   `feat(todo): add search`, `fix(network): retry on 502`, `chore: bump deps`.
-- Before pushing: `rps check` (lint ratchets, codegen, format, analyze, `custom_lint`, test).
+- Before pushing: `rps check` (lint ratchets, codegen, format, analyze, test).
 - The Mason project brick (`bricks/project_brick/__brick__`) is generated from tracked files and
   git-ignored: run `rps brick` before `mason make`; never edit or commit it. CI runs
   `dart run tool/sync_brick.dart --check` as a dry-run smoke test and enforces `pubspec.lock`

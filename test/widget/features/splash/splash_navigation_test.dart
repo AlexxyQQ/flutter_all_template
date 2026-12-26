@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_all_template/app/router/app_router.dart';
 import 'package:flutter_all_template/config/constants/paths/app_path.dart';
 import 'package:flutter_all_template/core/services/navigation/presentation/navigation_service.dart';
 import 'package:flutter_all_template/features/home/presentation/views/screens/home_screen.dart';
 import 'package:flutter_all_template/features/splash/presentation/views/screens/splash_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/test_app.dart';
 

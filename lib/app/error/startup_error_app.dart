@@ -1,5 +1,5 @@
 // ignore_for_file: avoid_hardcoded_strings_in_widgets
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 

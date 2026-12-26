@@ -75,9 +75,8 @@ void main() {
     'removeByPrefix attempts all matching keys before rethrowing first error',
     () async {
       final firstError = Exception('first');
-      when(
-        () => prefs.keys,
-      ).thenReturn({'session.a', 'session.b', 'session.c'});
+      when(() => prefs.keys)
+          .thenReturn({'session.a', 'session.b', 'session.c'});
       when(() => prefs.remove('session.a')).thenThrow(firstError);
       when(() => prefs.remove('session.b')).thenAnswer((_) async {});
       when(() => prefs.remove('session.c')).thenThrow(Exception('second'));

@@ -1,7 +1,9 @@
 import 'dart:async';
 
-typedef UnexpectedErrorReporter =
-    void Function(Object error, StackTrace stackTrace);
+typedef UnexpectedErrorReporter = void Function(
+  Object error,
+  StackTrace stackTrace,
+);
 
 abstract final class GuardErrorHook {
   static void report(Object error, StackTrace stackTrace) {

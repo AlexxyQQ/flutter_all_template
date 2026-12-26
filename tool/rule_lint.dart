@@ -145,13 +145,15 @@ final class RuleLint extends RecursiveAstVisitor<void> {
     for (final entry in parsed) {
       for (final declaration
           in entry.result.unit.declarations.whereType<ClassDeclaration>()) {
-        final className = declaration.name.lexeme;
+        final className = declaration.namePart.typeName.lexeme;
         final superName = declaration.extendsClause?.superclass.name.lexeme;
         if (superName != null) {
           classSupers[className] = superName;
         }
         final fields = classFields.putIfAbsent(className, () => {});
-        for (final field in declaration.members.whereType<FieldDeclaration>()) {
+        for (final field in _classMembers(
+          declaration,
+        ).whereType<FieldDeclaration>()) {
           final type = field.fields.type?.toSource();
           if (type == null) {
             continue;
@@ -166,26 +168,19 @@ final class RuleLint extends RecursiveAstVisitor<void> {
     for (final entry in parsed) {
       for (final declaration
           in entry.result.unit.declarations.whereType<ClassDeclaration>()) {
-        final className = declaration.name.lexeme;
+        final className = declaration.namePart.typeName.lexeme;
         final ctors = classCtorParams.putIfAbsent(className, () => {});
-        for (final ctor
-            in declaration.members.whereType<ConstructorDeclaration>()) {
+        for (final ctor in _classMembers(
+          declaration,
+        ).whereType<ConstructorDeclaration>()) {
           final named = <String, String>{};
           final positional = <String?>[];
           for (final param in ctor.parameters.parameters) {
-            final inner = param is DefaultFormalParameter
-                ? param.parameter
-                : param;
             final paramName = param.name?.lexeme;
-            final explicitType = switch (inner) {
-              SimpleFormalParameter(:final type) => type?.toSource(),
-              FieldFormalParameter(:final type) => type?.toSource(),
-              SuperFormalParameter(:final type) => type?.toSource(),
-              _ => null,
-            };
+            final explicitType = param.type?.toSource();
             final resolvedType =
                 explicitType ??
-                (inner is FieldFormalParameter && paramName != null
+                (param is FieldFormalParameter && paramName != null
                     ? (classFields[className] ?? const {})[paramName]
                     : null);
             if (param.isNamed && paramName != null && resolvedType != null) {
@@ -263,32 +258,55 @@ final class RuleLint extends RecursiveAstVisitor<void> {
     stdout.writeln('Rule lint passed (${selected ?? enabled.join(', ')}).');
   }
 
+  static List<ClassMember> _classMembers(ClassDeclaration node) =>
+      switch (node.body) {
+        BlockClassBody(:final members) => members,
+        _ => const <ClassMember>[],
+      };
+
+  static ClassDeclaration? _enclosingClass(AstNode node) {
+    final parent = node.parent;
+    if (parent is ClassDeclaration) {
+      return parent;
+    }
+    final grandParent = parent?.parent;
+    return grandParent is ClassDeclaration ? grandParent : null;
+  }
+
+  static String? _typeName(CompilationUnitMember node) => switch (node) {
+    ClassDeclaration(:final namePart) => namePart.typeName.lexeme,
+    EnumDeclaration(:final namePart) => namePart.typeName.lexeme,
+    ExtensionTypeDeclaration(:final namePart) => namePart.typeName.lexeme,
+    MixinDeclaration(:final name) => name.lexeme,
+    _ => null,
+  };
+
   @override
   void visitCompilationUnit(CompilationUnit node) {
-    final types = node.declarations
-        .whereType<NamedCompilationUnitMember>()
-        .where(
-          (declaration) =>
-              declaration is ClassDeclaration ||
-              declaration is EnumDeclaration ||
-              declaration is ExtensionTypeDeclaration ||
-              declaration is MixinDeclaration,
-        )
-        .toList();
+    final types = [
+      for (final declaration in node.declarations)
+        if (_typeName(declaration) case final name?)
+          (node: declaration, name: name),
+    ];
     final grouped =
         path.endsWith('_event.dart') || path.endsWith('_state.dart');
     if (types.length > 1 && !grouped) {
       final owners = types.where(
         (type) =>
-            type is! ClassDeclaration ||
-            !type.name.lexeme.startsWith('_') ||
-            type.extendsClause?.superclass.name.lexeme != 'State',
+            type.node is! ClassDeclaration ||
+            !type.name.startsWith('_') ||
+            (type.node as ClassDeclaration)
+                    .extendsClause
+                    ?.superclass
+                    .name
+                    .lexeme !=
+                'State',
       );
       for (final type in owners.skip(1)) {
         report(
-          type,
+          type.node,
           'one_type_per_file',
-          type.name.lexeme,
+          type.name,
           'Move this type into its own file.',
         );
       }
@@ -326,7 +344,7 @@ final class RuleLint extends RecursiveAstVisitor<void> {
 
   @override
   void visitEnumDeclaration(EnumDeclaration node) {
-    final name = node.name.lexeme;
+    final name = node.namePart.typeName.lexeme;
     if (!path.contains('/enums/')) {
       report(
         node,
@@ -340,7 +358,7 @@ final class RuleLint extends RecursiveAstVisitor<void> {
 
   @override
   void visitClassDeclaration(ClassDeclaration node) {
-    final name = node.name.lexeme;
+    final name = node.namePart.typeName.lexeme;
     final parent = node.extendsClause?.superclass.name.lexeme ?? '';
     if (path.contains('/bloc/') &&
         !path.endsWith('_event.dart') &&
@@ -369,9 +387,9 @@ final class RuleLint extends RecursiveAstVisitor<void> {
           'Use Freezed for feature entities and models.',
         );
       }
-      final fromJson = node.members.whereType<ConstructorDeclaration>().any(
-        (constructor) => constructor.name?.lexeme == 'fromJson',
-      );
+      final fromJson = _classMembers(node)
+          .whereType<ConstructorDeclaration>()
+          .any((constructor) => constructor.name?.lexeme == 'fromJson');
       if (model && !fromJson) {
         report(
           node,
@@ -402,8 +420,8 @@ final class RuleLint extends RecursiveAstVisitor<void> {
 
   @override
   void visitConstructorDeclaration(ConstructorDeclaration node) {
-    final owner = node.parent;
-    final className = owner is ClassDeclaration ? owner.name.lexeme : null;
+    final owner = _enclosingClass(node);
+    final className = owner?.namePart.typeName.lexeme;
     final superCall = node.initializers
         .whereType<SuperConstructorInvocation>()
         .firstOrNull;
@@ -411,20 +429,17 @@ final class RuleLint extends RecursiveAstVisitor<void> {
     var positionalIndex = 0;
     for (final parameter in node.parameters.parameters) {
       final name = parameter.name?.lexeme;
-      final declaration = parameter is DefaultFormalParameter
-          ? parameter.parameter
-          : parameter;
       final currentPositional = parameter.isNamed ? null : positionalIndex++;
-      final type = switch (declaration) {
-        SimpleFormalParameter(:final type) => type?.toSource(),
-        FieldFormalParameter(:final type) =>
-          type?.toSource() ??
-              (name != null && className != null
+      final explicitType = parameter.type?.toSource();
+      final type =
+          explicitType ??
+          switch (parameter) {
+            FieldFormalParameter() =>
+              name != null && className != null
                   ? (classFields[className] ?? const {})[name]
-                  : null),
-        SuperFormalParameter(:final type) =>
-          type?.toSource() ??
-              (name != null && className != null
+                  : null,
+            SuperFormalParameter() =>
+              name != null && className != null
                   ? _resolveSuperParamType(
                       className: className,
                       ctorName: superCtorName,
@@ -432,9 +447,9 @@ final class RuleLint extends RecursiveAstVisitor<void> {
                       isNamed: parameter.isNamed,
                       positionalIndex: currentPositional,
                     )
-                  : null),
-        _ => null,
-      };
+                  : null,
+            _ => null,
+          };
       if (name != null &&
           type != null &&
           dependencyType.hasMatch(type) &&
@@ -531,16 +546,17 @@ final class RuleLint extends RecursiveAstVisitor<void> {
       }
     }
     if (path.contains('/views/') && node.name.lexeme.startsWith('_')) {
-      final owner = node.parent;
+      final owner = _enclosingClass(node);
       final ownedControls = <String>{};
-      if (owner is ClassDeclaration) {
-        for (final field in owner.members.whereType<FieldDeclaration>()) {
+      if (owner != null) {
+        for (final field in _classMembers(
+          owner,
+        ).whereType<FieldDeclaration>()) {
           for (final variable in field.fields.variables) {
             final type = field.fields.type?.toSource();
             final initializer = variable.initializer?.toSource();
-            if (RegExp(
-              r'(?:Controller|FocusNode)\b',
-            ).hasMatch(type ?? initializer ?? '')) {
+            if (RegExp(r'(?:Controller|FocusNode)\b')
+                .hasMatch(type ?? initializer ?? '')) {
               ownedControls.add(variable.name.lexeme);
             }
           }
@@ -668,8 +684,15 @@ final class RuleLint extends RecursiveAstVisitor<void> {
               'flutter/widgets.dart',
               'flutter/cupertino.dart',
               'flutter/rendering.dart',
+              'material_ui/material_ui.dart',
+              'cupertino_ui/cupertino_ui.dart',
             }.contains(resolved) ||
-            const {'flutter_bloc', 'auto_route'}.contains(package))) {
+            const {
+              'flutter_bloc',
+              'auto_route',
+              'material_ui',
+              'cupertino_ui',
+            }.contains(package))) {
       report(
         node,
         'data_boundary',

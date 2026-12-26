@@ -35,9 +35,8 @@ void main() {
     skips = _MockSkipRepository();
     slowCheck = Completer();
     prompt = Completer();
-    when(
-      () => skips.isSkipped(permission: any(named: 'permission')),
-    ).thenReturn(false);
+    when(() => skips.isSkipped(permission: any(named: 'permission')))
+        .thenReturn(false);
   });
 
   PermissionBloc build() => PermissionBloc(
@@ -68,12 +67,10 @@ void main() {
     blocTest<PermissionBloc, PermissionState>(
       'loads the persisted skipped flag without granting',
       setUp: () {
-        when(
-          () => skips.isSkipped(permission: AppPermission.location),
-        ).thenReturn(true);
-        when(
-          () => permissions.check(permission: AppPermission.location),
-        ).thenAnswer((_) async => const Right(AppPermissionStatus.denied));
+        when(() => skips.isSkipped(permission: AppPermission.location))
+            .thenReturn(true);
+        when(() => permissions.check(permission: AppPermission.location))
+            .thenAnswer((_) async => const Right(AppPermissionStatus.denied));
       },
       build: build,
       act: (bloc) => bloc.add(const PermissionChecked(AppPermission.location)),
@@ -91,9 +88,9 @@ void main() {
 
     blocTest<PermissionBloc, PermissionState>(
       'emits the failure',
-      setUp: () => when(
-        () => permissions.check(permission: AppPermission.camera),
-      ).thenAnswer((_) async => const Left(failure)),
+      setUp: () =>
+          when(() => permissions.check(permission: AppPermission.camera))
+              .thenAnswer((_) async => const Left(failure)),
       build: build,
       act: (bloc) => bloc.add(const PermissionChecked(AppPermission.camera)),
       expect: () => const [PermissionState(error: failure)],
@@ -102,12 +99,10 @@ void main() {
     blocTest<PermissionBloc, PermissionState>(
       'overlapping checks of different permissions do not overwrite each other',
       setUp: () {
-        when(
-          () => permissions.check(permission: AppPermission.camera),
-        ).thenAnswer((_) => slowCheck.future);
-        when(
-          () => permissions.check(permission: AppPermission.microphone),
-        ).thenAnswer((_) async => const Right(AppPermissionStatus.denied));
+        when(() => permissions.check(permission: AppPermission.camera))
+            .thenAnswer((_) => slowCheck.future);
+        when(() => permissions.check(permission: AppPermission.microphone))
+            .thenAnswer((_) async => const Right(AppPermissionStatus.denied));
       },
       build: build,
       act: (bloc) async {
@@ -135,12 +130,10 @@ void main() {
     test(
       'a resume check queued during a request cannot overwrite it',
       () async {
-        when(
-          () => permissions.request(permission: AppPermission.camera),
-        ).thenAnswer((_) => prompt.future);
-        when(
-          () => permissions.check(permission: AppPermission.camera),
-        ).thenAnswer((_) async => const Right(AppPermissionStatus.granted));
+        when(() => permissions.request(permission: AppPermission.camera))
+            .thenAnswer((_) => prompt.future);
+        when(() => permissions.check(permission: AppPermission.camera))
+            .thenAnswer((_) async => const Right(AppPermissionStatus.granted));
         final bloc = build()
           ..add(const PermissionRequested(AppPermission.camera));
         await pumpEventQueue();
@@ -152,9 +145,8 @@ void main() {
         prompt.complete(const Right(AppPermissionStatus.denied));
         await pumpEventQueue();
 
-        verify(
-          () => permissions.check(permission: AppPermission.camera),
-        ).called(1);
+        verify(() => permissions.check(permission: AppPermission.camera))
+            .called(1);
         expect(bloc.state.isGranted(AppPermission.camera), isTrue);
         await bloc.close();
       },
@@ -163,11 +155,10 @@ void main() {
     blocTest<PermissionBloc, PermissionState>(
       'marks the permission as requesting, then stores the result',
       setUp: () =>
-          when(
-            () => permissions.request(permission: AppPermission.microphone),
-          ).thenAnswer(
-            (_) async => const Right(AppPermissionStatus.permanentlyDenied),
-          ),
+          when(() => permissions.request(permission: AppPermission.microphone))
+              .thenAnswer(
+                (_) async => const Right(AppPermissionStatus.permanentlyDenied),
+              ),
       build: build,
       act: (bloc) =>
           bloc.add(const PermissionRequested(AppPermission.microphone)),
@@ -188,11 +179,10 @@ void main() {
     blocTest<PermissionBloc, PermissionState>(
       'still reports a finished request when the status did not change',
       setUp: () =>
-          when(
-            () => permissions.request(permission: AppPermission.microphone),
-          ).thenAnswer(
-            (_) async => const Right(AppPermissionStatus.permanentlyDenied),
-          ),
+          when(() => permissions.request(permission: AppPermission.microphone))
+              .thenAnswer(
+                (_) async => const Right(AppPermissionStatus.permanentlyDenied),
+              ),
       build: build,
       seed: () => const PermissionState(
         statuses: {
@@ -218,9 +208,9 @@ void main() {
 
     blocTest<PermissionBloc, PermissionState>(
       'clears requesting and keeps the failure when the request fails',
-      setUp: () => when(
-        () => permissions.request(permission: AppPermission.camera),
-      ).thenAnswer((_) async => const Left(failure)),
+      setUp: () =>
+          when(() => permissions.request(permission: AppPermission.camera))
+              .thenAnswer((_) async => const Left(failure)),
       build: build,
       act: (bloc) => bloc.add(const PermissionRequested(AppPermission.camera)),
       expect: () => const [
@@ -231,9 +221,9 @@ void main() {
 
     blocTest<PermissionBloc, PermissionState>(
       'drops a second request while one is in flight',
-      setUp: () => when(
-        () => permissions.request(permission: AppPermission.camera),
-      ).thenAnswer((_) => prompt.future),
+      setUp: () =>
+          when(() => permissions.request(permission: AppPermission.camera))
+              .thenAnswer((_) => prompt.future),
       build: build,
       act: (bloc) async {
         bloc
@@ -248,18 +238,18 @@ void main() {
           statuses: {AppPermission.camera: AppPermissionStatus.granted},
         ),
       ],
-      verify: (_) => verify(
-        () => permissions.request(permission: AppPermission.camera),
-      ).called(1),
+      verify: (_) =>
+          verify(() => permissions.request(permission: AppPermission.camera))
+              .called(1),
     );
   });
 
   group('PermissionSkipped', () {
     blocTest<PermissionBloc, PermissionState>(
       'marks skipped but does NOT report granted',
-      setUp: () => when(
-        () => skips.markSkipped(permission: AppPermission.location),
-      ).thenAnswer((_) async => const Right(null)),
+      setUp: () =>
+          when(() => skips.markSkipped(permission: AppPermission.location))
+              .thenAnswer((_) async => const Right(null)),
       build: build,
       seed: () => const PermissionState(
         statuses: {AppPermission.location: AppPermissionStatus.denied},
@@ -286,9 +276,9 @@ void main() {
 
     blocTest<PermissionBloc, PermissionState>(
       'keeps it un-skipped when persisting fails',
-      setUp: () => when(
-        () => skips.markSkipped(permission: AppPermission.camera),
-      ).thenAnswer((_) async => const Left(failure)),
+      setUp: () =>
+          when(() => skips.markSkipped(permission: AppPermission.camera))
+              .thenAnswer((_) async => const Left(failure)),
       build: build,
       act: (bloc) => bloc.add(const PermissionSkipped(AppPermission.camera)),
       expect: () => const [PermissionState(error: failure)],
@@ -298,9 +288,9 @@ void main() {
   group('PermissionSettingsOpened', () {
     blocTest<PermissionBloc, PermissionState>(
       'surfaces a failure to open the settings',
-      setUp: () => when(
-        () => permissions.openSettings(),
-      ).thenAnswer((_) async => const Left(failure)),
+      setUp: () =>
+          when(() => permissions.openSettings())
+              .thenAnswer((_) async => const Left(failure)),
       build: build,
       act: (bloc) => bloc.add(const PermissionSettingsOpened()),
       expect: () => const [PermissionState(error: failure)],

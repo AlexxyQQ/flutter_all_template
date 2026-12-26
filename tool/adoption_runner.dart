@@ -23,9 +23,8 @@ Future<void> main(List<String> args) async {
     tools.uri.resolve('.dart_tool/package_config.json'),
   );
   if (!config.existsSync()) {
-    final lock = File.fromUri(
-      tools.uri.resolve('.pub_get.lock'),
-    ).openSync(mode: FileMode.append);
+    final lock = File.fromUri(tools.uri.resolve('.pub_get.lock'))
+        .openSync(mode: FileMode.append);
     try {
       lock.lockSync(FileLock.blockingExclusive);
       if (!config.existsSync()) {

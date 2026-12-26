@@ -91,9 +91,8 @@ void main() {
     act: (bloc) => bloc.add(const PagedListStarted()),
     verify: (bloc) {
       expect(bloc.state.items.map((t) => t.id), ['1', '2']);
-      verify(
-        () => getTodos(page: const PageRequest.first(limit: 20)),
-      ).called(1);
+      verify(() => getTodos(page: const PageRequest.first(limit: 20)))
+          .called(1);
     },
   );
 
@@ -115,9 +114,9 @@ void main() {
 
   blocTest<TodoListBloc, TodoListState>(
     'toggle is optimistic and keeps the server version',
-    setUp: () => when(
-      () => updateTodo(params: any(named: 'params')),
-    ).thenAnswer((_) async => Right(_todo('1', isDone: true))),
+    setUp: () =>
+        when(() => updateTodo(params: any(named: 'params')))
+            .thenAnswer((_) async => Right(_todo('1', isDone: true))),
     build: build,
     seed: () => loaded([_todo('1'), _todo('2')]),
     act: (bloc) => bloc.add(TodoToggled(_todo('1'))),
@@ -131,9 +130,9 @@ void main() {
 
   blocTest<TodoListBloc, TodoListState>(
     'a failed toggle is rolled back and reported',
-    setUp: () => when(
-      () => updateTodo(params: any(named: 'params')),
-    ).thenAnswer((_) async => const Left(_failure)),
+    setUp: () =>
+        when(() => updateTodo(params: any(named: 'params')))
+            .thenAnswer((_) async => const Left(_failure)),
     build: build,
     seed: () => loaded([_todo('1')]),
     act: (bloc) => bloc.add(TodoToggled(_todo('1'))),
@@ -145,9 +144,9 @@ void main() {
 
   blocTest<TodoListBloc, TodoListState>(
     'create prepends the new item',
-    setUp: () => when(
-      () => createTodo(params: const CreateTodoParams(title: '  New ')),
-    ).thenAnswer((_) async => Right(_todo('3'))),
+    setUp: () =>
+        when(() => createTodo(params: const CreateTodoParams(title: '  New ')))
+            .thenAnswer((_) async => Right(_todo('3'))),
     build: build,
     seed: () => loaded([_todo('1')]),
     act: (bloc) => bloc.add(const TodoCreated('  New ')),
@@ -158,9 +157,9 @@ void main() {
 
   blocTest<TodoListBloc, TodoListState>(
     'delete removes only the matching item',
-    setUp: () => when(
-      () => deleteTodo(id: '2'),
-    ).thenAnswer((_) async => const Right(null)),
+    setUp: () =>
+        when(() => deleteTodo(id: '2'))
+            .thenAnswer((_) async => const Right(null)),
     build: build,
     seed: () => loaded([_todo('1'), _todo('2'), _todo('3')]),
     act: (bloc) => bloc.add(const TodoDeleted('2')),
@@ -171,9 +170,9 @@ void main() {
 
   blocTest<TodoListBloc, TodoListState>(
     'a failed delete keeps the item and reports the failure',
-    setUp: () => when(
-      () => deleteTodo(id: '1'),
-    ).thenAnswer((_) async => const Left(_failure)),
+    setUp: () =>
+        when(() => deleteTodo(id: '1'))
+            .thenAnswer((_) async => const Left(_failure)),
     build: build,
     seed: () => loaded([_todo('1')]),
     act: (bloc) => bloc.add(const TodoDeleted('1')),
@@ -191,9 +190,9 @@ void main() {
 
     blocTest<TodoListBloc, TodoListState>(
       'create does not insert an item the active search would hide',
-      setUp: () => when(
-        () => createTodo(params: any(named: 'params')),
-      ).thenAnswer((_) async => Right(_todo('3'))),
+      setUp: () =>
+          when(() => createTodo(params: any(named: 'params')))
+              .thenAnswer((_) async => Right(_todo('3'))),
       build: build,
       seed: () => seeded(search, [_todo('1')]),
       act: (bloc) => bloc.add(const TodoCreated('New')),
@@ -202,9 +201,9 @@ void main() {
 
     blocTest<TodoListBloc, TodoListState>(
       'create inserts an item that matches the active search',
-      setUp: () => when(
-        () => createTodo(params: any(named: 'params')),
-      ).thenAnswer((_) async => Right(_todo('10'))),
+      setUp: () =>
+          when(() => createTodo(params: any(named: 'params')))
+              .thenAnswer((_) async => Right(_todo('10'))),
       build: build,
       seed: () => seeded(search, [_todo('1')]),
       act: (bloc) => bloc.add(const TodoCreated('New')),
@@ -214,9 +213,9 @@ void main() {
     blocTest<TodoListBloc, TodoListState>(
       'completing an item leaves an "only open" list, and a failure puts it '
       'back where it was',
-      setUp: () => when(
-        () => updateTodo(params: any(named: 'params')),
-      ).thenAnswer((_) async => const Left(_failure)),
+      setUp: () =>
+          when(() => updateTodo(params: any(named: 'params')))
+              .thenAnswer((_) async => const Left(_failure)),
       build: build,
       seed: () => seeded(onlyOpen, [_todo('1'), _todo('2'), _todo('3')]),
       act: (bloc) => bloc.add(TodoToggled(_todo('2'))),
@@ -232,9 +231,9 @@ void main() {
 
     blocTest<TodoListBloc, TodoListState>(
       'a successful completion stays out of an "only open" list',
-      setUp: () => when(
-        () => updateTodo(params: any(named: 'params')),
-      ).thenAnswer((_) async => Right(_todo('2', isDone: true))),
+      setUp: () =>
+          when(() => updateTodo(params: any(named: 'params')))
+              .thenAnswer((_) async => Right(_todo('2', isDone: true))),
       build: build,
       seed: () => seeded(onlyOpen, [_todo('1'), _todo('2')]),
       act: (bloc) => bloc.add(TodoToggled(_todo('2'))),
@@ -245,9 +244,8 @@ void main() {
       'a mutation finishing after the query changed leaves the new list alone',
       () async {
         final updating = Completer<Either<Failure, Todo>>();
-        when(
-          () => updateTodo(params: any(named: 'params')),
-        ).thenAnswer((_) => updating.future);
+        when(() => updateTodo(params: any(named: 'params')))
+            .thenAnswer((_) => updating.future);
         final bloc = build()
           ..emit(seeded(const TodoQuery(), [_todo('1'), _todo('2')]))
           ..add(TodoToggled(_todo('1')));
@@ -269,9 +267,8 @@ void main() {
 
   group('mutation serialization', () {
     test('a repeated identical failure emits a fresh failure state', () async {
-      when(
-        () => deleteTodo(id: '1'),
-      ).thenAnswer((_) async => const Left(_failure));
+      when(() => deleteTodo(id: '1'))
+          .thenAnswer((_) async => const Left(_failure));
       final bloc = build()..emit(loaded([_todo('1')]));
       final states = <TodoListState>[];
       final sub = bloc.stream.listen(states.add);
@@ -289,12 +286,11 @@ void main() {
     test(
       'a rapid second toggle flips the latest state, not the stale one',
       () async {
-        when(() => updateTodo(params: any(named: 'params'))).thenAnswer((
-          i,
-        ) async {
-          final params = i.namedArguments[#params] as UpdateTodoParams;
-          return Right(_todo(params.id, isDone: params.isDone!));
-        });
+        when(() => updateTodo(params: any(named: 'params')))
+            .thenAnswer((i) async {
+              final params = i.namedArguments[#params] as UpdateTodoParams;
+              return Right(_todo(params.id, isDone: params.isDone!));
+            });
         final stale = _todo('1');
         final bloc = build()
           ..emit(loaded([stale]))
@@ -319,9 +315,8 @@ void main() {
       when(
         () => updateTodo(params: const UpdateTodoParams(id: '1', isDone: true)),
       ).thenAnswer((_) => firstToggle.future);
-      when(
-        () => deleteTodo(id: '2'),
-      ).thenAnswer((_) async => const Right(null));
+      when(() => deleteTodo(id: '2'))
+          .thenAnswer((_) async => const Right(null));
       final bloc = build()
         ..emit(loaded([_todo('1'), _todo('2')]))
         ..add(TodoToggled(_todo('1')))
@@ -342,9 +337,8 @@ void main() {
       const blank = Failure.validation(
         messageKey: 'features.example.errors.emptyTitle',
       );
-      when(
-        () => createTodo(params: any(named: 'params')),
-      ).thenAnswer((_) async => const Left(blank));
+      when(() => createTodo(params: any(named: 'params')))
+          .thenAnswer((_) async => const Left(blank));
       final bloc = build()
         ..emit(loaded([_todo('1')]))
         ..add(const TodoCreated('   '));
@@ -379,9 +373,9 @@ void main() {
 
     blocTest<TodoListBloc, TodoListState>(
       'create tracks the title length, never the title',
-      setUp: () => when(
-        () => createTodo(params: any(named: 'params')),
-      ).thenAnswer((_) async => Right(_todo('3'))),
+      setUp: () =>
+          when(() => createTodo(params: any(named: 'params')))
+              .thenAnswer((_) async => Right(_todo('3'))),
       build: build,
       seed: () => loaded([_todo('1')]),
       act: (bloc) => bloc.add(const TodoCreated('  Secret plan ')),
@@ -405,9 +399,9 @@ void main() {
 
     blocTest<TodoListBloc, TodoListState>(
       'a failed toggle reports the failure correlated with the toggle action',
-      setUp: () => when(
-        () => updateTodo(params: any(named: 'params')),
-      ).thenAnswer((_) async => const Left(_failure)),
+      setUp: () =>
+          when(() => updateTodo(params: any(named: 'params')))
+              .thenAnswer((_) async => const Left(_failure)),
       build: build,
       seed: () => loaded([_todo('1')]),
       act: (bloc) => bloc.add(TodoToggled(_todo('1'))),
@@ -430,9 +424,9 @@ void main() {
 
     blocTest<TodoListBloc, TodoListState>(
       'a failed delete reports the failure correlated with the delete action',
-      setUp: () => when(
-        () => deleteTodo(id: '1'),
-      ).thenAnswer((_) async => const Left(_failure)),
+      setUp: () =>
+          when(() => deleteTodo(id: '1'))
+              .thenAnswer((_) async => const Left(_failure)),
       build: build,
       seed: () => loaded([_todo('1')]),
       act: (bloc) => bloc.add(const TodoDeleted('1')),

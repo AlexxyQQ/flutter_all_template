@@ -31,9 +31,9 @@ void main() {
     when(() => skips.isSkipped(permission: camera)).thenReturn(false);
   });
 
-  void stubStatus(AppPermissionStatus status) => when(
-    () => permissions.check(permission: camera),
-  ).thenAnswer((_) async => Right(status));
+  void stubStatus(AppPermissionStatus status) =>
+      when(() => permissions.check(permission: camera))
+          .thenAnswer((_) async => Right(status));
 
   test('granted: proceed', () async {
     stubStatus(AppPermissionStatus.granted);
@@ -66,9 +66,8 @@ void main() {
   });
 
   test('failure: blocked', () async {
-    when(
-      () => permissions.check(permission: camera),
-    ).thenAnswer((_) async => const Left(Failure.unknown()));
+    when(() => permissions.check(permission: camera))
+        .thenAnswer((_) async => const Left(Failure.unknown()));
     expect(await gate.canProceed(permission: camera), isFalse);
   });
 }

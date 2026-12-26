@@ -51,20 +51,17 @@ void main() {
     when(() => settings.areEnabled).thenReturn(true);
     pending = null;
     when(() => settings.pendingUnregisterToken).thenAnswer((_) => pending);
-    when(
-      () => settings.setPendingUnregisterToken(value: any(named: 'value')),
-    ).thenAnswer((invocation) async {
-      pending = invocation.namedArguments[#value] as String?;
-    });
+    when(() => settings.setPendingUnregisterToken(value: any(named: 'value')))
+        .thenAnswer((invocation) async {
+          pending = invocation.namedArguments[#value] as String?;
+        });
     when(() => push.getToken()).thenAnswer((_) async => token);
     when(() => push.deleteToken()).thenAnswer((_) async {});
     when(() => push.onTokenRefresh).thenAnswer((_) => refreshes.stream);
-    when(
-      () => tokens.register(token: any(named: 'token')),
-    ).thenAnswer((_) async => const Right(null));
-    when(
-      () => tokens.unregister(token: any(named: 'token')),
-    ).thenAnswer((_) async => const Right(null));
+    when(() => tokens.register(token: any(named: 'token')))
+        .thenAnswer((_) async => const Right(null));
+    when(() => tokens.unregister(token: any(named: 'token')))
+        .thenAnswer((_) async => const Right(null));
 
     sync = PushTokenSync(
       push: push,
@@ -158,9 +155,8 @@ void main() {
     });
 
     test('still deletes the token when unregistering fails', () async {
-      when(
-        () => tokens.unregister(token: any(named: 'token')),
-      ).thenAnswer((_) async => const Left(Failure.unknown()));
+      when(() => tokens.unregister(token: any(named: 'token')))
+          .thenAnswer((_) async => const Left(Failure.unknown()));
       final hook = await startAndCaptureHook();
 
       await hook();
@@ -177,9 +173,8 @@ void main() {
     await pumpEventQueue();
 
     verify(() => tokens.register(token: token)).called(1);
-    verify(
-      () => session.registerLogoutHook(hook: any(named: 'hook')),
-    ).called(1);
+    verify(() => session.registerLogoutHook(hook: any(named: 'hook')))
+        .called(1);
   });
 
   test('start works again after dispose without a second hook', () async {
@@ -189,9 +184,8 @@ void main() {
     sync.start();
     await pumpEventQueue();
 
-    verify(
-      () => session.registerLogoutHook(hook: any(named: 'hook')),
-    ).called(1);
+    verify(() => session.registerLogoutHook(hook: any(named: 'hook')))
+        .called(1);
     refreshes.add('after-restart');
     await pumpEventQueue();
     verify(() => tokens.register(token: 'after-restart')).called(1);
@@ -200,9 +194,8 @@ void main() {
   group('register vs unregister race', () {
     test('logout waits for an in-flight register and cleans it up', () async {
       final gate = Completer<Either<Failure, void>>();
-      when(
-        () => tokens.register(token: any(named: 'token')),
-      ).thenAnswer((_) => gate.future);
+      when(() => tokens.register(token: any(named: 'token')))
+          .thenAnswer((_) => gate.future);
 
       final syncing = sync.sync();
       await pumpEventQueue();
@@ -243,18 +236,16 @@ void main() {
     test(
       'a failed unregister is persisted and replayed on next sync',
       () async {
-        when(
-          () => tokens.unregister(token: any(named: 'token')),
-        ).thenAnswer((_) async => const Left(Failure.unknown()));
+        when(() => tokens.unregister(token: any(named: 'token')))
+            .thenAnswer((_) async => const Left(Failure.unknown()));
         await sync.sync();
         await sync.unregisterAndDelete();
 
         expect(pending, token);
         verify(() => push.deleteToken()).called(1);
 
-        when(
-          () => tokens.unregister(token: any(named: 'token')),
-        ).thenAnswer((_) async => const Right(null));
+        when(() => tokens.unregister(token: any(named: 'token')))
+            .thenAnswer((_) async => const Right(null));
         when(() => push.getToken()).thenAnswer((_) async => 'new-token');
         await sync.sync();
 
@@ -265,9 +256,8 @@ void main() {
     );
 
     test('a thrown unregister is persisted too', () async {
-      when(
-        () => tokens.unregister(token: any(named: 'token')),
-      ).thenThrow(StateError('offline'));
+      when(() => tokens.unregister(token: any(named: 'token')))
+          .thenThrow(StateError('offline'));
       await sync.unregisterAndDelete();
 
       expect(pending, token);
@@ -289,9 +279,8 @@ void main() {
 
     test('a failed replay keeps the pending token', () async {
       pending = 'old-token';
-      when(
-        () => tokens.unregister(token: any(named: 'token')),
-      ).thenAnswer((_) async => const Left(Failure.unknown()));
+      when(() => tokens.unregister(token: any(named: 'token')))
+          .thenAnswer((_) async => const Left(Failure.unknown()));
 
       await sync.sync();
 

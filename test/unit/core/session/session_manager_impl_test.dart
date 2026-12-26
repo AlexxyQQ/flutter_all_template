@@ -53,9 +53,8 @@ void main() {
     tokenStore = _MockTokenStore();
     preferences = InMemoryPreferencesStore();
     when(tokenStore.clear).thenAnswer((_) async {});
-    when(
-      () => tokenStore.save(tokens: any(named: 'tokens')),
-    ).thenAnswer((_) async {});
+    when(() => tokenStore.save(tokens: any(named: 'tokens')))
+        .thenAnswer((_) async {});
     manager = SessionManagerImpl(
       tokenStore: tokenStore,
       preferences: preferences,
@@ -197,46 +196,43 @@ void main() {
       verify(tokenStore.clear).called(1);
     });
 
-    test(
-      'saveRefreshedTokens and expire do not deadlock or resurrect during signOut',
-      () async {
-        await manager.signIn(tokens: tokens);
-        final staleGen = manager.generation;
-        final hookStarted = Completer<void>();
-        final hookGate = Completer<void>();
-        bool? savedDuringLogout;
+    test('saveRefreshedTokens and expire do not deadlock or resurrect during signOut', () async {
+      await manager.signIn(tokens: tokens);
+      final staleGen = manager.generation;
+      final hookStarted = Completer<void>();
+      final hookGate = Completer<void>();
+      bool? savedDuringLogout;
 
-        manager.registerLogoutHook(
-          hook: () async {
-            hookStarted.complete();
-            await hookGate.future;
-            savedDuringLogout = await manager.saveRefreshedTokens(
-              generation: manager.generation,
-              tokens: const AuthTokens(accessToken: 'resurrected'),
-            );
-            await manager.expire(generation: manager.generation);
-          },
-        );
+      manager.registerLogoutHook(
+        hook: () async {
+          hookStarted.complete();
+          await hookGate.future;
+          savedDuringLogout = await manager.saveRefreshedTokens(
+            generation: manager.generation,
+            tokens: const AuthTokens(accessToken: 'resurrected'),
+          );
+          await manager.expire(generation: manager.generation);
+        },
+      );
 
-        final signOutFuture = manager.signOut();
-        await hookStarted.future;
-        expect(manager.isSigningOut, isTrue);
-        expect(
-          await manager.saveRefreshedTokens(
-            generation: staleGen,
-            tokens: const AuthTokens(accessToken: 'stale'),
-          ),
-          isFalse,
-        );
-        hookGate.complete();
-        await signOutFuture;
+      final signOutFuture = manager.signOut();
+      await hookStarted.future;
+      expect(manager.isSigningOut, isTrue);
+      expect(
+        await manager.saveRefreshedTokens(
+          generation: staleGen,
+          tokens: const AuthTokens(accessToken: 'stale'),
+        ),
+        isFalse,
+      );
+      hookGate.complete();
+      await signOutFuture;
 
-        expect(manager.isSigningOut, isFalse);
-        expect(savedDuringLogout, isFalse);
-        expect(manager.status, SessionStatus.unauthenticated);
-        expect(manager.generation, greaterThan(staleGen + 1));
-      },
-    );
+      expect(manager.isSigningOut, isFalse);
+      expect(savedDuringLogout, isFalse);
+      expect(manager.status, SessionStatus.unauthenticated);
+      expect(manager.generation, greaterThan(staleGen + 1));
+    });
 
     test(
       'signIn queued during signOut is preserved and becomes authenticated',
@@ -269,12 +265,11 @@ void main() {
     test('signOut supersedes an in-flight signIn', () async {
       final saveStarted = Completer<void>();
       final saveGate = Completer<void>();
-      when(() => tokenStore.save(tokens: any(named: 'tokens'))).thenAnswer((
-        _,
-      ) async {
-        saveStarted.complete();
-        await saveGate.future;
-      });
+      when(() => tokenStore.save(tokens: any(named: 'tokens')))
+          .thenAnswer((_) async {
+            saveStarted.complete();
+            await saveGate.future;
+          });
 
       final signInFuture = manager.signIn(tokens: tokens);
       await saveStarted.future;

@@ -1,8 +1,6 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
-  plugins:
-    - custom_lint
   language:
     strict-casts: true # No implicit downcasts from dynamic.
     strict-inference: true # Require types where inference would fall back to dynamic.
@@ -23,16 +21,21 @@ analyzer:
     - lib/config/constants/gen/** # flutter_gen + locale keys
     - bricks/** # Mason templates (contain mustache syntax)
     - build/** # Build output incl. SwiftPM checkouts (build/ios/SourcePackages)
+    - android/**
+    - ios/**
 
-# The spacing rules push `flutter_screenutil` extensions (`16.allPadding`,
-# `8.verticalGap`), which the barebones template no longer ships.
-custom_lint:
-  rules:
-    - avoid_edge_insets_all: false
-    - avoid_edge_insets_only: false
-    - avoid_edge_insets_symmetric: false
-    - avoid_sized_box_height: false
-    - avoid_sized_box_width: false
+# Native analyzer plugin (app_custom_lints). The spacing rules push
+# `flutter_screenutil` extensions (`16.allPadding`, `8.verticalGap`), which the
+# barebones template does not ship.
+plugins:
+  app_custom_lints:
+    diagnostics:
+      avoid_edge_insets_all: false
+      avoid_edge_insets_only: false
+      avoid_edge_insets_symmetric: false
+      avoid_sized_box_height: false
+      avoid_sized_box_width: false
+      avoid_hardcoded_strings: true
 
 linter:
   # The lint rules applied to this project. These enforce code style,
@@ -40,7 +43,7 @@ linter:
   # `// ignore: rule_name` or globally here.
   rules:
     # === STYLE & CONSISTENCY ===
-    prefer_initializing_formals: false # Dart 3.12 private named formals exceed analyzer 8.4.0 used by build_runner/custom_lint.
+    prefer_initializing_formals: false # RULES.md §2 requires public named params with private fields initialized in the initializer list.
     prefer_relative_imports: true
     avoid_print: true # Disallows using print(), prefer logger.
     prefer_single_quotes: true # Enforces single quotes for strings.
@@ -72,7 +75,6 @@ linter:
     invalid_case_patterns: true # Enforce valid switch/pattern cases.
     unnecessary_breaks: true # Remove unnecessary breaks.
     avoid_returning_null_for_void: true # Don’t return null in void funcs.
-    unnecessary_await_in_return: true # Avoid `return await future;`.
     unnecessary_null_checks: true # Prevent redundant null checks.
     unnecessary_nullable_for_final_variable_declarations: true # Avoid marking final vars nullable if not needed.
     null_check_on_nullable_type_parameter: true # Forbid unnecessary null checks on nullable type params.

@@ -95,18 +95,16 @@ void main() {
     });
 
     test('validation reads message and field errors from the body', () {
-      final mapped =
-          mapStatusCode(
-                statusCode: 422,
-                body: {
-                  'message': 'Invalid',
-                  'errors': {
-                    'email': ['taken', 'other'],
-                    'name': 'required',
-                  },
-                },
-              )
-              as ValidationException;
+      final mapped = mapStatusCode(
+        statusCode: 422,
+        body: {
+          'message': 'Invalid',
+          'errors': {
+            'email': ['taken', 'other'],
+            'name': 'required',
+          },
+        },
+      ) as ValidationException;
 
       expect(mapped.serverMessage, 'Invalid');
       expect(mapped.fieldErrors, {'email': 'taken', 'name': 'required'});
@@ -132,12 +130,14 @@ void main() {
     });
 
     test('other 4xx keep the backend message, 5xx never do', () {
-      final conflict =
-          mapStatusCode(statusCode: 409, body: {'message': 'Already exists'})
-              as ServerException;
-      final crash =
-          mapStatusCode(statusCode: 500, body: {'message': 'NPE at line 4'})
-              as ServerException;
+      final conflict = mapStatusCode(
+        statusCode: 409,
+        body: {'message': 'Already exists'},
+      ) as ServerException;
+      final crash = mapStatusCode(
+        statusCode: 500,
+        body: {'message': 'NPE at line 4'},
+      ) as ServerException;
 
       expect(conflict.serverMessage, 'Already exists');
       expect(crash.serverMessage, isNull);
@@ -145,12 +145,14 @@ void main() {
     });
 
     test('a blank or non-string message is ignored', () {
-      final blank =
-          mapStatusCode(statusCode: 409, body: {'message': '  '})
-              as ServerException;
-      final number =
-          mapStatusCode(statusCode: 409, body: {'message': 5})
-              as ServerException;
+      final blank = mapStatusCode(
+        statusCode: 409,
+        body: {'message': '  '},
+      ) as ServerException;
+      final number = mapStatusCode(
+        statusCode: 409,
+        body: {'message': 5},
+      ) as ServerException;
 
       expect(blank.serverMessage, isNull);
       expect(number.serverMessage, isNull);

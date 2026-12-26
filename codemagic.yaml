@@ -19,7 +19,7 @@ definitions:
   bundle_id: &bundle_id com.alexxy.flutterAllTemplate
 
   environment: &ios_environment
-    flutter: 3.44.1 # keep equal to .fvmrc
+    flutter: 3.50.4 # keep equal to .fvmrc
     xcode: 26.0 # pinned for reproducible builds; bump deliberately
     cocoapods: default
     groups:

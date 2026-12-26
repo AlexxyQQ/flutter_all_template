@@ -6,8 +6,8 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.12.0
-  flutter: ">=3.44.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   # ============================================================
@@ -15,13 +15,14 @@ dependencies:
   # ============================================================
   flutter:
     sdk: flutter
+  material_ui: ^1.2.0 # Material Design widgets (decoupled from flutter SDK in 3.47+)
 
   # ============================================================
   # 🏗️ Architecture & State Management
   # ============================================================
   flutter_bloc: ^9.1.1 # BLoC pattern for state management
   get_it: ^9.2.0 # Service Locator for DI
-  injectable: ^2.7.1+4 # Code generator for GetIt
+  injectable: ^3.0.0 # Code generator for GetIt
   equatable: ^2.0.8 # Value equality comparisons (helps Bloc)
   bloc_concurrency: ^0.3.0 # droppable/restartable/sequential event transformers
   fpdart: ^1.2.0 # Functional programming (Either, Option)
@@ -92,23 +93,22 @@ dev_dependencies:
   # ============================================================
   # 🏗️ Code Generation (Build Runner)
   # ============================================================
-  analyzer: ^8.4.0
-  build_runner: ^2.7.1 # Orchestrates code generation
-  freezed: 3.2.3 # Compatible with the analyzer version required by app_custom_lints
-  injectable_generator: ^2.8.1 # Generates DI code for Injectable
-  json_serializable: ^6.11.1 # Generates JSON serialization logic
-  auto_route_generator: ^10.2.4 # Generates routing code
-  flutter_gen_runner: ^5.12.0 # Generates typed asset references (Assets.images.logo)
+  analyzer: ^14.0.0
+  build_runner: ^2.16.2+1 # Orchestrates code generation
+  freezed: ^4.0.3 # Immutable models and entities code generation
+  injectable_generator: ^3.1.4 # Generates DI code for Injectable
+  json_serializable: ^6.15.2 # Generates JSON serialization logic
+  auto_route_generator: ^10.7.0 # Generates routing code
+  flutter_gen_runner: ^5.15.1 # Generates typed asset references (Assets.images.logo)
 
   # ============================================================
   # 🧹 Linting & Quality Control
   # ============================================================
   flutter_lints: ^6.0.0 # Official Flutter lint rules
-  custom_lint_builder: ^0.8.1 # Framework for creating custom lint rules
-  app_custom_lints: # Custom lint rules from Git
+  app_custom_lints: # Custom lint rules from Git (native analysis_server_plugin)
     git:
       url: https://github.com/AlexxyQQ/custom_lints.git
-      ref: 21861a7f0fd56aaa33eb01e31c1d8d241eca814a # pinned commit (never track a moving branch)
+      ref: 83399995152c17d25e047a780d3819d4a946b9e7 # pinned commit (never track a moving branch)
 
   # ============================================================
   # 🎨 Asset tooling (configured by the `splash_master` / `icons_launcher` blocks below)

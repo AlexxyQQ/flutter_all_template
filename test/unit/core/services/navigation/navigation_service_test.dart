@@ -40,9 +40,8 @@ void main() {
     });
 
     test('a failed navigation is rethrown and buffered', () async {
-      when(
-        () => mock.navigatePath(any(), onFailure: any(named: 'onFailure')),
-      ).thenThrow(StateError('not mounted'));
+      when(() => mock.navigatePath(any(), onFailure: any(named: 'onFailure')))
+          .thenThrow(StateError('not mounted'));
 
       await expectLater(
         guarded.navigateToPath(path: AppPaths.home),
@@ -54,13 +53,12 @@ void main() {
 
     test('openPendingPath retries the buffered path once', () async {
       var mounted = false;
-      when(
-        () => mock.navigatePath(any(), onFailure: any(named: 'onFailure')),
-      ).thenAnswer((_) async {
-        if (!mounted) {
-          throw StateError('not mounted');
-        }
-      });
+      when(() => mock.navigatePath(any(), onFailure: any(named: 'onFailure')))
+          .thenAnswer((_) async {
+            if (!mounted) {
+              throw StateError('not mounted');
+            }
+          });
       await expectLater(
         guarded.navigateToPath(path: AppPaths.home),
         throwsStateError,

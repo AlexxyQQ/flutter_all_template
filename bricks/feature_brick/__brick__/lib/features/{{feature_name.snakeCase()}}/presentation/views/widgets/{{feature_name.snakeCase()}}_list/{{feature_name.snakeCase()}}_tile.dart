@@ -1,5 +1,5 @@
 {{#include_delete}}import 'package:easy_localization/easy_localization.dart';
-{{/include_delete}}import 'package:flutter/material.dart';
+{{/include_delete}}import 'package:material_ui/material_ui.dart';
 {{#include_delete}}import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../../config/constants/gen/locale_keys.g.dart';

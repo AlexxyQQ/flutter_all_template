@@ -74,9 +74,8 @@ void main() {
       'a stale first-page fetch never writes after a mutation cleared',
       () async {
         final slow = Completer<PageResult<TodoModel>>();
-        when(
-          () => remote.getTodos(page: _firstPage, query: const TodoQuery()),
-        ).thenAnswer((_) => slow.future);
+        when(() => remote.getTodos(page: _firstPage, query: const TodoQuery()))
+            .thenAnswer((_) => slow.future);
         when(() => remote.deleteTodo(id: '1')).thenAnswer((_) async {});
 
         final fetch = repository.getTodos(page: _firstPage);
@@ -98,11 +97,10 @@ void main() {
     test(
       'an unexpected cache error does not fail a successful fetch',
       () async {
-        when(
-          () => remote.getTodos(page: _firstPage, query: const TodoQuery()),
-        ).thenAnswer(
-          (_) async => PageResult(items: [_todo('1')], hasMore: false),
-        );
+        when(() => remote.getTodos(page: _firstPage, query: const TodoQuery()))
+            .thenAnswer(
+              (_) async => PageResult(items: [_todo('1')], hasMore: false),
+            );
         when(
           () => local.saveFirstPage(
             query: any(named: 'query'),
@@ -125,9 +123,8 @@ void main() {
         hasMore: true,
         nextCursor: 'c',
       );
-      when(
-        () => remote.getTodos(page: _firstPage, query: const TodoQuery()),
-      ).thenAnswer((_) async => remotePage);
+      when(() => remote.getTodos(page: _firstPage, query: const TodoQuery()))
+          .thenAnswer((_) async => remotePage);
 
       final result = await repository.getTodos(page: _firstPage);
 
@@ -144,11 +141,10 @@ void main() {
     });
 
     test('later pages are not cached', () async {
-      when(
-        () => remote.getTodos(page: _secondPage, query: const TodoQuery()),
-      ).thenAnswer(
-        (_) async => PageResult(items: [_todo('3')], hasMore: false),
-      );
+      when(() => remote.getTodos(page: _secondPage, query: const TodoQuery()))
+          .thenAnswer(
+            (_) async => PageResult(items: [_todo('3')], hasMore: false),
+          );
 
       final result = await repository.getTodos(page: _secondPage);
 
@@ -279,9 +275,8 @@ void main() {
   group('writes', () {
     test('create calls the API and drops the cached page', () async {
       const params = CreateTodoParams(title: 'New');
-      when(
-        () => remote.createTodo(params: params),
-      ).thenAnswer((_) async => _todo('9'));
+      when(() => remote.createTodo(params: params))
+          .thenAnswer((_) async => _todo('9'));
 
       final result = await repository.createTodo(params: params);
 
@@ -291,9 +286,8 @@ void main() {
 
     test('update failure is mapped and the cache is untouched', () async {
       const params = UpdateTodoParams(id: '1', isDone: true);
-      when(
-        () => remote.updateTodo(params: params),
-      ).thenThrow(const ValidationException(fieldErrors: {'title': 'x'}));
+      when(() => remote.updateTodo(params: params))
+          .thenThrow(const ValidationException(fieldErrors: {'title': 'x'}));
 
       final result = await repository.updateTodo(params: params);
 

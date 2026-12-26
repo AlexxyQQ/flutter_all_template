@@ -62,9 +62,8 @@ void main() {
 
     FlutterError.onError!(FlutterErrorDetails(exception: error));
 
-    verify(
-      () => analytics.trackError(source: 'flutter', error: error),
-    ).called(1);
+    verify(() => analytics.trackError(source: 'flutter', error: error))
+        .called(1);
     expect(sink.entries.single.error, same(error));
   });
 
@@ -113,9 +112,8 @@ void main() {
 
     FlutterError.onError!(FlutterErrorDetails(exception: error));
 
-    verify(
-      () => analytics.trackError(source: 'flutter', error: error),
-    ).called(1);
+    verify(() => analytics.trackError(source: 'flutter', error: error))
+        .called(1);
   });
 
   test('errors before analytics exists are only logged', () {

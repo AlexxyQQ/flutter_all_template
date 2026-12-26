@@ -36,7 +36,7 @@ modules you do not pick.
 
 | Tool | Version |
 |---|---|
-| Flutter | 3.44.1 (see [`.fvmrc`](.fvmrc); [FVM](https://fvm.app) recommended) |
+| Flutter | 3.50.4 (see [`.fvmrc`](.fvmrc); [FVM](https://fvm.app) recommended) |
 | [Mason CLI](https://pub.dev/packages/mason_cli) | `dart pub global activate mason_cli` |
 | [rps](https://pub.dev/packages/rps) | `dart pub global activate rps` (runs the scripts in `rps.yaml`) |
 | JDK 17, Android SDK | for Android builds |
@@ -121,7 +121,7 @@ The to-do screen calls a real `/todos` API. Without a backend it shows an error 
 retry button. To try it offline, start the stub in [docs/MAESTRO.md](docs/MAESTRO.md).
 
 Verify everything works before changing anything: `rps check` (lints, codegen, format,
-analyze, `custom_lint`, test).
+analyze, test).
 
 ## Make it yours
 
@@ -205,9 +205,9 @@ with an opaque account ID. [Analytics setup](lib/core/services/analytics/README.
 CI and releases are designed to stay inside GitHub's free tier:
 
 - **Pull requests** run a lean Linux check (`--enforce-lockfile`, codegen, format,
-  comment/rule lint ratchets, `flutter analyze`, `sync_brick --check`, `custom_lint`,
-  and tests). Nothing uses macOS runners, builds releases or runs emulators in GitHub
-  Actions.
+  comment/rule lint ratchets, `flutter analyze` with native `app_custom_lints`,
+  `sync_brick --check`, and tests). Nothing uses macOS runners, builds releases or
+  runs emulators in GitHub Actions.
 - **Android** is built **locally** and uploaded to a GitHub Release:
   `bash scripts/release.sh prod` (needs `gh auth login` and your signing setup; release
   builds fail closed when `android/key.properties` is missing — see
@@ -229,10 +229,10 @@ One-time setup (App Store Connect key, env groups, signing) is in
 | Command | Does |
 |---|---|
 | `rps gen` / `rps watch` | code generation once / in watch mode (run after pulling or changing models, routes, injectable classes, assets or translations) |
-| `rps check` | template lint ratchets, generation, formatting, analysis, `custom_lint`, and tests |
+| `rps check` | template lint ratchets, generation, formatting, analysis (incl. `app_custom_lints`), and tests |
 | `rps lint` / `rps lint:comments` / `rps lint:rules` | run configurable template checks. See [linting and toggles](docs/LINTING.md) |
 | `rps gen:changed` | skip unchanged inputs and rebuild affected `build_runner` / `locale_keys.g.dart` outputs |
-| `rps analyze` | `flutter analyze` + `custom_lint` |
+| `rps analyze` | `flutter analyze` (includes native `app_custom_lints` analyzer plugin) |
 | `rps test` | `flutter test --coverage` |
 | `rps run dev\|staging\|prod` | run a flavor |
 | `rps build apk <dev\|staging\|prod>` | obfuscated release APK (`appbundle` and `ipa`: `staging` or `prod`) |

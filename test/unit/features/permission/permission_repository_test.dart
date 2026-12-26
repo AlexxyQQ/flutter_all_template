@@ -46,9 +46,8 @@ void main() {
     });
 
     test('check returns the platform status', () async {
-      when(
-        () => platform.status(permission: AppPermission.camera),
-      ).thenAnswer((_) async => AppPermissionStatus.permanentlyDenied);
+      when(() => platform.status(permission: AppPermission.camera))
+          .thenAnswer((_) async => AppPermissionStatus.permanentlyDenied);
 
       final result = await repository.check(permission: AppPermission.camera);
 
@@ -61,9 +60,8 @@ void main() {
     });
 
     test('request returns the platform result', () async {
-      when(
-        () => platform.request(permission: AppPermission.storage),
-      ).thenAnswer((_) async => AppPermissionStatus.limited);
+      when(() => platform.request(permission: AppPermission.storage))
+          .thenAnswer((_) async => AppPermissionStatus.limited);
 
       final result = await repository.request(
         permission: AppPermission.storage,
@@ -87,9 +85,8 @@ void main() {
 
     test('a refused notification request asks the OS why', () async {
       when(notifications.requestPermission).thenAnswer((_) async => false);
-      when(
-        () => platform.status(permission: AppPermission.notification),
-      ).thenAnswer((_) async => AppPermissionStatus.permanentlyDenied);
+      when(() => platform.status(permission: AppPermission.notification))
+          .thenAnswer((_) async => AppPermissionStatus.permanentlyDenied);
 
       final result = await repository.request(
         permission: AppPermission.notification,
@@ -115,9 +112,8 @@ void main() {
 
     group('location', () {
       test('check reports the real permission while GPS is off', () async {
-        when(
-          () => platform.status(permission: AppPermission.location),
-        ).thenAnswer((_) async => AppPermissionStatus.granted);
+        when(() => platform.status(permission: AppPermission.location))
+            .thenAnswer((_) async => AppPermissionStatus.granted);
         when(platform.isLocationServiceEnabled).thenAnswer((_) async => false);
 
         final result = await repository.check(
@@ -129,9 +125,8 @@ void main() {
       });
 
       test('request never opens the location settings', () async {
-        when(
-          () => platform.request(permission: AppPermission.location),
-        ).thenAnswer((_) async => AppPermissionStatus.denied);
+        when(() => platform.request(permission: AppPermission.location))
+            .thenAnswer((_) async => AppPermissionStatus.denied);
 
         await repository.request(permission: AppPermission.location);
 
@@ -151,9 +146,8 @@ void main() {
     });
 
     test('platform errors become a Failure', () async {
-      when(
-        () => platform.request(permission: AppPermission.microphone),
-      ).thenThrow(PlatformException(code: 'boom'));
+      when(() => platform.request(permission: AppPermission.microphone))
+          .thenThrow(PlatformException(code: 'boom'));
 
       final result = await repository.request(
         permission: AppPermission.microphone,
@@ -173,21 +167,18 @@ void main() {
     });
 
     test('reads the per-permission flag', () {
-      when(
-        () => prefs.getBool(key: 'permission.skipped.camera'),
-      ).thenReturn(true);
-      when(
-        () => prefs.getBool(key: 'permission.skipped.phone'),
-      ).thenReturn(null);
+      when(() => prefs.getBool(key: 'permission.skipped.camera'))
+          .thenReturn(true);
+      when(() => prefs.getBool(key: 'permission.skipped.phone'))
+          .thenReturn(null);
 
       expect(repository.isSkipped(permission: AppPermission.camera), isTrue);
       expect(repository.isSkipped(permission: AppPermission.phone), isFalse);
     });
 
     test('markSkipped persists in preferences', () async {
-      when(
-        () => prefs.setBool(key: 'permission.skipped.camera', value: true),
-      ).thenAnswer((_) async {});
+      when(() => prefs.setBool(key: 'permission.skipped.camera', value: true))
+          .thenAnswer((_) async {});
 
       final result = await repository.markSkipped(
         permission: AppPermission.camera,

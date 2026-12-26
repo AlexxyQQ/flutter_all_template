@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_all_template/app/router/app_router.dart';
 import 'package:flutter_all_template/core/error/failure.dart';
 import 'package:flutter_all_template/core/generic/domain/entities/page.dart';
@@ -18,6 +17,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/noop_analytics_service.dart';
@@ -73,9 +73,8 @@ void main() {
       (_) async =>
           Right(PageResult(items: [_todo('1', 'Buy milk')], hasMore: false)),
     );
-    when(
-      () => createTodo(params: any(named: 'params')),
-    ).thenAnswer((_) async => Right(_todo('2', 'Walk the dog')));
+    when(() => createTodo(params: any(named: 'params')))
+        .thenAnswer((_) async => Right(_todo('2', 'Walk the dog')));
     locator.registerFactory<TodoListBloc>(
       () => TodoListBloc(
         getTodos: getTodos,

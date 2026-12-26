@@ -33,9 +33,8 @@ void main() {
   });
 
   test('platform errors become StorageException without the value', () async {
-    when(
-      () => storage.write(key: 'token', value: 'super-secret'),
-    ).thenThrow(PlatformException(code: 'KeystoreError'));
+    when(() => storage.write(key: 'token', value: 'super-secret'))
+        .thenThrow(PlatformException(code: 'KeystoreError'));
 
     await expectLater(
       store.write(key: 'token', value: 'super-secret'),

@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../../app/router/app_router.gr.dart';
 import '../../../../../config/constants/gen/locale_keys.g.dart';
@@ -136,9 +136,8 @@ class _PermissionScreenState extends State<PermissionScreen> {
           listenWhen: (previous, current) =>
               current.hasError && previous.error != current.error,
           listener: (context, state) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(state.errorMessage!)));
           },
         ),
       ],

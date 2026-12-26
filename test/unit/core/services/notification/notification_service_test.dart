@@ -50,21 +50,18 @@ void main() {
     opened = StreamController<RemoteMessage>.broadcast();
 
     when(() => settings.areEnabled).thenReturn(true);
-    when(
-      () => settings.setEnabled(value: any(named: 'value')),
-    ).thenAnswer((_) async {});
+    when(() => settings.setEnabled(value: any(named: 'value')))
+        .thenAnswer((_) async {});
     when(() => push.onMessage).thenAnswer((_) => messages.stream);
     when(() => push.onMessageOpenedApp).thenAnswer((_) => opened.stream);
     when(() => push.getInitialMessage()).thenAnswer((_) async => null);
-    when(
-      () => taps.openFromPayload(payload: any(named: 'payload')),
-    ).thenAnswer((_) async {});
+    when(() => taps.openFromPayload(payload: any(named: 'payload')))
+        .thenAnswer((_) async {});
     when(() => display.initialize()).thenAnswer((_) async {});
     when(() => display.cancelAll()).thenAnswer((_) async {});
     when(() => display.cancel(id: any(named: 'id'))).thenAnswer((_) async {});
-    when(
-      () => display.showRemoteMessage(message: any(named: 'message')),
-    ).thenAnswer((_) async {});
+    when(() => display.showRemoteMessage(message: any(named: 'message')))
+        .thenAnswer((_) async {});
     when(() => taps.start()).thenAnswer((_) async {});
     when(() => tokens.dispose()).thenAnswer((_) async {});
     when(() => tokens.sync()).thenAnswer((_) async {});
@@ -169,9 +166,8 @@ void main() {
 
       await service.initialize();
 
-      verify(
-        () => taps.rememberLaunchPayload(payload: {'route': 'home'}),
-      ).called(1);
+      verify(() => taps.rememberLaunchPayload(payload: {'route': 'home'}))
+          .called(1);
     });
 
     test('no initial message leaves the launch payload alone', () async {
@@ -198,9 +194,8 @@ void main() {
       messages.add(const RemoteMessage());
       await pumpEventQueue();
 
-      verify(
-        () => display.showRemoteMessage(message: any(named: 'message')),
-      ).called(1);
+      verify(() => display.showRemoteMessage(message: any(named: 'message')))
+          .called(1);
     });
 
     test('are dropped while notifications are disabled', () async {
@@ -247,9 +242,8 @@ void main() {
         message: const RemoteMessage(),
         force: true,
       );
-      verify(
-        () => display.showRemoteMessage(message: any(named: 'message')),
-      ).called(1);
+      verify(() => display.showRemoteMessage(message: any(named: 'message')))
+          .called(1);
     });
   });
 

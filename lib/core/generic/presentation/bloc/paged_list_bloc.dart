@@ -14,8 +14,10 @@ export '../../domain/entities/page.dart';
 export 'paged_list_event.dart';
 export 'paged_state.dart';
 
-typedef PageFetcher<T, Q> =
-    ResultFuture<PageResult<T>> Function(PageRequest request, Q query);
+typedef PageFetcher<T, Q> = ResultFuture<PageResult<T>> Function(
+  PageRequest request,
+  Q query,
+);
 
 class PagedListBloc<T, Q> extends Bloc<PagedListEvent, PagedState<T, Q>> {
   PagedListBloc({

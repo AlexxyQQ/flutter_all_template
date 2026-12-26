@@ -164,9 +164,8 @@ void main() {
   }
 
   test('transient refresh failure preserves tokens', () async {
-    when(
-      () => refresher.refresh(refreshToken: 'r1'),
-    ).thenThrow(const NetworkException());
+    when(() => refresher.refresh(refreshToken: 'r1'))
+        .thenThrow(const NetworkException());
     await expectLater(
       client.get('items', decode: Decoders.object),
       throwsA(isA<NetworkException>()),
@@ -175,9 +174,8 @@ void main() {
   });
 
   test('refresh failure signs out and throws UnauthorizedException', () async {
-    when(
-      () => refresher.refresh(refreshToken: any(named: 'refreshToken')),
-    ).thenThrow(const UnauthorizedException());
+    when(() => refresher.refresh(refreshToken: any(named: 'refreshToken')))
+        .thenThrow(const UnauthorizedException());
 
     await expectLater(
       client.get('items', decode: Decoders.object),
@@ -343,9 +341,8 @@ void main() {
         ),
       ]);
     final localClient = DioApiClient(dio: localDio);
-    when(
-      () => refresher.refresh(refreshToken: 'r1'),
-    ).thenThrow(const UnauthorizedException());
+    when(() => refresher.refresh(refreshToken: 'r1'))
+        .thenThrow(const UnauthorizedException());
 
     await expectLater(
       localClient.get('items', decode: Decoders.object),

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_all_template/app/router/app_router.dart';
 import 'package:flutter_all_template/config/constants/paths/app_path.dart';
 import 'package:flutter_all_template/features/home/presentation/views/screens/home_screen.dart';
@@ -19,6 +18,7 @@ import 'package:flutter_all_template/features/permission/presentation/views/scre
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:get_it/get_it.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../helpers/test_app.dart';
@@ -40,12 +40,10 @@ void main() {
   setUp(() {
     permissions = _MockPermissions();
     skips = _MockSkips();
-    when(
-      () => skips.isSkipped(permission: any(named: 'permission')),
-    ).thenReturn(false);
-    when(
-      () => permissions.check(permission: AppPermission.camera),
-    ).thenAnswer((_) async => const Right(AppPermissionStatus.denied));
+    when(() => skips.isSkipped(permission: any(named: 'permission')))
+        .thenReturn(false);
+    when(() => permissions.check(permission: AppPermission.camera))
+        .thenAnswer((_) async => const Right(AppPermissionStatus.denied));
     locator = GetIt.asNewInstance()
       ..registerFactory<PermissionBloc>(
         () => PermissionBloc(
@@ -76,9 +74,8 @@ void main() {
   testWidgets('a denied request keeps the user on the permission screen', (
     tester,
   ) async {
-    when(
-      () => permissions.request(permission: AppPermission.camera),
-    ).thenAnswer((_) async => const Right(AppPermissionStatus.denied));
+    when(() => permissions.request(permission: AppPermission.camera))
+        .thenAnswer((_) async => const Right(AppPermissionStatus.denied));
     await pumpDeepLink(tester);
 
     await tester.tap(find.byKey(const Key('permission_continue_button')));
@@ -86,17 +83,15 @@ void main() {
 
     expect(find.byType(PermissionScreen), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
-    verify(
-      () => permissions.request(permission: AppPermission.camera),
-    ).called(1);
+    verify(() => permissions.request(permission: AppPermission.camera))
+        .called(1);
   });
 
   testWidgets('a granted request on a deep link falls back to home', (
     tester,
   ) async {
-    when(
-      () => permissions.request(permission: AppPermission.camera),
-    ).thenAnswer((_) async => const Right(AppPermissionStatus.granted));
+    when(() => permissions.request(permission: AppPermission.camera))
+        .thenAnswer((_) async => const Right(AppPermissionStatus.granted));
     final router = await pumpDeepLink(tester);
     expect(router.canPop(), isFalse);
 
@@ -108,9 +103,8 @@ void main() {
   });
 
   testWidgets('a granted request on a pushed screen pops back', (tester) async {
-    when(
-      () => permissions.request(permission: AppPermission.camera),
-    ).thenAnswer((_) async => const Right(AppPermissionStatus.granted));
+    when(() => permissions.request(permission: AppPermission.camera))
+        .thenAnswer((_) async => const Right(AppPermissionStatus.granted));
     final router = AppRouter();
     await tester.pumpWidget(routerApp(router.config(), locator: locator));
     await tester.pumpAndSettle();
@@ -133,9 +127,8 @@ void main() {
   testWidgets('returning from settings re-checks and proceeds', (tester) async {
     await pumpDeepLink(tester);
     expect(find.byType(PermissionScreen), findsOneWidget);
-    when(
-      () => permissions.check(permission: AppPermission.camera),
-    ).thenAnswer((_) async => const Right(AppPermissionStatus.granted));
+    when(() => permissions.check(permission: AppPermission.camera))
+        .thenAnswer((_) async => const Right(AppPermissionStatus.granted));
 
     tester.binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)

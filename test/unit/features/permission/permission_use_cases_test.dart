@@ -28,12 +28,10 @@ void main() {
   });
 
   test('check and request forward the permission', () async {
-    when(
-      () => permissions.check(permission: camera),
-    ).thenAnswer((_) async => const Right(AppPermissionStatus.granted));
-    when(
-      () => permissions.request(permission: camera),
-    ).thenAnswer((_) async => const Right(AppPermissionStatus.denied));
+    when(() => permissions.check(permission: camera))
+        .thenAnswer((_) async => const Right(AppPermissionStatus.granted));
+    when(() => permissions.request(permission: camera))
+        .thenAnswer((_) async => const Right(AppPermissionStatus.denied));
 
     final checked = await CheckPermissionUseCase(repository: permissions)(
       permission: camera,
@@ -47,9 +45,8 @@ void main() {
   });
 
   test('openSettings forwards', () async {
-    when(
-      () => permissions.openSettings(),
-    ).thenAnswer((_) async => const Right(true));
+    when(() => permissions.openSettings())
+        .thenAnswer((_) async => const Right(true));
 
     final opened = await OpenPermissionSettingsUseCase(
       repository: permissions,
@@ -59,12 +56,10 @@ void main() {
   });
 
   test('location service use cases forward', () async {
-    when(
-      () => permissions.isLocationServiceEnabled(),
-    ).thenAnswer((_) async => const Right(false));
-    when(
-      () => permissions.openLocationSettings(),
-    ).thenAnswer((_) async => const Right(true));
+    when(() => permissions.isLocationServiceEnabled())
+        .thenAnswer((_) async => const Right(false));
+    when(() => permissions.openLocationSettings())
+        .thenAnswer((_) async => const Right(true));
 
     final enabled = await CheckLocationServiceUseCase(
       repository: permissions,
@@ -77,9 +72,8 @@ void main() {
 
   test('skip use cases forward the permission', () async {
     when(() => skips.isSkipped(permission: camera)).thenReturn(true);
-    when(
-      () => skips.markSkipped(permission: camera),
-    ).thenAnswer((_) async => const Right(null));
+    when(() => skips.markSkipped(permission: camera))
+        .thenAnswer((_) async => const Right(null));
 
     expect(
       IsPermissionSkippedUseCase(repository: skips)(permission: camera),

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_all_template/app/observers/route_observer.dart';
 import 'package:flutter_all_template/core/services/analytics/domain/analytics_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockAnalytics extends Mock implements IAnalyticsService {}

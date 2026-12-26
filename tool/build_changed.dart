@@ -49,9 +49,8 @@ abstract final class ChangedBuild {
     }
 
     Directory('.dart_tool').createSync();
-    final lock = File(
-      '.dart_tool/template_codegen.lock',
-    ).openSync(mode: FileMode.append);
+    final lock = File('.dart_tool/template_codegen.lock')
+        .openSync(mode: FileMode.append);
     try {
       lock.lockSync(FileLock.blockingExclusive);
       final stamp = File(stampPath);

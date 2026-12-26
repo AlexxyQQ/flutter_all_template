@@ -21,9 +21,8 @@ void main() {
   });
 
   test('SetLocaleTagUseCase forwards the tag', () async {
-    when(
-      () => repository.setLocaleTag(localeTag: 'en-GB'),
-    ).thenAnswer((_) async => const Right(null));
+    when(() => repository.setLocaleTag(localeTag: 'en-GB'))
+        .thenAnswer((_) async => const Right(null));
 
     await SetLocaleTagUseCase(repository: repository)(localeTag: 'en-GB');
 

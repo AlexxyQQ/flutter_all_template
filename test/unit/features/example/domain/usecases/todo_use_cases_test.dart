@@ -36,9 +36,8 @@ void main() {
     const page = PageRequest.first(limit: 5);
     const query = TodoQuery(search: 'm');
     final result = PageResult(items: [todo], hasMore: false);
-    when(
-      () => repository.getTodos(page: page, query: query),
-    ).thenAnswer((_) async => Right(result));
+    when(() => repository.getTodos(page: page, query: query))
+        .thenAnswer((_) async => Right(result));
 
     final got = await GetTodosUseCase(repository: repository)(
       page: page,
@@ -49,9 +48,8 @@ void main() {
   });
 
   test('CreateTodoUseCase trims the title', () async {
-    when(
-      () => repository.createTodo(params: any(named: 'params')),
-    ).thenAnswer((_) async => Right(todo));
+    when(() => repository.createTodo(params: any(named: 'params')))
+        .thenAnswer((_) async => Right(todo));
 
     await CreateTodoUseCase(repository: repository)(
       params: const CreateTodoParams(title: '  Milk \n'),
@@ -86,9 +84,8 @@ void main() {
 
   test('UpdateTodoUseCase forwards params unchanged', () async {
     const params = UpdateTodoParams(id: '1', isDone: true);
-    when(
-      () => repository.updateTodo(params: params),
-    ).thenAnswer((_) async => Right(todo));
+    when(() => repository.updateTodo(params: params))
+        .thenAnswer((_) async => Right(todo));
 
     await UpdateTodoUseCase(repository: repository)(params: params);
 
@@ -96,9 +93,8 @@ void main() {
   });
 
   test('DeleteTodoUseCase forwards the id', () async {
-    when(
-      () => repository.deleteTodo(id: '1'),
-    ).thenAnswer((_) async => const Right(null));
+    when(() => repository.deleteTodo(id: '1'))
+        .thenAnswer((_) async => const Right(null));
 
     await DeleteTodoUseCase(repository: repository)(id: '1');
 
